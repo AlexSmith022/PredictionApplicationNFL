@@ -1,25 +1,27 @@
 using Microsoft.AspNetCore.Mvc;
-using NFLPredictions.Services;
-using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using NFLPredictions.Data;
 
 namespace NFLPredictions.Controllers
 {
     public class GamesController : Controller
     {
-        private readonly EspnNflService _espnNflService;
+        private readonly ApplicationDbContext _context;
 
-        public GamesController(EspnNflService espnNflService)
+        public GamesController(ApplicationDbContext context)
         {
-            _espnNflService = espnNflService;
+            _context = context;
         }
 
         public async Task<IActionResult> Index()
         {
-            string json = await _espnNflService.GetScoreboardAsync();
+            var games = await _context.Games
+                .Include(g => g.HomeTeam)
+                .Include(g => g.AwayTeam)
+                .OrderBy(g => g.Date)
+                .ToListAsync();
 
-            ViewBag.Json = json;
-
-            return View();
+            return View(games);
         }
     }
 }

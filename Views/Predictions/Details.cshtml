@@ -1,0 +1,80 @@
+
+@model NFLPredictions.Models.GamePrediction
+
+@{
+    ViewData["Title"] = "Game Prediction";
+}
+
+<h1>Game Prediction</h1>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="text-center">
+            @Model.AwayTeamName vs. @Model.HomeTeamName
+        </h2>
+
+        <p class="text-center text-muted">
+            Prediction Method: @Model.PredictionMethod
+        </p>
+
+        <hr />
+
+        <h3 class="text-center mb-3">
+            Predicted Winner: @Model.PredictedWinner
+        </h3>
+
+        <div class="row text-center">
+            <div class="col-md-6 mb-3">
+                <h4>@Model.AwayTeamName</h4>
+                <h2>@Model.AwayWinProbability.ToString("F1")%</h2>
+                <div class="progress">
+                    <div class="progress-bar bg-primary"
+                         role="progressbar"
+                         style="width: @Model.AwayWinProbability%"
+                         aria-valuenow="@Model.AwayWinProbability"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <h4>@Model.HomeTeamName</h4>
+                <h2>@Model.HomeWinProbability.ToString("F1")%</h2>
+                <div class="progress">
+                    <div class="progress-bar bg-success"
+                         role="progressbar"
+                         style="width: @Model.HomeWinProbability%"
+                         aria-valuenow="@Model.HomeWinProbability"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h3>Why We Made This Prediction</h3>
+
+        <p>
+            The prediction is based on statistical comparisons
+            between both teams.
+        </p>
+
+        <ul>
+            @foreach (var reason in Model.Reasoning)
+            {
+                <li>@reason</li>
+            }
+        </ul>
+    </div>
+</div>
+
+<a asp-controller="Predictions"
+   asp-action="Index"
+   class="btn btn-secondary">
+    Back to Upcoming Games
+</a>

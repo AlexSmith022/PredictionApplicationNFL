@@ -1,0 +1,152 @@
+
+@model IEnumerable<NFLPredictions.Models.TeamStatistics>
+
+@{
+    ViewData["Title"] = "Compare Teams";
+    var teams = Model.OrderBy(t => t.TeamName).ToList();
+}
+
+<h1>Compare NFL Teams</h1>
+
+<p>Select two teams to compare their statistics.</p>
+
+<form id="teamComparisonForm">
+    <div class="row">
+        <div class="col-md-5 mb-3">
+            <label for="team1" class="form-label">First Team</label>
+            <select id="team1" name="team1" class="form-select" required>
+                <option value="">Select a team</option>
+                @foreach (var team in teams)
+                {
+                    <option value="@team.TeamId">@team.TeamName</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-5 mb-3">
+            <label for="team2" class="form-label">Second Team</label>
+            <select id="team2" name="team2" class="form-select" required>
+                <option value="">Select a team</option>
+                @foreach (var team in teams)
+                {
+                    <option value="@team.TeamId">@team.TeamName</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2 mb-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                Compare
+            </button>
+        </div>
+    </div>
+</form>
+
+<div id="comparisonMessage" class="mt-3" role="alert"></div>
+
+<div id="comparisonResults" class="mt-4"></div>
+
+<a asp-controller="Teams" asp-action="Index" class="btn btn-secondary mt-3">
+    Back to Teams
+</a>
+
+@section Scripts {
+    <script>
+        document.getElementById("teamComparisonForm").addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const team1 = document.getElementById("team1").value;
+            const team2 = document.getElementById("team2").value;
+
+            const message = document.getElementById("comparisonMessage");
+            const results = document.getElementById("comparisonResults");
+
+            message.textContent = "";
+            results.innerHTML = "";
+
+            if (team1 === team2) {
+                message.textContent = "Please select two different teams.";
+                message.className = "alert alert-warning mt-3";
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `/api/teams/compare?team1=${encodeURIComponent(team1)}&team2=${encodeURIComponent(team2)}`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Could not retrieve the team comparison.");
+                }
+
+                const teams = await response.json();
+
+                const firstTeam = teams.find(t => t.teamId == team1);
+                const secondTeam = teams.find(t => t.teamId == team2);
+
+                if (!firstTeam || !secondTeam) {
+                    throw new Error("One or both teams could not be found.");
+                }
+
+                message.textContent = "Team comparison loaded successfully.";
+                message.className = "alert alert-success mt-3";
+
+                const formatPercent = value => (value * 100).toFixed(1) + "%";
+                const formatPoints = value => value.toFixed(1);
+
+                const table = document.createElement("table");
+                table.className = "table table-bordered table-striped text-center mt-3";
+
+                const thead = document.createElement("thead");
+                thead.className = "table-dark";
+
+                const headerRow = document.createElement("tr");
+
+                [ "Statistic", firstTeam.abbreviation, secondTeam.abbreviation ].forEach(text => {
+                    const th = document.createElement("th");
+                    th.textContent = text;
+                    headerRow.appendChild(th);
+                });
+
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+
+                const tbody = document.createElement("tbody");
+
+                const statistics = [
+                    ["Team Name", firstTeam.teamName, secondTeam.teamName],
+                    ["Games Played", firstTeam.gamesPlayed, secondTeam.gamesPlayed],
+                    ["Wins", firstTeam.wins, secondTeam.wins],
+                    ["Losses", firstTeam.losses, secondTeam.losses],
+                    ["Winning Percentage", formatPercent(firstTeam.winningPercentage), formatPercent(secondTeam.winningPercentage)],
+                    ["Average Points Scored", formatPoints(firstTeam.averagePointsScored), formatPoints(secondTeam.averagePointsScored)],
+                    ["Average Points Allowed", formatPoints(firstTeam.averagePointsAllowed), formatPoints(secondTeam.averagePointsAllowed)],
+                    ["Point Differential", firstTeam.pointDifferential, secondTeam.pointDifferential],
+                    ["Recent Form (Last 5)", firstTeam.recentForm, secondTeam.recentForm],
+                    ["Recent Winning Percentage", formatPercent(firstTeam.recentWinningPercentage), formatPercent(secondTeam.recentWinningPercentage)],
+                    ["Home Winning Percentage", formatPercent(firstTeam.homeWinningPercentage), formatPercent(secondTeam.homeWinningPercentage)],
+                    ["Away Winning Percentage", formatPercent(firstTeam.awayWinningPercentage), formatPercent(secondTeam.awayWinningPercentage)]
+                ];
+
+                statistics.forEach(stat => {
+                    const row = document.createElement("tr");
+
+                    stat.forEach(value => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+
+                    tbody.appendChild(row);
+                });
+
+                table.appendChild(tbody);
+                results.appendChild(table);
+
+            } catch (error) {
+                message.textContent = error.message;
+                message.className = "alert alert-danger mt-3";
+            }
+        });
+    </script>
+}

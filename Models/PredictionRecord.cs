@@ -1,0 +1,28 @@
+
+using System.ComponentModel.DataAnnotations;
+
+namespace NFLPredictions.Models
+{
+    public class PredictionRecord
+    {
+        public int Id { get; set; }
+
+        public int GameId { get; set; }
+
+        public NflGame Game { get; set; } = null!;
+
+        [Required]
+        public string PredictedWinner { get; set; } = string.Empty;
+
+        public double HomeWinProbability { get; set; }
+
+        public double AwayWinProbability { get; set; }
+
+        [Required]
+        public string PredictionMethod { get; set; } = "Weighted Formula";
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public bool? WasCorrect { get; set; }
+    }
+}
