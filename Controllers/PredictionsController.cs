@@ -24,42 +24,63 @@ namespace NFLPredictions.Controllers
 
         private const int ResultsPageSize = 25;
 
-        // Show upcoming matchups and final scores for imported games.
+        // Show upcoming matchups and past results for imported games.
         [AllowAnonymous]
-        public async Task<IActionResult> Index(int resultsPage = 1)
+        public async Task<IActionResult> Index(
+            GameFilters filters,
+            int resultsPage = 1,
+            GameSortColumn upcomingSort = GameSortColumn.Date,
+            bool upcomingDescending = false,
+            GameSortColumn pastSort = GameSortColumn.Date,
+            bool pastDescending = true)
         {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+
+            var upcomingOrder = new GameSort(upcomingSort, upcomingDescending);
+            var pastOrder = new GameSort(pastSort, pastDescending);
+            var now = DateTimeOffset.UtcNow;
             var games = _context.Games
                 .AsNoTracking()
                 .Include(game => game.HomeTeam)
-                .Include(game => game.AwayTeam);
-            var upcomingGames = await games
-                .Where(game => game.Date > DateTimeOffset.UtcNow && game.StatusState.ToLower() != "final")
-                .OrderBy(game => game.Date)
-                .ToListAsync();
+                .Include(game => game.AwayTeam)
+                .FilterMatchups(filters);
+            IReadOnlyList<NflGame> upcomingGames = filters.Period is GamePeriod.All or GamePeriod.Upcoming
+                ? await games.Upcoming(now).OrderGames(upcomingOrder).ToListAsync()
+                : [];
 
-            var finishedGames = games.Where(game => game.StatusState.ToLower() == "final"
-                && game.AwayTeamScore.HasValue && game.HomeTeamScore.HasValue);
-            var finishedCount = await finishedGames.CountAsync();
-            var lastPage = Math.Max(1, (int)Math.Ceiling(finishedCount / (double)ResultsPageSize));
+            var filterOptions = await _context.LoadFilterOptionsAsync(filters);
+            if (filters.Period == GamePeriod.Upcoming)
+            {
+                return View(new PredictionsIndexViewModel(upcomingGames, [], 1, 1, filterOptions, upcomingOrder, pastOrder));
+            }
+
+            var pastGames = filters.Period == GamePeriod.Completed ? games.WithFinalScores() : games.Past(now);
+            var pastCount = await pastGames.CountAsync();
+            var lastPage = Math.Max(1, (int)Math.Ceiling(pastCount / (double)ResultsPageSize));
             resultsPage = Math.Clamp(resultsPage, 1, lastPage);
 
             var userId = User.Identity?.IsAuthenticated == true ? CurrentUserId : null;
-            var completedGames = await finishedGames
-                .OrderByDescending(game => game.Date)
-                .ThenByDescending(game => game.Id)
-                .Skip((resultsPage - 1) * ResultsPageSize)
-                .Take(ResultsPageSize)
-                .Select(game => new CompletedPredictionGame(
-                    game,
-                    _context.PredictionRecords
+            var results = await pastGames
+                .Select(game => new PastPredictionGame
+                {
+                    Game = game,
+                    PredictedWinner = _context.PredictionRecords
                         .Where(prediction => userId != null && prediction.UserId == userId && prediction.GameId == game.Id)
                         .OrderByDescending(prediction => prediction.CreatedAt)
                         .ThenByDescending(prediction => prediction.Id)
                         .Select(prediction => prediction.PredictedWinner)
-                        .FirstOrDefault()))
+                        .FirstOrDefault()
+                })
+                .OrderPastGames(pastOrder)
+                .Skip((resultsPage - 1) * ResultsPageSize)
+                .Take(ResultsPageSize)
                 .ToListAsync();
 
-            return View(new PredictionsIndexViewModel(upcomingGames, completedGames, resultsPage, lastPage));
+            return View(new PredictionsIndexViewModel(upcomingGames, results, resultsPage, lastPage, filterOptions,
+                upcomingOrder, pastOrder));
         }
 
         // Generate a forecast and save it for a signed-in account.

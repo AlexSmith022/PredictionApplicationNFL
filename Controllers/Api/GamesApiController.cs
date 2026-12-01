@@ -20,13 +20,16 @@ namespace NFLPredictions.Controllers.Api
 
         // Read all games, including the names of their two teams.
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<GameResponse>>> GetAll()
+        public async Task<ActionResult<IEnumerable<GameResponse>>> GetAll(
+            [FromQuery] GameFilters filters, GameSortColumn sort = GameSortColumn.Date, bool descending = false)
         {
             var games = await _context.Games
                 .AsNoTracking()
                 .Include(game => game.HomeTeam)
                 .Include(game => game.AwayTeam)
-                .OrderBy(game => game.Date)
+                .FilterMatchups(filters)
+                .FilterPeriod(filters.Period, DateTimeOffset.UtcNow)
+                .OrderGames(new GameSort(sort, descending))
                 .ToListAsync();
 
             return Ok(games.Select(ToResponse));

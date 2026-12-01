@@ -17,16 +17,25 @@ namespace NFLPredictions.Controllers
         }
 
         // List games and load the teams used by the filter.
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+            GameFilters filters, GameSortColumn sort = GameSortColumn.Date, bool descending = false)
         {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+
+            var tableSort = new GameSort(sort, descending);
             var games = await _context.Games
                 .AsNoTracking()
                 .Include(game => game.HomeTeam)
                 .Include(game => game.AwayTeam)
-                .OrderBy(game => game.Date)
+                .FilterMatchups(filters)
+                .FilterPeriod(filters.Period, DateTimeOffset.UtcNow)
+                .OrderGames(tableSort)
                 .ToListAsync();
 
-            return View(games);
+            return View(new GamesIndexViewModel(games, await _context.LoadFilterOptionsAsync(filters), tableSort));
         }
 
         // Show one game's details.

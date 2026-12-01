@@ -1,140 +1,61 @@
-
-@model IEnumerable<NFLPredictions.Models.NflGame>
+@model GamesIndexViewModel
 
 @{
     ViewData["Title"] = "NFL Games";
+    var sortValues = new Dictionary<string, string>();
+    Model.Sort.AddRouteValues(sortValues);
+    var routeValues = Model.Filters.Selection.ToRouteValues();
+    var filterForm = new GameFilterForm(Model.Filters, sortValues);
+    GameSortHeader Header(GameSortColumn column, string label, string? sortLabel = null) =>
+        new(label, column, Model.Sort, routeValues, SortLabel: sortLabel);
 }
 
 <h1>NFL Games</h1>
 
-<p>Games currently stored in our database.</p>
+<partial name="_GameFilters" model="filterForm" />
 
-<div class="mb-3">
-    <label for="teamFilter" class="form-label">
-        Filter Upcoming Games by Team
-    </label>
-
-    <select id="teamFilter" class="form-select">
-        <option value="">All Teams</option>
-
-        @foreach (var team in Model
-            .SelectMany(g => new[] { g.HomeTeam, g.AwayTeam })
-            .GroupBy(t => t.Id)
-            .Select(g => g.First())
-            .OrderBy(t => t.Name))
-        {
-            <option value="@team.Id">@team.Name</option>
-        }
-    </select>
-</div>
-
-<div id="gamesMessage" class="mb-3" role="status"></div>
-
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Date</th>
-            <th>Week</th>
-            <th>Away Team</th>
-            <th>Home Team</th>
-            <th>Status</th>
-            <th>Score</th>
-        </tr>
-    </thead>
-
-    <tbody id="gamesTableBody">
-        @foreach (var game in Model)
-        {
-            <tr>
-                <td>@(game.Date.ToLocalTime().ToString("MMM dd, yyyy h:mm tt"))</td>
-                <td>@game.Week</td>
-                <td>@game.AwayTeam.Name</td>
-                <td>@game.HomeTeam.Name</td>
-                <td>@game.Status</td>
-                <td>
-                    @if (game.HomeTeamScore.HasValue &&
-                         game.AwayTeamScore.HasValue)
-                    {
-                        @($"{game.AwayTeamScore} - {game.HomeTeamScore}")
-                    }
-                    else
-                    {
-                        <span>—</span>
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
-
-@section Scripts {
-    <script>
-        const teamFilter = document.getElementById("teamFilter");
-        const gamesTableBody = document.getElementById("gamesTableBody");
-        const gamesMessage = document.getElementById("gamesMessage");
-
-        teamFilter.addEventListener("change", async function () {
-            const teamId = teamFilter.value;
-
-            gamesMessage.textContent = "Loading games...";
-            gamesTableBody.innerHTML = "";
-
-            try {
-                let url = "/api/games/upcoming";
-
-                if (teamId) {
-                    url += `?teamId=${encodeURIComponent(teamId)}`;
+@if (Model.Games.Count == 0)
+{
+    <p role="status">No games match these filters.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.Date, "Date")' />
+                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.Season, "Season")' />
+                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.Week, "Week")' />
+                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.AwayTeam, "Away Team")' />
+                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.HomeTeam, "Home Team")' />
+                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.Status, "Status")' />
+                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.Score, "Score", "total points")' />
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var game in Model.Games)
+                {
+                    <tr>
+                        <td>@(game.Date.ToLocalTime().ToString("MMM dd, yyyy h:mm tt"))</td>
+                        <td>@game.Season</td>
+                        <td>@game.Week</td>
+                        <td>@game.AwayTeam.Name</td>
+                        <td>@game.HomeTeam.Name</td>
+                        <td>@game.Status</td>
+                        <td>
+                            @if (game.HomeTeamScore.HasValue && game.AwayTeamScore.HasValue)
+                            {
+                                @($"{game.AwayTeamScore} - {game.HomeTeamScore}")
+                            }
+                            else
+                            {
+                                <span>—</span>
+                            }
+                        </td>
+                    </tr>
                 }
-
-                const response = await fetch(url);
-
-                if (!response.ok) {
-                    throw new Error("Could not retrieve games.");
-                }
-
-                const games = await response.json();
-
-                if (games.length === 0) {
-                    gamesMessage.textContent = "No upcoming games found for this team.";
-                    return;
-                }
-
-                gamesMessage.textContent = `Showing ${games.length} upcoming game(s).`;
-
-                games.forEach(game => {
-                    const row = document.createElement("tr");
-
-                    const date = new Date(game.date);
-
-                    const formattedDate = date.toLocaleString([], {
-                        month: "short",
-                        day: "2-digit",
-                        year: "numeric",
-                        hour: "numeric",
-                        minute: "2-digit"
-                    });
-
-                    const values = [
-                        formattedDate,
-                        game.week,
-                        game.awayTeam,
-                        game.homeTeam,
-                        game.status,
-                        "—"
-                    ];
-
-                    values.forEach(value => {
-                        const cell = document.createElement("td");
-                        cell.textContent = value;
-                        row.appendChild(cell);
-                    });
-
-                    gamesTableBody.appendChild(row);
-                });
-
-            } catch (error) {
-                gamesMessage.textContent = error.message;
-            }
-        });
-    </script>
+            </tbody>
+        </table>
+    </div>
 }

@@ -1,0 +1,19 @@
+@model GameSortHeader
+
+@{
+    var active = Model.Current.Column == Model.Column;
+    var descending = Model.Current.Descending;
+    var next = new GameSort(Model.Column, active && !descending);
+    var routeValues = new Dictionary<string, string>(Model.RouteValues);
+    next.AddRouteValues(routeValues, Model.Prefix);
+    var direction = next.Descending ? "descending" : "ascending";
+    var ariaSort = active ? (descending ? "descending" : "ascending") : null;
+    var label = $"Sort by {Model.SortLabel ?? Model.Label}, {direction}";
+}
+
+<th scope="col" aria-sort="@ariaSort">
+    <a asp-action="Index" asp-all-route-data="routeValues" asp-fragment="@Model.Fragment"
+       aria-label="@label" title="@label" class="text-reset">
+        @Model.Label <span aria-hidden="true">@(active ? (descending ? "↓" : "↑") : "↕")</span>
+    </a>
+</th>
