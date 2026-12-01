@@ -22,19 +22,44 @@ namespace NFLPredictions.Controllers
             _predictionService = predictionService;
         }
 
-        // Read upcoming games so a fan can choose a matchup.
+        private const int ResultsPageSize = 25;
+
+        // Show upcoming matchups and final scores for imported games.
         [AllowAnonymous]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int resultsPage = 1)
         {
-            var upcomingGames = await _context.Games
+            var games = _context.Games
                 .AsNoTracking()
                 .Include(game => game.HomeTeam)
-                .Include(game => game.AwayTeam)
-                .Where(game => game.Date > DateTimeOffset.UtcNow)
+                .Include(game => game.AwayTeam);
+            var upcomingGames = await games
+                .Where(game => game.Date > DateTimeOffset.UtcNow && game.StatusState.ToLower() != "final")
                 .OrderBy(game => game.Date)
                 .ToListAsync();
 
-            return View(upcomingGames);
+            var finishedGames = games.Where(game => game.StatusState.ToLower() == "final"
+                && game.AwayTeamScore.HasValue && game.HomeTeamScore.HasValue);
+            var finishedCount = await finishedGames.CountAsync();
+            var lastPage = Math.Max(1, (int)Math.Ceiling(finishedCount / (double)ResultsPageSize));
+            resultsPage = Math.Clamp(resultsPage, 1, lastPage);
+
+            var userId = User.Identity?.IsAuthenticated == true ? CurrentUserId : null;
+            var completedGames = await finishedGames
+                .OrderByDescending(game => game.Date)
+                .ThenByDescending(game => game.Id)
+                .Skip((resultsPage - 1) * ResultsPageSize)
+                .Take(ResultsPageSize)
+                .Select(game => new CompletedPredictionGame(
+                    game,
+                    _context.PredictionRecords
+                        .Where(prediction => userId != null && prediction.UserId == userId && prediction.GameId == game.Id)
+                        .OrderByDescending(prediction => prediction.CreatedAt)
+                        .ThenByDescending(prediction => prediction.Id)
+                        .Select(prediction => prediction.PredictedWinner)
+                        .FirstOrDefault()))
+                .ToListAsync();
+
+            return View(new PredictionsIndexViewModel(upcomingGames, completedGames, resultsPage, lastPage));
         }
 
         // Generate a forecast and save it for a signed-in account.

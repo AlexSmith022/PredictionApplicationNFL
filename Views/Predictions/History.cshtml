@@ -6,7 +6,10 @@
 
 <h1>Prediction History</h1>
 
-<p>Compare saved predictions with the final scores of their games.</p>
+<p>
+    Compare saved predictions with the final scores of their games.
+    <a asp-action="Index" asp-fragment="completed-games">Browse all completed games</a>.
+</p>
 
 @if (TempData["PredictionMessage"] != null)
 {
