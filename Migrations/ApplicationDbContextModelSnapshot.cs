@@ -301,12 +301,17 @@ namespace NFLPredictions.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
                     b.Property<bool?>("WasCorrect")
                         .HasColumnType("boolean");
 
                     b.HasKey("Id");
 
                     b.HasIndex("GameId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("PredictionRecords");
                 });
@@ -328,11 +333,16 @@ namespace NFLPredictions.Migrations
                     b.Property<int>("SecondTeamId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("FirstTeamId");
 
                     b.HasIndex("SecondTeamId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("SavedTeamComparisons");
                 });
@@ -454,6 +464,11 @@ namespace NFLPredictions.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.Navigation("Game");
                 });
 
@@ -470,6 +485,11 @@ namespace NFLPredictions.Migrations
                         .HasForeignKey("SecondTeamId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("FirstTeam");
 

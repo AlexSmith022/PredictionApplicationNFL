@@ -6,6 +6,8 @@ CSCI 3110 Term Project, Fall 2026
 
 Visitors can browse NFL data and register. Registration assigns the `User` role and signs the account in. The email address is the account identifier. The Account page requires authentication, and the Admin dashboard and NFL imports require the `Admin` role. Identity handles password hashing, cookies, and a 15-minute lockout after five failed sign-in attempts. [ASP.NET Core Identity](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity?view=aspnetcore-9.0)
 
+Saved team comparisons, prediction history, and prediction accuracy belong to the signed-in account. Apply the `AddSavedRecordOwners` migration when upgrading an existing database. Previously saved rows have no recorded owner and remain in the database without appearing in personal history.
+
 ### Local setup
 
 Use the .NET 9 SDK or a later SDK with the .NET 9 ASP.NET Core runtime, PostgreSQL, and the EF Core 9 CLI. From the project root, use .NET User Secrets to set these values.

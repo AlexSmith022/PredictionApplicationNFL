@@ -31,16 +31,16 @@
                     <td>@team.TeamName (@team.Abbreviation)</td>
                     <td>@team.GamesPlayed</td>
                     <td>@team.Wins-@team.Losses-@team.Ties</td>
-                    <td>@team.WinningPercentage.ToString("P1")</td>
-                    <td>@team.AveragePointsScored.ToString("F1")</td>
-                    <td>@team.AveragePointsAllowed.ToString("F1")</td>
+                    <td>@(team.WinningPercentage.ToString("P1"))</td>
+                    <td>@(team.AveragePointsScored.ToString("F1"))</td>
+                    <td>@(team.AveragePointsAllowed.ToString("F1"))</td>
                     <td>
                         @(team.PointDifferential > 0 ? "+" : "")@team.PointDifferential
                     </td>
                     <td>
                         @(string.IsNullOrEmpty(team.RecentForm) ? "N/A" : team.RecentForm)
                     </td>
-                    <td>@team.RecentWinningPercentage.ToString("P1")</td>
+                    <td>@(team.RecentWinningPercentage.ToString("P1"))</td>
                 </tr>
             }
         </tbody>

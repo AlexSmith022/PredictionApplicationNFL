@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NFLPredictions.Data;
@@ -6,6 +8,7 @@ using NFLPredictions.Services;
 
 namespace NFLPredictions.Controllers
 {
+    [Authorize]
     public class TeamsController : Controller
     {
         private readonly TeamStatisticsService _statisticsService;
@@ -20,6 +23,7 @@ namespace NFLPredictions.Controllers
         }
 
         // Displays statistics for all NFL teams.
+        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
             var statistics =
@@ -30,6 +34,7 @@ namespace NFLPredictions.Controllers
 
         // Displays the team comparison form.
         // If two team IDs are provided, it displays their comparison results.
+        [AllowAnonymous]
         public async Task<IActionResult> Compare(int? team1, int? team2)
         {
             var statistics =
@@ -95,6 +100,7 @@ namespace NFLPredictions.Controllers
             // Create a saved comparison that refers to the selected teams.
             var comparison = new SavedTeamComparison
             {
+                UserId = CurrentUserId,
                 FirstTeamId = firstTeamId,
                 SecondTeamId = secondTeamId,
                 CreatedAt = DateTime.UtcNow
@@ -109,10 +115,10 @@ namespace NFLPredictions.Controllers
                 new { id = comparison.Id });
         }
 
-        // Lists all saved comparisons, with the newest one first.
+        // Lists the signed-in user's saved comparisons, with the newest one first.
         public async Task<IActionResult> SavedComparisons()
         {
-            var comparisons = await _context.SavedTeamComparisons
+            var comparisons = await OwnedComparisons()
                 .AsNoTracking()
                 .Include(comparison => comparison.FirstTeam)
                 .Include(comparison => comparison.SecondTeam)
@@ -125,7 +131,7 @@ namespace NFLPredictions.Controllers
         // Displays one saved comparison and the teams' current statistics.
         public async Task<IActionResult> ComparisonDetails(int id)
         {
-            var comparison = await _context.SavedTeamComparisons
+            var comparison = await OwnedComparisons()
                 .AsNoTracking()
                 .Include(saved => saved.FirstTeam)
                 .Include(saved => saved.SecondTeam)
@@ -165,7 +171,7 @@ namespace NFLPredictions.Controllers
         [HttpGet]
         public async Task<IActionResult> EditComparison(int id)
         {
-            var comparison = await _context.SavedTeamComparisons
+            var comparison = await OwnedComparisons()
                 .AsNoTracking()
                 .FirstOrDefaultAsync(saved => saved.Id == id);
 
@@ -191,6 +197,14 @@ namespace NFLPredictions.Controllers
         public async Task<IActionResult> EditComparison(
             EditTeamComparisonViewModel viewModel)
         {
+            var comparison = await OwnedComparisons()
+                .FirstOrDefaultAsync(saved => saved.Id == viewModel.Id);
+
+            if (comparison == null)
+            {
+                return NotFound();
+            }
+
             // A team cannot be compared with itself.
             if (viewModel.FirstTeamId == viewModel.SecondTeamId)
             {
@@ -225,14 +239,6 @@ namespace NFLPredictions.Controllers
                 return View(viewModel);
             }
 
-            var comparison = await _context.SavedTeamComparisons
-                .FirstOrDefaultAsync(saved => saved.Id == viewModel.Id);
-
-            if (comparison == null)
-            {
-                return NotFound();
-            }
-
             // Update both IDs. The user can change one team or both.
             comparison.FirstTeamId = viewModel.FirstTeamId;
             comparison.SecondTeamId = viewModel.SecondTeamId;
@@ -248,7 +254,7 @@ namespace NFLPredictions.Controllers
         [HttpGet]
         public async Task<IActionResult> DeleteComparison(int id)
         {
-            var comparison = await _context.SavedTeamComparisons
+            var comparison = await OwnedComparisons()
                 .AsNoTracking()
                 .Include(saved => saved.FirstTeam)
                 .Include(saved => saved.SecondTeam)
@@ -267,7 +273,7 @@ namespace NFLPredictions.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteComparisonConfirmed(int id)
         {
-            var comparison = await _context.SavedTeamComparisons
+            var comparison = await OwnedComparisons()
                 .FirstOrDefaultAsync(saved => saved.Id == id);
 
             if (comparison == null)
@@ -279,6 +285,15 @@ namespace NFLPredictions.Controllers
             await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(SavedComparisons));
+        }
+
+        private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? throw new InvalidOperationException("The signed-in account has no user identifier.");
+
+        private IQueryable<SavedTeamComparison> OwnedComparisons()
+        {
+            var userId = CurrentUserId;
+            return _context.SavedTeamComparisons.Where(comparison => comparison.UserId == userId);
         }
     }
 }

@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NFLPredictions.Data;
@@ -6,6 +8,7 @@ using NFLPredictions.Services;
 
 namespace NFLPredictions.Controllers
 {
+    [Authorize]
     public class PredictionsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -20,6 +23,7 @@ namespace NFLPredictions.Controllers
         }
 
         // Read upcoming games so a fan can choose a matchup.
+        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
             var upcomingGames = await _context.Games
@@ -33,14 +37,14 @@ namespace NFLPredictions.Controllers
             return View(upcomingGames);
         }
 
-        // Generate and save a prediction for the selected game.
+        // Generate a forecast and save it for a signed-in account.
+        [AllowAnonymous]
         public async Task<IActionResult> Details(int id)
         {
             try
             {
-                // The service calculates the forecast and saves its record.
-                var prediction =
-                    await _predictionService.GetPredictionAsync(id);
+                var userId = User.Identity?.IsAuthenticated == true ? CurrentUserId : null;
+                var prediction = await _predictionService.GetPredictionAsync(id, userId);
 
                 return View(prediction);
             }
@@ -50,7 +54,7 @@ namespace NFLPredictions.Controllers
             }
         }
 
-        // Read all saved prediction records for the history page.
+        // Read the signed-in user's saved prediction records for the history page.
         public async Task<IActionResult> History()
         {
             var predictions = await GetPredictionRecordsAsync();
@@ -77,7 +81,7 @@ namespace NFLPredictions.Controllers
         public async Task<IActionResult> RefreshResults()
         {
             var updatedCount =
-                await _predictionService.UpdateCompletedPredictionsAsync();
+                await _predictionService.UpdateCompletedPredictionsAsync(CurrentUserId);
 
             TempData["PredictionMessage"] =
                 $"Updated {updatedCount} completed prediction(s).";
@@ -104,7 +108,7 @@ namespace NFLPredictions.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteRecordConfirmed(int id)
         {
-            var prediction = await _context.PredictionRecords.FindAsync(id);
+            var prediction = await OwnedPredictions().FirstOrDefaultAsync(record => record.Id == id);
 
             if (prediction == null)
             {
@@ -121,7 +125,7 @@ namespace NFLPredictions.Controllers
         // Load history records together with game and team names for display.
         private Task<List<PredictionRecord>> GetPredictionRecordsAsync()
         {
-            return _context.PredictionRecords
+            return OwnedPredictions()
                 .AsNoTracking()
                 .Include(prediction => prediction.Game)
                     .ThenInclude(game => game.HomeTeam)
@@ -134,7 +138,7 @@ namespace NFLPredictions.Controllers
         // Load one record and its related game and teams.
         private Task<PredictionRecord?> GetPredictionRecordAsync(int id)
         {
-            return _context.PredictionRecords
+            return OwnedPredictions()
                 .AsNoTracking()
                 .Include(prediction => prediction.Game)
                     .ThenInclude(game => game.HomeTeam)
@@ -146,12 +150,22 @@ namespace NFLPredictions.Controllers
         // Show accuracy after updating results for completed games.
         public async Task<IActionResult> Accuracy()
         {
-            await _predictionService.UpdateCompletedPredictionsAsync();
+            var userId = CurrentUserId;
+            await _predictionService.UpdateCompletedPredictionsAsync(userId);
 
             var accuracy =
-                await _predictionService.GetPredictionAccuracyAsync();
+                await _predictionService.GetPredictionAccuracyAsync(userId);
 
             return View(accuracy);
+        }
+
+        private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? throw new InvalidOperationException("The signed-in account has no user identifier.");
+
+        private IQueryable<PredictionRecord> OwnedPredictions()
+        {
+            var userId = CurrentUserId;
+            return _context.PredictionRecords.Where(prediction => prediction.UserId == userId);
         }
     }
 }

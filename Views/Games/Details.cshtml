@@ -11,7 +11,7 @@
     <dd class="col-sm-9">@Model.AwayTeam.Name at @Model.HomeTeam.Name</dd>
 
     <dt class="col-sm-3">Date</dt>
-    <dd class="col-sm-9">@Model.Date.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</dd>
+    <dd class="col-sm-9">@(Model.Date.ToLocalTime().ToString("MMM dd, yyyy h:mm tt"))</dd>
 
     <dt class="col-sm-3">Season / Week</dt>
     <dd class="col-sm-9">@Model.Season / @Model.Week</dd>

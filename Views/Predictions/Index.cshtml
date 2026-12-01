@@ -30,7 +30,7 @@ else
                 @foreach (var game in Model)
                 {
                     <tr>
-                        <td>@game.Date.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</td>
+                        <td>@(game.Date.ToLocalTime().ToString("MMM dd, yyyy h:mm tt"))</td>
                         <td>@game.AwayTeam.Name</td>
                         <td>@game.HomeTeam.Name</td>
                         <td>@game.Week</td>

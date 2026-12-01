@@ -18,7 +18,7 @@ namespace NFLPredictions.Services
             _statisticsService = statisticsService;
         }
 
-        public async Task<GamePrediction> GetPredictionAsync(int gameId)
+        public async Task<GamePrediction> GetPredictionAsync(int gameId, string? userId)
         {
             // Find the selected game and its two teams.
             var game = await _context.Games
@@ -184,75 +184,46 @@ namespace NFLPredictions.Services
                 PredictionMethod = "Weighted Formula"
             };
 
-            // Save the prediction to PostgreSQL.
-            var predictionRecord = new PredictionRecord
+            if (userId != null)
             {
-                GameId = game.Id,
-                PredictedWinner = predictedWinner,
-                HomeWinProbability = homeProbability,
-                AwayWinProbability = awayProbability,
-                PredictionMethod = "Weighted Formula",
-                CreatedAt = DateTime.UtcNow
-            };
-
-            _context.PredictionRecords.Add(predictionRecord);
-
-            await _context.SaveChangesAsync();
+                _context.PredictionRecords.Add(new PredictionRecord
+                {
+                    UserId = userId,
+                    GameId = game.Id,
+                    PredictedWinner = predictedWinner,
+                    HomeWinProbability = homeProbability,
+                    AwayWinProbability = awayProbability,
+                    PredictionMethod = prediction.PredictionMethod,
+                    CreatedAt = DateTime.UtcNow
+                });
+                await _context.SaveChangesAsync();
+            }
 
             return prediction;
         }
 
         // Updates saved predictions when their games have finished.
-        public async Task<int> UpdateCompletedPredictionsAsync()
+        public async Task<int> UpdateCompletedPredictionsAsync(string userId)
         {
             var pendingPredictions = await _context.PredictionRecords
                 .Include(p => p.Game)
                     .ThenInclude(g => g.HomeTeam)
                 .Include(p => p.Game)
                     .ThenInclude(g => g.AwayTeam)
-                .Where(p => p.WasCorrect == null)
+                .Where(p => p.UserId == userId && p.WasCorrect == null)
                 .ToListAsync();
 
             int updatedCount = 0;
 
             foreach (var prediction in pendingPredictions)
             {
-                var game = prediction.Game;
-
-                // Only evaluate games that have finished and have final scores.
-                if (!string.Equals(
-                        game.StatusState,
-                        "final",
-                        StringComparison.OrdinalIgnoreCase)
-                    || game.HomeTeamScore == null
-                    || game.AwayTeamScore == null)
+                var outcome = GameOutcome.FromGame(prediction.Game);
+                if (outcome == null)
                 {
                     continue;
                 }
 
-                string actualWinner;
-
-                if (game.HomeTeamScore > game.AwayTeamScore)
-                {
-                    actualWinner = game.HomeTeam.Name;
-                }
-                else if (game.AwayTeamScore > game.HomeTeamScore)
-                {
-                    actualWinner = game.AwayTeam.Name;
-                }
-                else
-                {
-                    // A tie means the predicted winner was not correct.
-                    prediction.WasCorrect = false;
-                    updatedCount++;
-                    continue;
-                }
-
-                prediction.WasCorrect = string.Equals(
-                    prediction.PredictedWinner,
-                    actualWinner,
-                    StringComparison.OrdinalIgnoreCase);
-
+                prediction.WasCorrect = outcome.MatchesPrediction(prediction.PredictedWinner);
                 updatedCount++;
             }
 
@@ -265,10 +236,10 @@ namespace NFLPredictions.Services
         }
 
         // Calculates overall prediction accuracy.
-        public async Task<PredictionAccuracy> GetPredictionAccuracyAsync()
+        public async Task<PredictionAccuracy> GetPredictionAccuracyAsync(string userId)
         {
             var evaluatedPredictions = await _context.PredictionRecords
-                .Where(p => p.WasCorrect != null)
+                .Where(p => p.UserId == userId && p.WasCorrect != null)
                 .ToListAsync();
 
             int totalPredictions = evaluatedPredictions.Count;

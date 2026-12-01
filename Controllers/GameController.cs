@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -125,6 +126,7 @@ namespace NFLPredictions.Controllers
         }
 
         // Confirm deletion before removing a game and its saved predictions.
+        [Authorize(Roles = ApplicationRoles.Admin)]
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
@@ -133,6 +135,7 @@ namespace NFLPredictions.Controllers
             return game == null ? NotFound() : View(game);
         }
 
+        [Authorize(Roles = ApplicationRoles.Admin)]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)

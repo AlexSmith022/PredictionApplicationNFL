@@ -1,0 +1,27 @@
+@model AdminTeamDeletion
+@{
+    ViewData["Title"] = "Delete team";
+}
+
+<h1>Delete team</h1>
+<p><strong>@Model.Name (@Model.Abbreviation)</strong></p>
+
+@if (TempData["AdminError"] is string error)
+{
+    <div class="alert alert-warning" role="alert">@error</div>
+}
+
+@if (Model.GameCount > 0 || Model.ComparisonCount > 0)
+{
+    <p>This team is used by @Model.GameCount game(s) and @Model.ComparisonCount saved comparison(s). Remove those records before deleting the team.</p>
+    <a asp-action="Index" class="btn btn-secondary">Back to admin dashboard</a>
+}
+else
+{
+    <p>Delete this team from the NFL data?</p>
+    <form asp-action="DeleteTeam" method="post">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit" class="btn btn-danger">Delete team</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+}

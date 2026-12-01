@@ -1,6 +1,73 @@
+@model AdminDashboardViewModel
 @{
     ViewData["Title"] = "Admin dashboard";
 }
 
 <h1>Admin dashboard</h1>
 <p><a asp-controller="DataImport" asp-action="Index">Import NFL teams and games</a></p>
+
+@if (TempData["AdminResult"] is string result)
+{
+    <div class="alert alert-success" role="status">@result</div>
+}
+
+<div class="row g-4">
+    <section class="col-12 col-lg-7">
+        <h2>Delete games by week</h2>
+        @if (Model.Weeks.Count == 0)
+        {
+            <p>There are no games to delete.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Season</th>
+                            <th scope="col">Week</th>
+                            <th scope="col">Games</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var week in Model.Weeks)
+                        {
+                            <tr>
+                                <td>@week.Season</td>
+                                <td>@week.Week</td>
+                                <td>@week.GameCount</td>
+                                <td>
+                                    <a asp-action="DeleteWeek" asp-route-season="@week.Season" asp-route-week="@week.Week"
+                                       class="btn btn-outline-danger btn-sm"
+                                       aria-label="Review deletion for season @week.Season, week @week.Week">Review deletion</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+    <section class="col-12 col-lg-5">
+        <h2>Delete a team</h2>
+        @if (Model.Teams.Count == 0)
+        {
+            <p>There are no teams to delete.</p>
+        }
+        else
+        {
+            <form asp-action="DeleteTeam" method="get">
+                <label for="team-to-delete" class="form-label">Team</label>
+                <select id="team-to-delete" name="id" class="form-select mb-3" required>
+                    <option value="">Select a team</option>
+                    @foreach (var team in Model.Teams)
+                    {
+                        <option value="@team.Id">@team.Name (@team.Abbreviation)</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-outline-danger">Review team deletion</button>
+            </form>
+        }
+    </section>
+</div>

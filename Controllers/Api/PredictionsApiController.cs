@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NFLPredictions.Data;
@@ -8,6 +10,7 @@ namespace NFLPredictions.Controllers.Api
 {
     [ApiController]
     [Route("api/predictions")]
+    [Authorize]
     public class PredictionsApiController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
@@ -17,11 +20,11 @@ namespace NFLPredictions.Controllers.Api
             _context = context;
         }
 
-        // Read all saved predictions with their game and team names.
+        // Read the signed-in user's saved predictions with their game and team names.
         [HttpGet]
         public async Task<ActionResult<IEnumerable<PredictionResponse>>> GetAll()
         {
-            var predictions = await _context.PredictionRecords
+            var predictions = await OwnedPredictions()
                 .AsNoTracking()
                 .Include(prediction => prediction.Game)
                     .ThenInclude(game => game.HomeTeam)
@@ -37,7 +40,7 @@ namespace NFLPredictions.Controllers.Api
         [HttpGet("{id:int}")]
         public async Task<ActionResult<PredictionResponse>> GetById(int id)
         {
-            var prediction = await _context.PredictionRecords
+            var prediction = await OwnedPredictions()
                 .AsNoTracking()
                 .Include(item => item.Game)
                     .ThenInclude(game => game.HomeTeam)
@@ -73,6 +76,7 @@ namespace NFLPredictions.Controllers.Api
 
             var prediction = new PredictionRecord
             {
+                UserId = CurrentUserId,
                 GameId = game.Id,
                 Game = game,
                 PredictedWinner = request.PredictedWinner.Trim(),
@@ -97,7 +101,7 @@ namespace NFLPredictions.Controllers.Api
             int id,
             PredictionRequest request)
         {
-            var prediction = await _context.PredictionRecords
+            var prediction = await OwnedPredictions()
                 .Include(item => item.Game)
                     .ThenInclude(game => game.HomeTeam)
                 .Include(item => item.Game)
@@ -144,7 +148,7 @@ namespace NFLPredictions.Controllers.Api
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var prediction = await _context.PredictionRecords.FindAsync(id);
+            var prediction = await OwnedPredictions().FirstOrDefaultAsync(record => record.Id == id);
 
             if (prediction == null)
             {
@@ -155,6 +159,15 @@ namespace NFLPredictions.Controllers.Api
             await _context.SaveChangesAsync();
 
             return NoContent();
+        }
+
+        private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? throw new InvalidOperationException("The signed-in account has no user identifier.");
+
+        private IQueryable<PredictionRecord> OwnedPredictions()
+        {
+            var userId = CurrentUserId;
+            return _context.PredictionRecords.Where(prediction => prediction.UserId == userId);
         }
 
         // Load the selected game and both teams for validation and API responses.

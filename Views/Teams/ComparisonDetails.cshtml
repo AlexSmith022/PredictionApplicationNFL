@@ -9,7 +9,7 @@
 <h1>@Model.Comparison.FirstTeam.Name vs. @Model.Comparison.SecondTeam.Name</h1>
 
 <p>
-    Saved @Model.Comparison.CreatedAt.ToLocalTime().ToString("MMM d, yyyy h:mm tt").
+    Saved @(Model.Comparison.CreatedAt.ToLocalTime().ToString("MMM d, yyyy h:mm tt")).
     Statistics reflect the current data in the application.
 </p>
 
@@ -38,18 +38,18 @@
             </tr>
             <tr>
                 <th scope="row">Winning Percentage</th>
-                <td>@first.WinningPercentage.ToString("P1")</td>
-                <td>@second.WinningPercentage.ToString("P1")</td>
+                <td>@(first.WinningPercentage.ToString("P1"))</td>
+                <td>@(second.WinningPercentage.ToString("P1"))</td>
             </tr>
             <tr>
                 <th scope="row">Average Points Scored</th>
-                <td>@first.AveragePointsScored.ToString("F1")</td>
-                <td>@second.AveragePointsScored.ToString("F1")</td>
+                <td>@(first.AveragePointsScored.ToString("F1"))</td>
+                <td>@(second.AveragePointsScored.ToString("F1"))</td>
             </tr>
             <tr>
                 <th scope="row">Average Points Allowed</th>
-                <td>@first.AveragePointsAllowed.ToString("F1")</td>
-                <td>@second.AveragePointsAllowed.ToString("F1")</td>
+                <td>@(first.AveragePointsAllowed.ToString("F1"))</td>
+                <td>@(second.AveragePointsAllowed.ToString("F1"))</td>
             </tr>
             <tr>
                 <th scope="row">Point Differential</th>
@@ -63,18 +63,18 @@
             </tr>
             <tr>
                 <th scope="row">Recent Winning Percentage</th>
-                <td>@first.RecentWinningPercentage.ToString("P1")</td>
-                <td>@second.RecentWinningPercentage.ToString("P1")</td>
+                <td>@(first.RecentWinningPercentage.ToString("P1"))</td>
+                <td>@(second.RecentWinningPercentage.ToString("P1"))</td>
             </tr>
             <tr>
                 <th scope="row">Home Winning Percentage</th>
-                <td>@first.HomeWinningPercentage.ToString("P1")</td>
-                <td>@second.HomeWinningPercentage.ToString("P1")</td>
+                <td>@(first.HomeWinningPercentage.ToString("P1"))</td>
+                <td>@(second.HomeWinningPercentage.ToString("P1"))</td>
             </tr>
             <tr>
                 <th scope="row">Away Winning Percentage</th>
-                <td>@first.AwayWinningPercentage.ToString("P1")</td>
-                <td>@second.AwayWinningPercentage.ToString("P1")</td>
+                <td>@(first.AwayWinningPercentage.ToString("P1"))</td>
+                <td>@(second.AwayWinningPercentage.ToString("P1"))</td>
             </tr>
         </tbody>
     </table>

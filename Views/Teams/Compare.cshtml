@@ -49,28 +49,22 @@
 
 <div id="comparisonResults" class="mt-4"></div>
 
-<!-- This form appears after a comparison loads successfully. -->
-<form id="saveComparisonForm"
-      asp-controller="Teams"
-      asp-action="SaveComparison"
-      method="post"
-      class="mt-3"
-      hidden>
-    @Html.AntiForgeryToken()
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form id="saveComparisonForm" asp-controller="Teams" asp-action="SaveComparison"
+          method="post" class="mt-3" hidden>
+        <input type="hidden" id="firstTeamId" name="firstTeamId" />
+        <input type="hidden" id="secondTeamId" name="secondTeamId" />
+        <button type="submit" class="btn btn-success">Save This Comparison</button>
+    </form>
 
-    <input type="hidden" id="firstTeamId" name="firstTeamId" />
-    <input type="hidden" id="secondTeamId" name="secondTeamId" />
-
-    <button type="submit" class="btn btn-success">
-        Save This Comparison
-    </button>
-</form>
-
-<a asp-controller="Teams"
-   asp-action="SavedComparisons"
-   class="btn btn-outline-primary mt-3">
-    View Saved Comparisons
-</a>
+    <a asp-action="SavedComparisons" class="btn btn-outline-primary mt-3">View My Saved Comparisons</a>
+}
+else
+{
+    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Compare", "Teams")"
+       class="btn btn-outline-primary mt-3">Sign in to save comparisons</a>
+}
 
 <a asp-controller="Teams"
    asp-action="Index"
@@ -96,7 +90,9 @@
 
             message.textContent = "";
             results.replaceChildren();
-            saveForm.hidden = true;
+            if (saveForm) {
+                saveForm.hidden = true;
+            }
 
             if (!firstTeamId || !secondTeamId) {
                 message.textContent = "Please select both teams.";
@@ -128,7 +124,7 @@
                     throw new Error("One or both teams could not be found.");
                 }
 
-                message.textContent = "Comparison loaded. You can save it below.";
+                message.textContent = "Comparison loaded.";
                 message.className = "alert alert-success mt-3";
 
                 // Build the comparison table using textContent for safe rendering.
@@ -186,9 +182,11 @@
                 results.appendChild(table);
 
                 // Preserve the selected team IDs for the save form.
-                document.getElementById("firstTeamId").value = firstTeamId;
-                document.getElementById("secondTeamId").value = secondTeamId;
-                saveForm.hidden = false;
+                if (saveForm) {
+                    document.getElementById("firstTeamId").value = firstTeamId;
+                    document.getElementById("secondTeamId").value = secondTeamId;
+                    saveForm.hidden = false;
+                }
             } catch (error) {
                 message.textContent = error.message;
                 message.className = "alert alert-danger mt-3";
@@ -196,10 +194,12 @@
         });
 
         // Hide the save button if the user changes either team after comparing.
-        [firstTeamSelect, secondTeamSelect].forEach(select => {
-            select.addEventListener("change", () => {
-                saveForm.hidden = true;
+        if (saveForm) {
+            [firstTeamSelect, secondTeamSelect].forEach(select => {
+                select.addEventListener("change", () => {
+                    saveForm.hidden = true;
+                });
             });
-        });
+        }
     </script>
 }

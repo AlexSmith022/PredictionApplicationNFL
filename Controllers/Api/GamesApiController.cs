@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NFLPredictions.Data;
@@ -133,6 +134,7 @@ namespace NFLPredictions.Controllers.Api
         }
 
         // Delete a game. Its prediction records are deleted by the configured cascade rule.
+        [Authorize(Roles = ApplicationRoles.Admin)]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {

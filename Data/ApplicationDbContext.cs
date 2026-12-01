@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using NFLPredictions.Models;
@@ -50,6 +51,18 @@ namespace NFLPredictions.Data
                 .HasOne(p => p.Game)
                 .WithMany()
                 .HasForeignKey(p => p.GameId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<PredictionRecord>()
+                .HasOne<IdentityUser>()
+                .WithMany()
+                .HasForeignKey(prediction => prediction.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<SavedTeamComparison>()
+                .HasOne<IdentityUser>()
+                .WithMany()
+                .HasForeignKey(comparison => comparison.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             // Keep the two team relationships separate and prevent deleting a team

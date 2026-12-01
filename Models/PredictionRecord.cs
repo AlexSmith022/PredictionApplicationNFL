@@ -7,6 +7,8 @@ namespace NFLPredictions.Models
     {
         public int Id { get; set; }
 
+        public string? UserId { get; set; }
+
         public int GameId { get; set; }
 
         public NflGame Game { get; set; } = null!;

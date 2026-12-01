@@ -7,6 +7,15 @@
 
 <h1>Game Prediction</h1>
 
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <p>
+        <a asp-controller="Account" asp-action="Login"
+           asp-route-returnUrl="@Url.Action("Details", "Predictions", new { id = Model.GameId })">Sign in</a>
+        to save this prediction to your history.
+    </p>
+}
+
 <div class="card shadow-sm mb-4">
     <div class="card-body">
         <h2 class="text-center">
@@ -26,7 +35,7 @@
         <div class="row text-center">
             <div class="col-md-6 mb-3">
                 <h4>@Model.AwayTeamName</h4>
-                <h2>@Model.AwayWinProbability.ToString("F1")%</h2>
+                <h2>@(Model.AwayWinProbability.ToString("F1"))%</h2>
                 <div class="progress">
                     <div class="progress-bar bg-primary"
                          role="progressbar"
@@ -40,7 +49,7 @@
 
             <div class="col-md-6 mb-3">
                 <h4>@Model.HomeTeamName</h4>
-                <h2>@Model.HomeWinProbability.ToString("F1")%</h2>
+                <h2>@(Model.HomeWinProbability.ToString("F1"))%</h2>
                 <div class="progress">
                     <div class="progress-bar bg-success"
                          role="progressbar"

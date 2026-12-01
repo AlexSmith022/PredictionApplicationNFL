@@ -34,8 +34,7 @@ else
                             @comparison.FirstTeam.Name vs. @comparison.SecondTeam.Name
                         </td>
                         <td>
-                            @comparison.CreatedAt.ToLocalTime()
-                                .ToString("MMM d, yyyy h:mm tt")
+                            @(comparison.CreatedAt.ToLocalTime().ToString("MMM d, yyyy h:mm tt"))
                         </td>
                         <td>
                             <a asp-action="ComparisonDetails"
