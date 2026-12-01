@@ -1,27 +1,31 @@
-@model AdminTeamDeletion
+@model AdminTeamGames
 @{
-    ViewData["Title"] = "Delete team";
+    ViewData["Title"] = $"{Model.Team.Name} team data";
+    var returnUrl = Url.Action("DeleteTeam", new { id = Model.Team.Id })!;
+    var gameList = new AdminGameList(Model.Games, returnUrl);
 }
 
-<h1>Delete team</h1>
-<p><strong>@Model.Name (@Model.Abbreviation)</strong></p>
+<h1>@Model.Team.Name (@Model.Team.Abbreviation)</h1>
 
 @if (TempData["AdminError"] is string error)
 {
     <div class="alert alert-warning" role="alert">@error</div>
 }
+@if (TempData["AdminResult"] is string result)
+{
+    <div class="alert alert-success" role="status">@result</div>
+}
 
-@if (Model.GameCount > 0 || Model.ComparisonCount > 0)
-{
-    <p>This team is used by @Model.GameCount game(s) and @Model.ComparisonCount saved comparison(s). Remove those records before deleting the team.</p>
+<p>Games involving this team: @Model.Games.Count. Saved comparisons involving this team: @Model.ComparisonCount.</p>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    @if (Model.Games.Count > 0)
+    {
+        <a asp-action="DeleteTeamGames" asp-route-id="@Model.Team.Id" class="btn btn-outline-danger">Delete all team games</a>
+    }
+    <a asp-action="DeleteTeamAndData" asp-route-id="@Model.Team.Id" class="btn btn-danger">Delete team and all related data</a>
     <a asp-action="Index" class="btn btn-secondary">Back to admin dashboard</a>
-}
-else
-{
-    <p>Delete this team from the NFL data?</p>
-    <form asp-action="DeleteTeam" method="post">
-        <input type="hidden" name="id" value="@Model.Id" />
-        <button type="submit" class="btn btn-danger">Delete team</button>
-        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-    </form>
-}
+</div>
+
+<h2>Team games</h2>
+<partial name="_GameList" model="gameList" />

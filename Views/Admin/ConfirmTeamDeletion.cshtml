@@ -1,0 +1,23 @@
+@model AdminTeamDeletion
+@{
+    var title = Model.IncludeTeam ? "Delete team and all related data" : "Delete all team games";
+    var action = Model.IncludeTeam ? "DeleteTeamAndData" : "DeleteTeamGames";
+    ViewData["Title"] = title;
+}
+
+<h1>@title</h1>
+<p><strong>@Model.Team.Name (@Model.Team.Abbreviation)</strong></p>
+
+@if (Model.IncludeTeam)
+{
+    <p>This permanently deletes the team, its @Model.GameCount game(s), all saved predictions for those games, and @Model.ComparisonCount saved comparison(s) involving the team.</p>
+}
+else
+{
+    <p>This permanently deletes all @Model.GameCount game(s) involving the team and their saved predictions. The team and its saved comparisons are kept.</p>
+}
+
+<form asp-action="@action" asp-route-id="@Model.Team.Id" method="post">
+    <button type="submit" class="btn btn-danger">@title</button>
+    <a asp-action="DeleteTeam" asp-route-id="@Model.Team.Id" class="btn btn-secondary">Cancel</a>
+</form>

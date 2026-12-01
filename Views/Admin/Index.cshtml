@@ -12,48 +12,11 @@
 }
 
 <div class="row g-4">
-    <section class="col-12 col-lg-7">
-        <h2>Delete games by week</h2>
-        @if (Model.Weeks.Count == 0)
-        {
-            <p>There are no games to delete.</p>
-        }
-        else
-        {
-            <div class="table-responsive">
-                <table class="table align-middle">
-                    <thead>
-                        <tr>
-                            <th scope="col">Season</th>
-                            <th scope="col">Week</th>
-                            <th scope="col">Games</th>
-                            <th scope="col">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var week in Model.Weeks)
-                        {
-                            <tr>
-                                <td>@week.Season</td>
-                                <td>@week.Week</td>
-                                <td>@week.GameCount</td>
-                                <td>
-                                    <a asp-action="DeleteWeek" asp-route-season="@week.Season" asp-route-week="@week.Week"
-                                       class="btn btn-outline-danger btn-sm"
-                                       aria-label="Review deletion for season @week.Season, week @week.Week">Review deletion</a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </section>
-    <section class="col-12 col-lg-5">
-        <h2>Delete a team</h2>
+    <section class="col-12 col-lg-4">
+        <h2>Manage team data</h2>
         @if (Model.Teams.Count == 0)
         {
-            <p>There are no teams to delete.</p>
+            <p>There are no teams to manage.</p>
         }
         else
         {
@@ -66,8 +29,58 @@
                         <option value="@team.Id">@team.Name (@team.Abbreviation)</option>
                     }
                 </select>
-                <button type="submit" class="btn btn-outline-danger">Review team deletion</button>
+                <button type="submit" class="btn btn-primary">Manage team</button>
             </form>
+        }
+    </section>
+
+    <section class="col-12 col-lg-8">
+        <h2>Manage games by week</h2>
+        @if (Model.Weeks.Count == 0)
+        {
+            <p>There are no games to delete.</p>
+        }
+        else
+        {
+            @foreach (var week in Model.Weeks)
+            {
+                var expanded = Model.ExpandedWeek;
+                var isExpanded = expanded is not null && expanded.Season == week.Season && expanded.Week == week.Week;
+                var fragment = $"week-{week.Season}-{week.Week}";
+                <div id="@fragment" class="border rounded p-3 mb-2">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h3 class="h5 mb-0">
+                            @week.Season, week @week.Week
+                            <span class="text-muted">(@week.GameCount)</span>
+                        </h3>
+                        <div class="d-flex flex-wrap gap-2">
+                            @if (isExpanded)
+                            {
+                                <a asp-action="Index" asp-fragment="@fragment" class="btn btn-outline-secondary btn-sm"
+                                   aria-expanded="true">Collapse games</a>
+                            }
+                            else
+                            {
+                                <a asp-action="Index" asp-route-season="@week.Season" asp-route-week="@week.Week"
+                                   asp-fragment="@fragment" class="btn btn-outline-primary btn-sm"
+                                   aria-expanded="false" aria-label="Expand games for season @week.Season, week @week.Week">
+                                    Expand games
+                                </a>
+                            }
+                            <a asp-action="DeleteWeek" asp-route-season="@week.Season" asp-route-week="@week.Week"
+                               class="btn btn-outline-danger btn-sm">Delete entire week</a>
+                        </div>
+                    </div>
+                    @if (isExpanded)
+                    {
+                        var returnUrl = Url.Action("Index", new { season = week.Season, week = week.Week }) + "#" + fragment;
+                        var gameList = new AdminGameList(expanded!.Games, returnUrl);
+                        <div class="mt-3">
+                            <partial name="_GameList" model="gameList" />
+                        </div>
+                    }
+                </div>
+            }
         }
     </section>
 </div>

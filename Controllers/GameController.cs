@@ -137,9 +137,10 @@ namespace NFLPredictions.Controllers
         // Confirm deletion before removing a game and its saved predictions.
         [Authorize(Roles = ApplicationRoles.Admin)]
         [HttpGet]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int id, string? returnUrl)
         {
             var game = await GetGameWithTeamsAsync(id);
+            ViewData["ReturnUrl"] = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
 
             return game == null ? NotFound() : View(game);
         }
@@ -147,17 +148,20 @@ namespace NFLPredictions.Controllers
         [Authorize(Roles = ApplicationRoles.Admin)]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(int id, string? returnUrl)
         {
-            var game = await _context.Games.FindAsync(id);
+            var count = await _context.Games.Where(game => game.Id == id).ExecuteDeleteAsync();
 
-            if (game == null)
+            if (count == 0)
             {
                 return NotFound();
             }
 
-            _context.Games.Remove(game);
-            await _context.SaveChangesAsync();
+            if (Url.IsLocalUrl(returnUrl))
+            {
+                TempData["AdminResult"] = "Game deleted.";
+                return LocalRedirect(returnUrl!);
+            }
 
             return RedirectToAction(nameof(Index));
         }

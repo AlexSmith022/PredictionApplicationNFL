@@ -13,8 +13,13 @@ namespace NFLPredictions.Controllers
     public class AdminController(ApplicationDbContext context) : Controller
     {
         [HttpGet]
-        public async Task<IActionResult> Index(CancellationToken cancellationToken)
+        public async Task<IActionResult> Index(int? season, int? week, CancellationToken cancellationToken)
         {
+            if (!ModelState.IsValid || season.HasValue != week.HasValue)
+            {
+                return BadRequest();
+            }
+
             var weeks = await context.Games
                 .GroupBy(game => new { game.Season, game.Week })
                 .OrderByDescending(week => week.Key.Season)
@@ -28,7 +33,14 @@ namespace NFLPredictions.Controllers
                 .Select(team => new AdminTeamOption(team.Id, team.Name, team.Abbreviation))
                 .ToListAsync(cancellationToken);
 
-            return View(new AdminDashboardViewModel(weeks, teams));
+            AdminWeekGames? expandedWeek = null;
+            if (season is int selectedSeason && week is int selectedWeek)
+            {
+                var games = await ListGamesAsync(GamesInWeek(selectedSeason, selectedWeek), cancellationToken);
+                expandedWeek = new AdminWeekGames(selectedSeason, selectedWeek, games);
+            }
+
+            return View(new AdminDashboardViewModel(weeks, teams, expandedWeek));
         }
 
         [HttpGet]
@@ -70,18 +82,15 @@ namespace NFLPredictions.Controllers
                 return BadRequest();
             }
 
-            var team = await context.Teams
-                .Where(team => team.Id == id)
-                .Select(team => new AdminTeamDeletion(
-                    team.Id,
-                    team.Name,
-                    team.Abbreviation,
-                    context.Games.Count(game => game.HomeTeamId == id || game.AwayTeamId == id),
-                    context.SavedTeamComparisons.Count(comparison =>
-                        comparison.FirstTeamId == id || comparison.SecondTeamId == id)))
-                .SingleOrDefaultAsync(cancellationToken);
+            var team = await FindTeamAsync(id, cancellationToken);
+            if (team == null)
+            {
+                return NotFound();
+            }
 
-            return team == null ? NotFound() : View(team);
+            var games = await ListGamesAsync(GamesForTeam(id), cancellationToken);
+            var comparisonCount = await ComparisonsForTeam(id).CountAsync(cancellationToken);
+            return View(new AdminTeamGames(team, games, comparisonCount));
         }
 
         [HttpPost, ActionName(nameof(DeleteTeam))]
@@ -108,7 +117,97 @@ namespace NFLPredictions.Controllers
             }
         }
 
+        [HttpGet]
+        public Task<IActionResult> DeleteTeamGames(int id, CancellationToken cancellationToken) =>
+            ConfirmTeamDeletionAsync(id, includeTeam: false, cancellationToken);
+
+        [HttpPost, ActionName(nameof(DeleteTeamGames))]
+        public async Task<IActionResult> DeleteTeamGamesConfirmed(int id, CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid || id <= 0)
+            {
+                return BadRequest();
+            }
+
+            var count = await GamesForTeam(id).ExecuteDeleteAsync(cancellationToken);
+            TempData["AdminResult"] = $"Deleted {count} game(s) for the selected team.";
+            return RedirectToAction(nameof(DeleteTeam), new { id });
+        }
+
+        [HttpGet]
+        public Task<IActionResult> DeleteTeamAndData(int id, CancellationToken cancellationToken) =>
+            ConfirmTeamDeletionAsync(id, includeTeam: true, cancellationToken);
+
+        [HttpPost, ActionName(nameof(DeleteTeamAndData))]
+        public async Task<IActionResult> DeleteTeamAndDataConfirmed(int id, CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid || id <= 0)
+            {
+                return BadRequest();
+            }
+
+            try
+            {
+                await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+                var games = await GamesForTeam(id).ExecuteDeleteAsync(cancellationToken);
+                var comparisons = await ComparisonsForTeam(id).ExecuteDeleteAsync(cancellationToken);
+                var teams = await context.Teams.Where(team => team.Id == id).ExecuteDeleteAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+
+                TempData["AdminResult"] = teams == 0
+                    ? "The team was already removed."
+                    : $"Deleted the team, {games} game(s), and {comparisons} saved comparison(s).";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (PostgresException exception) when (exception.SqlState is
+                PostgresErrorCodes.ForeignKeyViolation or PostgresErrorCodes.RestrictViolation or PostgresErrorCodes.DeadlockDetected)
+            {
+                TempData["AdminError"] = "The team data changed during deletion. Review the current games and try again.";
+                return RedirectToAction(nameof(DeleteTeam), new { id });
+            }
+        }
+
+        private async Task<IActionResult> ConfirmTeamDeletionAsync(
+            int id, bool includeTeam, CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid || id <= 0)
+            {
+                return BadRequest();
+            }
+
+            var team = await FindTeamAsync(id, cancellationToken);
+            if (team == null)
+            {
+                return NotFound();
+            }
+
+            var games = await GamesForTeam(id).CountAsync(cancellationToken);
+            var comparisons = includeTeam ? await ComparisonsForTeam(id).CountAsync(cancellationToken) : 0;
+            return View("ConfirmTeamDeletion", new AdminTeamDeletion(team, games, comparisons, includeTeam));
+        }
+
+        private Task<AdminTeamOption?> FindTeamAsync(int id, CancellationToken cancellationToken) =>
+            context.Teams.Where(team => team.Id == id)
+                .Select(team => new AdminTeamOption(team.Id, team.Name, team.Abbreviation))
+                .SingleOrDefaultAsync(cancellationToken);
+
+        private static Task<List<AdminGame>> ListGamesAsync(
+            IQueryable<NflGame> games, CancellationToken cancellationToken) =>
+            games.OrderByDescending(game => game.Season)
+                .ThenBy(game => game.Week)
+                .ThenBy(game => game.Date)
+                .ThenBy(game => game.Id)
+                .Select(game => new AdminGame(
+                    game.Id, game.Season, game.Week, game.Date, game.AwayTeam.Name, game.HomeTeam.Name, game.Status))
+                .ToListAsync(cancellationToken);
+
         private IQueryable<NflGame> GamesInWeek(int season, int week) =>
             context.Games.Where(game => game.Season == season && game.Week == week);
+
+        private IQueryable<NflGame> GamesForTeam(int id) =>
+            context.Games.Where(game => game.HomeTeamId == id || game.AwayTeamId == id);
+
+        private IQueryable<SavedTeamComparison> ComparisonsForTeam(int id) =>
+            context.SavedTeamComparisons.Where(comparison => comparison.FirstTeamId == id || comparison.SecondTeamId == id);
     }
 }

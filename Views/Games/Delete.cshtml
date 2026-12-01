@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Delete Game";
+    var returnUrl = ViewData["ReturnUrl"] as string;
 }
 
 <h1>Delete Game</h1>
@@ -15,6 +16,17 @@
 </p>
 
 <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    @if (returnUrl != null)
+    {
+        <input type="hidden" name="returnUrl" value="@returnUrl" />
+    }
     <button type="submit" class="btn btn-danger">Delete Game</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    @if (returnUrl != null)
+    {
+        <a href="@returnUrl" class="btn btn-secondary">Cancel</a>
+    }
+    else
+    {
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    }
 </form>
