@@ -1,10 +1,14 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using NFLPredictions.Models;
 
 namespace NFLPredictions.Data
 {
-    public class ApplicationDbContext : DbContext
+    /// <summary>Maps NFL data and ASP.NET Core Identity accounts to the same PostgreSQL database.</summary>
+    public class ApplicationDbContext : IdentityDbContext
     {
+        /// <summary>Creates the database context using the configured EF Core provider.</summary>
+        /// <param name="options">Provider and connection options for this context.</param>
         public ApplicationDbContext(
             DbContextOptions<ApplicationDbContext> options)
             : base(options)
@@ -16,6 +20,8 @@ namespace NFLPredictions.Data
         public DbSet<PredictionRecord> PredictionRecords { get; set; }
         public DbSet<SavedTeamComparison> SavedTeamComparisons { get; set; }
 
+        /// <summary>Configures the Identity schema and the application's existing NFL relationships.</summary>
+        /// <param name="modelBuilder">The builder used to configure entity mappings and indexes.</param>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -49,16 +55,16 @@ namespace NFLPredictions.Data
             // Keep the two team relationships separate and prevent deleting a team
             // while a saved comparison still refers to it.
             modelBuilder.Entity<SavedTeamComparison>()
-            .HasOne(comparison => comparison.FirstTeam)
-            .WithMany()
-            .HasForeignKey(comparison => comparison.FirstTeamId)
-            .OnDelete(DeleteBehavior.Restrict);
+                .HasOne(comparison => comparison.FirstTeam)
+                .WithMany()
+                .HasForeignKey(comparison => comparison.FirstTeamId)
+                .OnDelete(DeleteBehavior.Restrict);
 
-        modelBuilder.Entity<SavedTeamComparison>()
-        .HasOne(comparison => comparison.SecondTeam)
-        .WithMany()
-        .HasForeignKey(comparison => comparison.SecondTeamId)
-        .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<SavedTeamComparison>()
+                .HasOne(comparison => comparison.SecondTeam)
+                .WithMany()
+                .HasForeignKey(comparison => comparison.SecondTeamId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

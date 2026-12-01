@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -11,7 +11,7 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark sports-navbar mb-3">
+        <nav class="navbar navbar-expand-xl navbar-dark sports-navbar mb-3" aria-label="Main navigation">
             <div class="container-fluid">
                 <a class="navbar-brand"
                    asp-area=""
@@ -32,7 +32,7 @@
                 </button>
 
                 <div id="mainNavigation" class="navbar-collapse collapse">
-                    <ul class="navbar-nav ms-auto">
+                    <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
                             <a class="nav-link"
                                asp-area=""
@@ -69,6 +69,37 @@
                                asp-controller="Predictions"
                                asp-action="Accuracy">Prediction Accuracy</a>
                         </li>
+                        @if (User.IsInRole(NFLPredictions.Data.ApplicationRoles.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Admin" asp-action="Index">Admin dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="DataImport" asp-action="Index">Data imports</a>
+                            </li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-break" asp-controller="Account" asp-action="Index">@User.Identity.Name</a>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="nav-link">Logout</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Register">Register</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Login">Login</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>

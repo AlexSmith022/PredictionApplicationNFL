@@ -1,0 +1,36 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="row account-panel">
+    <div class="col-12 col-md-8 col-lg-6">
+        <h1>Register</h1>
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="All" class="account-validation text-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email address</label>
+                <input asp-for="Email" type="email" class="form-control" autocomplete="username" required
+                       aria-describedby="register-email-error" />
+                <span asp-validation-for="Email" id="register-email-error" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" required
+                       aria-describedby="register-password-help register-password-error" />
+                <div id="register-password-help" class="form-text">
+                    Use 12 to 128 characters, including uppercase and lowercase letters, a number, and a symbol.
+                </div>
+                <span asp-validation-for="Password" id="register-password-error" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" required
+                       aria-describedby="register-confirmation-error" />
+                <span asp-validation-for="ConfirmPassword" id="register-confirmation-error" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Create account</button>
+        </form>
+        <p class="mt-3">Already have an account? <a asp-action="Login">Log in</a>.</p>
+    </div>
+</div>
