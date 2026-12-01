@@ -6,7 +6,21 @@
 
 <h1>Prediction History</h1>
 
-<p>View previously generated NFL game predictions.</p>
+<p>Review saved predictions and update their results after games finish.</p>
+
+@if (TempData["PredictionMessage"] != null)
+{
+    <div class="alert alert-info" role="status">
+        @TempData["PredictionMessage"]
+    </div>
+}
+
+@* This updates results for saved predictions tied to completed games. *@
+<form asp-action="RefreshResults" method="post" class="mb-3">
+    <button type="submit" class="btn btn-primary">
+        Refresh Completed Results
+    </button>
+</form>
 
 @if (!Model.Any())
 {
@@ -24,13 +38,17 @@ else
                     <th>Away Win Probability</th>
                     <th>Home Win Probability</th>
                     <th>Result</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var prediction in Model)
                 {
                     <tr>
-                        <td>@prediction.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</td>
+                        <td>
+                            @prediction.CreatedAt.ToLocalTime()
+                                .ToString("MMM dd, yyyy h:mm tt")
+                        </td>
                         <td>
                             @prediction.Game.AwayTeam.Name
                             vs.
@@ -53,6 +71,15 @@ else
                                 <span class="text-muted">Pending</span>
                             }
                         </td>
+                        <td>
+                            @* Read one record or open its delete confirmation. *@
+                            <a asp-action="Record"
+                               asp-route-id="@prediction.Id"
+                               class="btn btn-sm btn-outline-secondary">Details</a>
+                            <a asp-action="DeleteRecord"
+                               asp-route-id="@prediction.Id"
+                               class="btn btn-sm btn-outline-danger">Delete</a>
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -60,8 +87,4 @@ else
     </div>
 }
 
-<a asp-controller="Predictions"
-   asp-action="Index"
-   class="btn btn-secondary">
-    Back to Upcoming Games
-</a>
+<a asp-action="Index" class="btn btn-secondary">Back to Upcoming Games</a>

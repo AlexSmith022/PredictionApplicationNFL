@@ -14,6 +14,7 @@ namespace NFLPredictions.Data
         public DbSet<Team> Teams { get; set; }
         public DbSet<NflGame> Games { get; set; }
         public DbSet<PredictionRecord> PredictionRecords { get; set; }
+        public DbSet<SavedTeamComparison> SavedTeamComparisons { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -44,6 +45,20 @@ namespace NFLPredictions.Data
                 .WithMany()
                 .HasForeignKey(p => p.GameId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // Keep the two team relationships separate and prevent deleting a team
+            // while a saved comparison still refers to it.
+            modelBuilder.Entity<SavedTeamComparison>()
+            .HasOne(comparison => comparison.FirstTeam)
+            .WithMany()
+            .HasForeignKey(comparison => comparison.FirstTeamId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<SavedTeamComparison>()
+        .HasOne(comparison => comparison.SecondTeam)
+        .WithMany()
+        .HasForeignKey(comparison => comparison.SecondTeamId)
+        .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

@@ -115,6 +115,32 @@ namespace NFLPredictions.Migrations
                     b.ToTable("PredictionRecords");
                 });
 
+            modelBuilder.Entity("NFLPredictions.Models.SavedTeamComparison", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("FirstTeamId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SecondTeamId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FirstTeamId");
+
+                    b.HasIndex("SecondTeamId");
+
+                    b.ToTable("SavedTeamComparisons");
+                });
+
             modelBuilder.Entity("NFLPredictions.Models.Team", b =>
                 {
                     b.Property<int>("Id")
@@ -182,6 +208,25 @@ namespace NFLPredictions.Migrations
                         .IsRequired();
 
                     b.Navigation("Game");
+                });
+
+            modelBuilder.Entity("NFLPredictions.Models.SavedTeamComparison", b =>
+                {
+                    b.HasOne("NFLPredictions.Models.Team", "FirstTeam")
+                        .WithMany()
+                        .HasForeignKey("FirstTeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NFLPredictions.Models.Team", "SecondTeam")
+                        .WithMany()
+                        .HasForeignKey("SecondTeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FirstTeam");
+
+                    b.Navigation("SecondTeam");
                 });
 
             modelBuilder.Entity("NFLPredictions.Models.Team", b =>
