@@ -5,78 +5,100 @@
     var teams = Model.OrderBy(team => team.TeamName).ToList();
 }
 
-<h1>Compare NFL Teams</h1>
+<div class="betting-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">
+            MATCHUP LAB <span aria-hidden="true">•</span> TEAM BREAKDOWN
+        </p>
+        <h1>Compare NFL Teams</h1>
+        <p>Select two teams to compare records, scoring, recent form, and more.</p>
+    </header>
 
-<p>Select two teams to compare their statistics.</p>
+    <section class="betting-compare-form" aria-labelledby="compare-form-heading">
+        <h2 id="compare-form-heading">Build your matchup</h2>
 
-<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <form id="teamComparisonForm">
+            <div asp-validation-summary="ModelOnly"
+                 class="comparison-message comparison-message--error"
+                 role="alert"></div>
 
-<form id="teamComparisonForm">
-    @Html.AntiForgeryToken()
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label for="team1" class="form-label">First Team</label>
+                    <select id="team1" name="team1" class="form-select betting-control" required>
+                        <option value="">Select a team</option>
+                        @foreach (var team in teams)
+                        {
+                            <option value="@team.TeamId">@team.TeamName</option>
+                        }
+                    </select>
+                </div>
 
-    <div class="row">
-        <div class="col-md-5 mb-3">
-            <label for="team1" class="form-label">First Team</label>
-            <select id="team1" name="team1" class="form-select" required>
-                <option value="">Select a team</option>
-                @foreach (var team in teams)
-                {
-                    <option value="@team.TeamId">@team.TeamName</option>
-                }
-            </select>
+                <div class="col-md-5">
+                    <label for="team2" class="form-label">Second Team</label>
+                    <select id="team2" name="team2" class="form-select betting-control" required>
+                        <option value="">Select a team</option>
+                        @foreach (var team in teams)
+                        {
+                            <option value="@team.TeamId">@team.TeamName</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn betting-button w-100">
+                        Compare
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <div id="comparisonMessage"
+         class="comparison-message"
+         role="status"
+         aria-live="polite"></div>
+
+    <section id="comparisonResults"
+             class="comparison-results"
+             aria-label="Team comparison results"></section>
+
+    <!-- This form appears after the API successfully loads the comparison. -->
+    <form id="saveComparisonForm"
+          asp-controller="Teams"
+          asp-action="SaveComparison"
+          method="post"
+          class="betting-save-panel"
+          hidden>
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" id="firstTeamId" name="firstTeamId" />
+        <input type="hidden" id="secondTeamId" name="secondTeamId" />
+
+        <div>
+            <h2>Save this matchup</h2>
+            <p>Keep this team comparison in your saved comparisons list.</p>
         </div>
 
-        <div class="col-md-5 mb-3">
-            <label for="team2" class="form-label">Second Team</label>
-            <select id="team2" name="team2" class="form-select" required>
-                <option value="">Select a team</option>
-                @foreach (var team in teams)
-                {
-                    <option value="@team.TeamId">@team.TeamName</option>
-                }
-            </select>
-        </div>
+        <button type="submit" class="btn betting-button">
+            Save This Comparison
+        </button>
+    </form>
 
-        <div class="col-md-2 mb-3 d-flex align-items-end">
-            <button type="submit" class="btn btn-primary w-100">
-                Compare
-            </button>
-        </div>
-    </div>
-</form>
+    <nav class="betting-page__actions" aria-label="Comparison navigation">
+        <a asp-controller="Teams"
+           asp-action="SavedComparisons"
+           class="btn betting-button">
+            View Saved Comparisons
+        </a>
 
-<div id="comparisonMessage" class="mt-3" role="status" aria-live="polite"></div>
-
-<div id="comparisonResults" class="mt-4"></div>
-
-<!-- This form appears after a comparison loads successfully. -->
-<form id="saveComparisonForm"
-      asp-controller="Teams"
-      asp-action="SaveComparison"
-      method="post"
-      class="mt-3"
-      hidden>
-    @Html.AntiForgeryToken()
-
-    <input type="hidden" id="firstTeamId" name="firstTeamId" />
-    <input type="hidden" id="secondTeamId" name="secondTeamId" />
-
-    <button type="submit" class="btn btn-success">
-        Save This Comparison
-    </button>
-</form>
-
-<a asp-controller="Teams"
-   asp-action="SavedComparisons"
-   class="btn btn-outline-primary mt-3">
-    View Saved Comparisons
-</a>
-
-<a asp-controller="Teams"
-   asp-action="Index"
-   class="btn btn-secondary mt-3">
-    Back to Teams
-</a>
+        <a asp-controller="Teams"
+           asp-action="Index"
+           class="btn betting-button--secondary">
+            Back to Teams
+        </a>
+    </nav>
+</div>
 
 @section Scripts {
     <script>
@@ -87,7 +109,7 @@
         const results = document.getElementById("comparisonResults");
         const saveForm = document.getElementById("saveComparisonForm");
 
-        // Load current team statistics from the REST API.
+        // Load the selected teams' current statistics from the REST API.
         comparisonForm.addEventListener("submit", async function (event) {
             event.preventDefault();
 
@@ -95,18 +117,17 @@
             const secondTeamId = secondTeamSelect.value;
 
             message.textContent = "";
+            message.className = "comparison-message";
             results.replaceChildren();
             saveForm.hidden = true;
 
             if (!firstTeamId || !secondTeamId) {
-                message.textContent = "Please select both teams.";
-                message.className = "alert alert-warning mt-3";
+                showMessage("Please select both teams.", "warning");
                 return;
             }
 
             if (firstTeamId === secondTeamId) {
-                message.textContent = "Please select two different teams.";
-                message.className = "alert alert-warning mt-3";
+                showMessage("Please select two different teams.", "warning");
                 return;
             }
 
@@ -120,7 +141,6 @@
                 }
 
                 const teams = await response.json();
-
                 const firstTeam = teams.find(team => team.teamId == firstTeamId);
                 const secondTeam = teams.find(team => team.teamId == secondTeamId);
 
@@ -128,17 +148,21 @@
                     throw new Error("One or both teams could not be found.");
                 }
 
-                message.textContent = "Comparison loaded. You can save it below.";
-                message.className = "alert alert-success mt-3";
+                showMessage("Comparison loaded. You can save it below.", "success");
 
-                // Build the comparison table using textContent for safe rendering.
+                // Build the table with textContent so API data is rendered as text.
                 const table = document.createElement("table");
-                table.className = "table table-bordered table-striped text-center mt-3";
+                table.className = "table betting-table text-center";
+
+                const caption = document.createElement("caption");
+                caption.className = "visually-hidden";
+                caption.textContent =
+                    `Comparison of ${firstTeam.teamName} and ${secondTeam.teamName}`;
+                table.appendChild(caption);
 
                 const header = document.createElement("thead");
-                header.className = "table-dark";
-
                 const headerRow = document.createElement("tr");
+
                 ["Statistic", firstTeam.abbreviation, secondTeam.abbreviation]
                     .forEach(value => {
                         const cell = document.createElement("th");
@@ -151,7 +175,6 @@
                 table.appendChild(header);
 
                 const body = document.createElement("tbody");
-
                 const percent = value => (value * 100).toFixed(1) + "%";
                 const points = value => Number(value).toFixed(1);
 
@@ -185,21 +208,29 @@
                 table.appendChild(body);
                 results.appendChild(table);
 
-                // Preserve the selected team IDs for the save form.
+                // Retain the selected IDs for the save form.
                 document.getElementById("firstTeamId").value = firstTeamId;
                 document.getElementById("secondTeamId").value = secondTeamId;
                 saveForm.hidden = false;
             } catch (error) {
-                message.textContent = error.message;
-                message.className = "alert alert-danger mt-3";
+                showMessage(error.message, "error");
             }
         });
 
-        // Hide the save button if the user changes either team after comparing.
+        // Hide the save option if either team changes after comparison.
         [firstTeamSelect, secondTeamSelect].forEach(select => {
             select.addEventListener("change", () => {
                 saveForm.hidden = true;
+                results.replaceChildren();
+                message.textContent = "";
+                message.className = "comparison-message";
             });
         });
+
+        // Display feedback using theme colors and accessible status text.
+        function showMessage(text, type) {
+            message.textContent = text;
+            message.className = `comparison-message comparison-message--${type}`;
+        }
     </script>
 }

@@ -4,19 +4,35 @@
     ViewData["Title"] = "Delete Prediction";
 }
 
-<h1>Delete Prediction</h1>
+<div class="betting-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">PREDICTION BOARD</p>
+        <h1>Delete Prediction</h1>
+        <p>Confirm that you want to remove this saved pick.</p>
+    </header>
 
-<p>
-    Are you sure you want to delete the prediction for
-    <strong>@Model.Game.AwayTeam.Name at @Model.Game.HomeTeam.Name</strong>?
-</p>
+    <section class="prediction-form-panel">
+        <p>
+            Delete your prediction for
+            <strong>@Model.Game.AwayTeam.Name at @Model.Game.HomeTeam.Name</strong>?
+        </p>
 
-<p>This removes the saved prediction record, not the game.</p>
+        <p class="prediction-form-note">
+            This deletes the prediction record, not the game.
+        </p>
 
-@* The POST action performs the deletion after this confirmation. *@
-<form asp-action="DeleteRecord"
-      asp-route-id="@Model.Id"
-      method="post">
-    <button type="submit" class="btn btn-danger">Delete Prediction</button>
-    <a asp-action="History" class="btn btn-secondary">Cancel</a>
-</form>
+        <form asp-action="DeleteRecord"
+              asp-route-id="@Model.Id"
+              method="post">
+            @Html.AntiForgeryToken()
+
+            <button type="submit" class="btn betting-button">
+                Delete Prediction
+            </button>
+
+            <a asp-action="History" class="btn betting-button--secondary">
+                Cancel
+            </a>
+        </form>
+    </section>
+</div>
