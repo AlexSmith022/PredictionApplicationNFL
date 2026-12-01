@@ -79,6 +79,64 @@ namespace NFLPredictions.Controllers
             }
         }
 
+        // Displays the form for creating a manual prediction.
+        [HttpGet]
+        public async Task<IActionResult> Create(int? gameId)
+        {
+            var viewModel = new PredictionRecordFormViewModel
+            {
+                Games = await LoadGamesAsync(upcomingOnly: true)
+            };
+
+            // Preselect the game when Create was opened from a game row.
+            if (gameId.HasValue &&
+                viewModel.Games.Any(game => game.Id == gameId.Value))
+            {
+                viewModel.GameId = gameId.Value;
+            }
+            else if (viewModel.Games.Count > 0)
+            {
+                viewModel.GameId = viewModel.Games[0].Id;
+            }
+
+            return View(viewModel);
+        }
+
+        // Saves the fan's manual prediction.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(
+            PredictionRecordFormViewModel viewModel)
+        {
+            var game = await LoadGameAsync(viewModel.GameId);
+
+            ValidatePrediction(viewModel, game, upcomingOnly: true);
+
+            if (!ModelState.IsValid)
+            {
+                viewModel.Games = await LoadGamesAsync(upcomingOnly: true);
+                return View(viewModel);
+            }
+
+            var prediction = new PredictionRecord
+            {
+                UserId = CurrentUserId,
+                GameId = game!.Id,
+                PredictedWinner = viewModel.PredictedWinner,
+                HomeWinProbability = viewModel.HomeWinProbability,
+                AwayWinProbability = viewModel.AwayWinProbability,
+                PredictionMethod = "Manual Fan Prediction",
+                CreatedAt = DateTime.UtcNow,
+                WasCorrect = null
+            };
+
+            _context.PredictionRecords.Add(prediction);
+            await _context.SaveChangesAsync();
+
+            TempData["PredictionMessage"] = "Your prediction was saved.";
+            return RedirectToAction(nameof(History));
+        }
+
         // Read the signed-in user's saved prediction records for the history page.
         public async Task<IActionResult> History()
         {
@@ -98,6 +156,73 @@ namespace NFLPredictions.Controllers
             }
 
             return View(prediction);
+        }
+
+        // Displays the edit form for one saved prediction.
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var prediction = await OwnedPredictions()
+                .AsNoTracking()
+                .FirstOrDefaultAsync(record => record.Id == id);
+
+            if (prediction == null)
+            {
+                return NotFound();
+            }
+
+            var viewModel = new PredictionRecordFormViewModel
+            {
+                GameId = prediction.GameId,
+                PredictedWinner = prediction.PredictedWinner,
+                HomeWinProbability = prediction.HomeWinProbability,
+                AwayWinProbability = prediction.AwayWinProbability,
+                Games = await LoadGamesAsync(upcomingOnly: false)
+            };
+
+            ViewBag.PredictionId = prediction.Id;
+            return View(viewModel);
+        }
+
+        // Saves edits to a prediction and resets its result for reevaluation.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(
+            int id,
+            PredictionRecordFormViewModel viewModel)
+        {
+            var prediction = await OwnedPredictions()
+                .FirstOrDefaultAsync(record => record.Id == id);
+
+            if (prediction == null)
+            {
+                return NotFound();
+            }
+
+            var game = await LoadGameAsync(viewModel.GameId);
+
+            ValidatePrediction(viewModel, game, upcomingOnly: false);
+
+            if (!ModelState.IsValid)
+            {
+                viewModel.Games = await LoadGamesAsync(upcomingOnly: false);
+                ViewBag.PredictionId = id;
+                return View(viewModel);
+            }
+
+            prediction.GameId = game!.Id;
+            prediction.PredictedWinner = viewModel.PredictedWinner;
+            prediction.HomeWinProbability = viewModel.HomeWinProbability;
+            prediction.AwayWinProbability = viewModel.AwayWinProbability;
+            prediction.PredictionMethod = "Manual Fan Prediction";
+
+            // The prediction changed, so its result must be recalculated.
+            prediction.WasCorrect = null;
+
+            await _context.SaveChangesAsync();
+
+            TempData["PredictionMessage"] = "Your prediction was updated.";
+            return RedirectToAction(nameof(History));
         }
 
         // Update WasCorrect for predictions whose games have finished.
@@ -145,6 +270,82 @@ namespace NFLPredictions.Controllers
 
             TempData["PredictionMessage"] = "Prediction deleted.";
             return RedirectToAction(nameof(History));
+        }
+
+        // Loads games for the game dropdown, including both team names.
+        private async Task<List<NflGame>> LoadGamesAsync(bool upcomingOnly)
+        {
+            var games = _context.Games
+                .AsNoTracking()
+                .Include(game => game.HomeTeam)
+                .Include(game => game.AwayTeam)
+                .AsQueryable();
+
+            if (upcomingOnly)
+            {
+                games = games.Where(game => game.Date > DateTimeOffset.UtcNow && game.StatusState.ToLower() != "final");
+            }
+
+            return await games
+                .OrderBy(game => game.Date)
+                .ToListAsync();
+        }
+
+        // Loads one game and its teams for validation and saving.
+        private Task<NflGame?> LoadGameAsync(int gameId)
+        {
+            return _context.Games
+                .Include(game => game.HomeTeam)
+                .Include(game => game.AwayTeam)
+                .FirstOrDefaultAsync(game => game.Id == gameId);
+        }
+
+        // Checks that the selected winner and probabilities match the game.
+        private void ValidatePrediction(
+            PredictionRecordFormViewModel viewModel,
+            NflGame? game,
+            bool upcomingOnly)
+        {
+            if (game == null)
+            {
+                ModelState.AddModelError("", "Select a valid game.");
+                return;
+            }
+
+            if (upcomingOnly && (game.Date <= DateTimeOffset.UtcNow
+                || string.Equals(game.StatusState, "final", StringComparison.OrdinalIgnoreCase)))
+            {
+                ModelState.AddModelError(
+                    "",
+                    "Manual predictions can only be made for upcoming games.");
+            }
+
+            bool winnerIsInGame =
+                string.Equals(
+                    viewModel.PredictedWinner,
+                    game.HomeTeam.Name,
+                    StringComparison.OrdinalIgnoreCase)
+                || string.Equals(
+                    viewModel.PredictedWinner,
+                    game.AwayTeam.Name,
+                    StringComparison.OrdinalIgnoreCase);
+
+            if (!winnerIsInGame)
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.PredictedWinner),
+                    "Choose one of the teams playing in the selected game.");
+            }
+
+            if (Math.Abs(
+                    viewModel.HomeWinProbability
+                    + viewModel.AwayWinProbability
+                    - 100) > 0.1)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "The home and away probabilities must add up to 100%.");
+            }
         }
 
         // Load history records together with game and team names for display.

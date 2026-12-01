@@ -1,5 +1,8 @@
+/* Base layout */
 html {
   font-size: 14px;
+  position: relative;
+  min-height: 100%;
 }
 
 @media (min-width: 768px) {
@@ -8,26 +11,8 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
 body {
   margin-bottom: 60px;
-}
-
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
-}
-
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
 }
 
 .sports-navbar {
@@ -39,44 +24,63 @@ body {
   outline-offset: 2px;
 }
 
-/* Dark background and navbar on the home page only */
-body:has(.betting-home) {
+/* Use the sports theme on the home and comparison pages. */
+body:has(.betting-home),
+body:has(.betting-page),
+body:has(#teamComparisonForm) {
   background-color: #0d141b;
 }
 
-body:has(.betting-home) .navbar {
+body:has(.betting-home) .navbar,
+body:has(.betting-page) .navbar,
+body:has(#teamComparisonForm) .navbar {
   background-color: #111a17 !important;
   border-color: #35443b !important;
 }
 
 body:has(.betting-home) .navbar .navbar-brand,
-body:has(.betting-home) .navbar .nav-link {
+body:has(.betting-home) .navbar .nav-link,
+body:has(.betting-page) .navbar .navbar-brand,
+body:has(.betting-page) .navbar .nav-link,
+body:has(#teamComparisonForm) .navbar .navbar-brand,
+body:has(#teamComparisonForm) .navbar .nav-link {
   color: #f4f7f5 !important;
 }
 
-body:has(.betting-home) .navbar .nav-link:hover {
+body:has(.betting-home) .navbar .nav-link:hover,
+body:has(.betting-page) .navbar .nav-link:hover,
+body:has(#teamComparisonForm) .navbar .nav-link:hover {
   color: #b9fa56 !important;
 }
 
-body:has(.betting-home) .navbar-toggler {
+body:has(.betting-home) .navbar-toggler,
+body:has(.betting-page) .navbar-toggler,
+body:has(#teamComparisonForm) .navbar-toggler {
   border-color: #b9fa56;
 }
 
-body:has(.betting-home) .navbar-toggler-icon {
+body:has(.betting-home) .navbar-toggler-icon,
+body:has(.betting-page) .navbar-toggler-icon,
+body:has(#teamComparisonForm) .navbar-toggler-icon {
   filter: invert(1);
 }
 
-body:has(.betting-home) footer {
+body:has(.betting-home) footer,
+body:has(.betting-page) footer,
+body:has(#teamComparisonForm) footer {
   color: #d9e1dc !important;
   border-color: #35443b !important;
 }
 
-body:has(.betting-home) footer a {
+body:has(.betting-home) footer a,
+body:has(.betting-page) footer a,
+body:has(#teamComparisonForm) footer a {
   color: #b9fa56;
 }
 
-/* Sports betting-inspired home page */
-.betting-home {
+/* Home and comparison page outer panels. */
+.betting-home,
+.betting-page {
   padding: clamp(1rem, 3vw, 2rem);
   border: 1px solid #27343e;
   border-radius: 1rem;
@@ -85,6 +89,7 @@ body:has(.betting-home) footer a {
   box-shadow: 0 1rem 3rem rgb(10 20 16 / 18%);
 }
 
+/* Home page hero */
 .matchup-hero {
   position: relative;
   isolation: isolate;
@@ -200,6 +205,7 @@ body:has(.betting-home) footer a {
   font-size: 0.82rem;
 }
 
+/* Home page matchup information panel */
 .intel-panel {
   padding: 1.35rem;
   border: 1px solid #49574e;
@@ -271,6 +277,7 @@ body:has(.betting-home) footer a {
   line-height: 1.6;
 }
 
+/* Home page tool cards */
 .matchup-tools {
   padding-top: 2rem;
 }
@@ -364,8 +371,295 @@ body:has(.betting-home) footer a {
   outline-offset: 4px;
 }
 
+/* Shared saved-comparison and comparison-page heading */
+.betting-page__header {
+  margin-bottom: 1.5rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid #35433d;
+  border-top: 4px solid #b9fa56;
+  border-radius: 0.75rem;
+  background:
+    radial-gradient(ellipse at 15% 0%, rgb(163 255 18 / 13%), transparent 38%),
+    linear-gradient(125deg, #111d1a, #15271f 58%, #1b3026);
+}
+
+.betting-page__kicker {
+  margin: 0 0 0.7rem;
+  color: #b9fa56;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.betting-page__kicker span {
+  color: #e9b547;
+}
+
+.betting-page__header h1 {
+  margin: 0 0 0.75rem;
+  color: #fff;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.betting-page__header > p:last-child {
+  margin: 0;
+  color: #d9e1dc;
+}
+
+/* Empty saved-comparisons message */
+.betting-empty {
+  padding: 2rem;
+  border: 1px solid #38443d;
+  border-top: 3px solid #b9fa56;
+  border-radius: 0.5rem;
+  color: #cbd4ce;
+  background: linear-gradient(145deg, #17211c, #111a16);
+}
+
+.betting-empty h2 {
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.betting-empty p {
+  margin: 0;
+}
+
+/* Saved-comparisons table */
+.betting-table {
+  --bs-table-bg: #111a17;
+  --bs-table-color: #f4f7f5;
+  --bs-table-striped-bg: #17211c;
+  --bs-table-striped-color: #f4f7f5;
+  --bs-table-border-color: #35443b;
+
+  border: 1px solid #35443b;
+}
+
+.betting-page .betting-table tbody tr > * {
+  color: #f4f7f5 !important;
+  background-color: #111a17 !important;
+}
+
+.betting-page .betting-table tbody tr:nth-of-type(even) > * {
+  background-color: #17211c !important;
+}
+
+.betting-page .betting-table thead th {
+  color: #b9fa56 !important;
+  background-color: #17211c !important;
+  text-transform: uppercase;
+}
+
+.betting-matchup {
+  color: #f4f7f5 !important;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.betting-matchup__versus {
+  margin: 0 0.5rem;
+  color: #b9fa56;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+/* Shared comparison buttons */
+.betting-row-actions,
+.betting-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.betting-action {
+  border: 1px solid #647269;
+  color: #f4f7f5;
+  background: #17211c;
+  font-weight: 800;
+}
+
+.betting-action:hover {
+  border-color: #b9fa56;
+  color: #b9fa56;
+  background: #17211c;
+}
+
+.betting-action--view,
+.betting-button {
+  border: 1px solid #b9fa56;
+  color: #101710;
+  background: #b9fa56;
+  font-weight: 850;
+}
+
+.betting-action--view:hover,
+.betting-button:hover {
+  border-color: #d0ff8b;
+  color: #101710;
+  background: #d0ff8b;
+}
+
+.betting-button--secondary {
+  border: 1px solid #647269;
+  color: #f4f7f5;
+  background: #17211c;
+  font-weight: 800;
+}
+
+.betting-button--secondary:hover {
+  border-color: #b9fa56;
+  color: #b9fa56;
+  background: #17211c;
+}
+
+.betting-page__actions {
+  margin-top: 1.25rem;
+}
+
+/* Compare Teams form */
+body:has(#teamComparisonForm) main > h1 {
+  margin-bottom: 0.5rem;
+  color: #fff;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+body:has(#teamComparisonForm) main > p {
+  margin-bottom: 1.5rem;
+  color: #cbd4ce;
+}
+
+#teamComparisonForm {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid #35433d;
+  border-top: 4px solid #b9fa56;
+  border-radius: 0.75rem;
+  background:
+    radial-gradient(ellipse at 15% 0%, rgb(163 255 18 / 10%), transparent 38%),
+    linear-gradient(145deg, #17211c, #111a16);
+}
+
+#teamComparisonForm .form-label {
+  color: #f4f7f5;
+  font-weight: 800;
+}
+
+#teamComparisonForm .form-select {
+  min-height: 3rem;
+  border-color: #49574e;
+  color: #f4f7f5;
+  background-color: #111a17;
+}
+
+#teamComparisonForm .form-select:focus {
+  border-color: #b9fa56;
+  box-shadow: 0 0 0 0.2rem rgb(185 250 86 / 20%);
+}
+
+#teamComparisonForm button,
+#saveComparisonForm button {
+  border: 1px solid #b9fa56;
+  color: #101710;
+  background: #b9fa56;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+#teamComparisonForm button:hover,
+#saveComparisonForm button:hover {
+  border-color: #d0ff8b;
+  color: #101710;
+  background: #d0ff8b;
+}
+
+/* Compare page status messages */
+#comparisonMessage.alert-success {
+  border-color: #526343;
+  color: #e6ece8;
+  background: #17211c;
+}
+
+#comparisonMessage.alert-warning {
+  border-color: #8d7947;
+  color: #f4e4b6;
+  background: #292417;
+}
+
+#comparisonMessage.alert-danger {
+  border-color: #7d4c4c;
+  color: #f1cccc;
+  background: #29191b;
+}
+
+/* Comparison results table, created by the page's JavaScript */
+#comparisonResults table {
+  --bs-table-bg: #111a17;
+  --bs-table-color: #f4f7f5;
+  --bs-table-striped-bg: #17211c;
+  --bs-table-striped-color: #f4f7f5;
+  --bs-table-border-color: #35443b;
+
+  border-color: #35443b;
+}
+
+#comparisonResults table thead th {
+  color: #b9fa56 !important;
+  background-color: #17211c !important;
+}
+
+#comparisonResults table tbody tr > * {
+  color: #f4f7f5 !important;
+  background-color: #111a17 !important;
+}
+
+#comparisonResults table tbody tr:nth-of-type(even) > * {
+  background-color: #17211c !important;
+}
+
+#saveComparisonForm {
+  padding: 1rem;
+  border: 1px solid #38443d;
+  border-left: 3px solid #b9fa56;
+  border-radius: 0.5rem;
+  background: #111a17;
+}
+
+body:has(#teamComparisonForm) main > a.btn {
+  margin-top: 1rem;
+  border: 1px solid #647269;
+  color: #f4f7f5;
+  background: #17211c;
+  font-weight: 800;
+}
+
+body:has(#teamComparisonForm) main > a.btn:hover {
+  border-color: #b9fa56;
+  color: #b9fa56;
+}
+
+/* Visible keyboard focus on dark pages */
+.betting-page a:focus-visible,
+.betting-page button:focus-visible,
+#teamComparisonForm a:focus-visible,
+#teamComparisonForm button:focus-visible,
+#teamComparisonForm select:focus-visible,
+#saveComparisonForm button:focus-visible {
+  outline: 3px solid #e9b547;
+  outline-offset: 3px;
+}
+
+/* Responsive adjustments */
 @media (max-width: 767.98px) {
-  .betting-home {
+  .betting-home,
+  .betting-page {
     padding: 0.75rem;
   }
 
@@ -385,6 +679,13 @@ body:has(.betting-home) footer a {
   }
 }
 
+@media (max-width: 575.98px) {
+  .betting-page__header {
+    padding: 1.25rem;
+  }
+}
+
+/* Honor reduced-motion preferences. */
 @media (prefers-reduced-motion: no-preference) {
   .tool-card,
   .matchup-button {
@@ -397,85 +698,20 @@ body:has(.betting-home) footer a {
   }
 }
 
-/* Reuse the home page's sports theme on comparison pages. */
-body:has(.betting-page) {
-  background-color: #0d141b;
-}
-
-body:has(.betting-page) .sports-navbar {
-  background-color: #111a17 !important;
-  border-color: #35443b !important;
-}
-
-body:has(.betting-page) .sports-navbar .navbar-brand,
-body:has(.betting-page) .sports-navbar .nav-link {
-  color: #f4f7f5 !important;
-}
-
-body:has(.betting-page) .sports-navbar .nav-link:hover {
-  color: #b9fa56 !important;
-}
-
-body:has(.betting-page) .sports-footer {
-  color: #d9e1dc;
-  border-color: #35443b;
-}
-
-body:has(.betting-page) .sports-footer a {
-  color: #b9fa56;
-}
-
-.betting-page {
-  padding: clamp(1rem, 3vw, 2rem);
-  border: 1px solid #27343e;
-  border-radius: 1rem;
+/* Prediction forms use the home page's dark panel style. */
+.prediction-form-panel {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid #35433d;
+  border-top: 4px solid #b9fa56;
+  border-radius: 0.75rem;
   color: #f4f7f5;
-  background: #0d141b;
-  box-shadow: 0 1rem 3rem rgb(10 20 16 / 18%);
+  background: linear-gradient(145deg, #17211c, #111a16);
 }
 
-.betting-page h1 {
-  color: #fff;
-  font-size: clamp(2rem, 5vw, 3rem);
-  font-weight: 900;
-  text-transform: uppercase;
-}
-
-.betting-page > p {
-  color: #cbd4ce;
-}
-
-.betting-page__kicker {
-  margin-bottom: 0.5rem;
-  color: #b9fa56;
-  font-size: 0.72rem;
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.betting-table {
-  --bs-table-bg: #111a17;
-  --bs-table-color: #f4f7f5;
-  --bs-table-striped-bg: #17211c;
-  --bs-table-striped-color: #f4f7f5;
-  --bs-table-border-color: #35443b;
-
-  overflow: hidden;
-  border: 1px solid #35443b;
-  border-radius: 0.5rem;
-}
-
-.betting-table thead th {
-  color: #b9fa56;
-  background: #17211c;
-  text-transform: uppercase;
-}
-
-.betting-table td,
-.betting-table th {
-  padding: 1rem;
-  vertical-align: middle;
+.prediction-form-panel .form-label,
+.prediction-form-panel legend {
+  color: #f4f7f5;
+  font-weight: 800;
 }
 
 .betting-control {
@@ -491,35 +727,54 @@ body:has(.betting-page) .sports-footer a {
   box-shadow: 0 0 0 0.2rem rgb(185 250 86 / 20%);
 }
 
-.betting-button {
-  border: 1px solid #b9fa56;
-  color: #101710;
-  background: #b9fa56;
-  font-weight: 850;
+.prediction-team-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0.6rem 0;
+  color: #d9e1dc;
 }
 
-.betting-button:hover {
-  border-color: #d0ff8b;
-  color: #101710;
-  background: #d0ff8b;
+.prediction-team-choice .form-check-input {
+  border-color: #647269;
+  background-color: #111a17;
 }
 
-.betting-button--secondary {
-  border: 1px solid #647269;
-  color: #f4f7f5;
-  background: #17211c;
-}
-
-.betting-button--secondary:hover {
+.prediction-team-choice .form-check-input:checked {
   border-color: #b9fa56;
-  color: #b9fa56;
+  background-color: #6f8d50;
+}
+
+.prediction-form-note {
+  color: #aab7ae;
+  font-size: 0.9rem;
+}
+
+.prediction-validation,
+.prediction-status {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #526343;
+  border-radius: 0.4rem;
+  color: #e6ece8;
   background: #17211c;
 }
 
-.betting-page a:focus-visible,
-.betting-page button:focus-visible {
-  outline: 3px solid #e9b547;
-  outline-offset: 3px;
+.prediction-validation:empty {
+  display: none;
+}
+
+.prediction-result {
+  color: #aab7ae;
+  font-weight: 800;
+}
+
+.prediction-result--correct {
+  color: #b9fa56;
+}
+
+.prediction-result--incorrect {
+  color: #e9b547;
 }
 
 .account-validation.validation-summary-valid {

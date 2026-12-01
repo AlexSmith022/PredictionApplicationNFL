@@ -1,0 +1,36 @@
+@model NFLPredictions.Models.PredictionRecordFormViewModel
+
+@{
+    ViewData["Title"] = "Make a Prediction";
+}
+
+<div class="betting-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">PREDICTION BOARD</p>
+        <h1>Make Your Prediction</h1>
+        <p>Pick the winner and set your win probabilities.</p>
+    </header>
+
+    @if (!Model.Games.Any())
+    {
+        <div class="betting-empty" role="status">
+            <h2>No upcoming games available</h2>
+            <p>Come back when upcoming games have been added.</p>
+        </div>
+    }
+    else
+    {
+        <form asp-action="Create" method="post" class="prediction-form-panel">
+            @Html.AntiForgeryToken()
+
+            <partial name="_PredictionForm" model="Model" />
+
+            <button type="submit" class="btn betting-button">
+                Save Prediction
+            </button>
+            <a asp-action="Index" class="btn betting-button--secondary">
+                Cancel
+            </a>
+        </form>
+    }
+</div>
