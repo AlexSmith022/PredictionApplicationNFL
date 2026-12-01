@@ -1,0 +1,22 @@
+@model NFLPredictions.Models.PredictionRecord
+
+@{
+    ViewData["Title"] = "Delete Prediction";
+}
+
+<h1>Delete Prediction</h1>
+
+<p>
+    Are you sure you want to delete the prediction for
+    <strong>@Model.Game.AwayTeam.Name at @Model.Game.HomeTeam.Name</strong>?
+</p>
+
+<p>This removes the saved prediction record, not the game.</p>
+
+@* The POST action performs the deletion after this confirmation. *@
+<form asp-action="DeleteRecord"
+      asp-route-id="@Model.Id"
+      method="post">
+    <button type="submit" class="btn btn-danger">Delete Prediction</button>
+    <a asp-action="History" class="btn btn-secondary">Cancel</a>
+</form>

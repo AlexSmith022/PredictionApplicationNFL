@@ -1,0 +1,43 @@
+@model NFLPredictions.Models.EditTeamComparisonViewModel
+
+@{
+    ViewData["Title"] = "Edit Comparison";
+}
+
+<h1>Edit Saved Comparison</h1>
+
+<p>Change either team or both teams, then save your changes.</p>
+
+<form asp-action="EditComparison" method="post">
+    @Html.AntiForgeryToken()
+
+    <!-- Carries the ID so the controller updates the right saved comparison. -->
+    <input type="hidden" asp-for="Id" />
+
+    <!-- Displays errors such as selecting the same team twice. -->
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="FirstTeamId" class="form-label">First Team</label>
+        <select asp-for="FirstTeamId" class="form-select">
+            @foreach (var team in Model.Teams.OrderBy(team => team.TeamName))
+            {
+                <option value="@team.TeamId">@team.TeamName</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SecondTeamId" class="form-label">Second Team</label>
+        <select asp-for="SecondTeamId" class="form-select">
+            @foreach (var team in Model.Teams.OrderBy(team => team.TeamName))
+            {
+                <option value="@team.TeamId">@team.TeamName</option>
+            }
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+
+    <a asp-action="SavedComparisons" class="btn btn-secondary">Cancel</a>
+</form>

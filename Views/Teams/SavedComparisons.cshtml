@@ -1,0 +1,69 @@
+@model IEnumerable<NFLPredictions.Models.SavedTeamComparison>
+
+@{
+    ViewData["Title"] = "Saved Comparisons";
+}
+
+<h1>Saved Team Comparisons</h1>
+
+<p>Open a comparison to view the teams’ current statistics, or edit which teams it compares.</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info" role="status">
+        You have no saved comparisons yet. Create one to get started.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <caption class="visually-hidden">Saved NFL team comparisons</caption>
+            <thead class="table-dark">
+                <tr>
+                    <th scope="col">Teams</th>
+                    <th scope="col">Saved</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var comparison in Model)
+                {
+                    <tr>
+                        <td>
+                            @comparison.FirstTeam.Name vs. @comparison.SecondTeam.Name
+                        </td>
+                        <td>
+                            @comparison.CreatedAt.ToLocalTime()
+                                .ToString("MMM d, yyyy h:mm tt")
+                        </td>
+                        <td>
+                            <a asp-action="ComparisonDetails"
+                               asp-route-id="@comparison.Id"
+                               class="btn btn-sm btn-primary">
+                                View
+                            </a>
+
+                            <a asp-action="EditComparison"
+                               asp-route-id="@comparison.Id"
+                               class="btn btn-sm btn-warning">
+                                Edit
+                            </a>
+
+                            <a asp-action="DeleteComparison"
+                               asp-route-id="@comparison.Id"
+                               class="btn btn-sm btn-outline-danger">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div class="mt-3">
+    <a asp-action="Compare" class="btn btn-success">Create a Comparison</a>
+    <a asp-action="Index" class="btn btn-secondary">Back to Teams</a>
+</div>

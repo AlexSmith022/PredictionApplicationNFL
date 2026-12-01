@@ -1,0 +1,205 @@
+@model IEnumerable<NFLPredictions.Models.TeamStatistics>
+
+@{
+    ViewData["Title"] = "Compare Teams";
+    var teams = Model.OrderBy(team => team.TeamName).ToList();
+}
+
+<h1>Compare NFL Teams</h1>
+
+<p>Select two teams to compare their statistics.</p>
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<form id="teamComparisonForm">
+    @Html.AntiForgeryToken()
+
+    <div class="row">
+        <div class="col-md-5 mb-3">
+            <label for="team1" class="form-label">First Team</label>
+            <select id="team1" name="team1" class="form-select" required>
+                <option value="">Select a team</option>
+                @foreach (var team in teams)
+                {
+                    <option value="@team.TeamId">@team.TeamName</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-5 mb-3">
+            <label for="team2" class="form-label">Second Team</label>
+            <select id="team2" name="team2" class="form-select" required>
+                <option value="">Select a team</option>
+                @foreach (var team in teams)
+                {
+                    <option value="@team.TeamId">@team.TeamName</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2 mb-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                Compare
+            </button>
+        </div>
+    </div>
+</form>
+
+<div id="comparisonMessage" class="mt-3" role="status" aria-live="polite"></div>
+
+<div id="comparisonResults" class="mt-4"></div>
+
+<!-- This form appears after a comparison loads successfully. -->
+<form id="saveComparisonForm"
+      asp-controller="Teams"
+      asp-action="SaveComparison"
+      method="post"
+      class="mt-3"
+      hidden>
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" id="firstTeamId" name="firstTeamId" />
+    <input type="hidden" id="secondTeamId" name="secondTeamId" />
+
+    <button type="submit" class="btn btn-success">
+        Save This Comparison
+    </button>
+</form>
+
+<a asp-controller="Teams"
+   asp-action="SavedComparisons"
+   class="btn btn-outline-primary mt-3">
+    View Saved Comparisons
+</a>
+
+<a asp-controller="Teams"
+   asp-action="Index"
+   class="btn btn-secondary mt-3">
+    Back to Teams
+</a>
+
+@section Scripts {
+    <script>
+        const comparisonForm = document.getElementById("teamComparisonForm");
+        const firstTeamSelect = document.getElementById("team1");
+        const secondTeamSelect = document.getElementById("team2");
+        const message = document.getElementById("comparisonMessage");
+        const results = document.getElementById("comparisonResults");
+        const saveForm = document.getElementById("saveComparisonForm");
+
+        // Load current team statistics from the REST API.
+        comparisonForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const firstTeamId = firstTeamSelect.value;
+            const secondTeamId = secondTeamSelect.value;
+
+            message.textContent = "";
+            results.replaceChildren();
+            saveForm.hidden = true;
+
+            if (!firstTeamId || !secondTeamId) {
+                message.textContent = "Please select both teams.";
+                message.className = "alert alert-warning mt-3";
+                return;
+            }
+
+            if (firstTeamId === secondTeamId) {
+                message.textContent = "Please select two different teams.";
+                message.className = "alert alert-warning mt-3";
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `/api/teams/compare?team1=${encodeURIComponent(firstTeamId)}&team2=${encodeURIComponent(secondTeamId)}`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Could not retrieve the team comparison.");
+                }
+
+                const teams = await response.json();
+
+                const firstTeam = teams.find(team => team.teamId == firstTeamId);
+                const secondTeam = teams.find(team => team.teamId == secondTeamId);
+
+                if (!firstTeam || !secondTeam) {
+                    throw new Error("One or both teams could not be found.");
+                }
+
+                message.textContent = "Comparison loaded. You can save it below.";
+                message.className = "alert alert-success mt-3";
+
+                // Build the comparison table using textContent for safe rendering.
+                const table = document.createElement("table");
+                table.className = "table table-bordered table-striped text-center mt-3";
+
+                const header = document.createElement("thead");
+                header.className = "table-dark";
+
+                const headerRow = document.createElement("tr");
+                ["Statistic", firstTeam.abbreviation, secondTeam.abbreviation]
+                    .forEach(value => {
+                        const cell = document.createElement("th");
+                        cell.scope = "col";
+                        cell.textContent = value;
+                        headerRow.appendChild(cell);
+                    });
+
+                header.appendChild(headerRow);
+                table.appendChild(header);
+
+                const body = document.createElement("tbody");
+
+                const percent = value => (value * 100).toFixed(1) + "%";
+                const points = value => Number(value).toFixed(1);
+
+                const statistics = [
+                    ["Team Name", firstTeam.teamName, secondTeam.teamName],
+                    ["Games Played", firstTeam.gamesPlayed, secondTeam.gamesPlayed],
+                    ["Wins", firstTeam.wins, secondTeam.wins],
+                    ["Losses", firstTeam.losses, secondTeam.losses],
+                    ["Winning Percentage", percent(firstTeam.winningPercentage), percent(secondTeam.winningPercentage)],
+                    ["Average Points Scored", points(firstTeam.averagePointsScored), points(secondTeam.averagePointsScored)],
+                    ["Average Points Allowed", points(firstTeam.averagePointsAllowed), points(secondTeam.averagePointsAllowed)],
+                    ["Point Differential", firstTeam.pointDifferential, secondTeam.pointDifferential],
+                    ["Recent Form (Last 5)", firstTeam.recentForm, secondTeam.recentForm],
+                    ["Recent Winning Percentage", percent(firstTeam.recentWinningPercentage), percent(secondTeam.recentWinningPercentage)],
+                    ["Home Winning Percentage", percent(firstTeam.homeWinningPercentage), percent(secondTeam.homeWinningPercentage)],
+                    ["Away Winning Percentage", percent(firstTeam.awayWinningPercentage), percent(secondTeam.awayWinningPercentage)]
+                ];
+
+                statistics.forEach(statistic => {
+                    const row = document.createElement("tr");
+
+                    statistic.forEach(value => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+
+                    body.appendChild(row);
+                });
+
+                table.appendChild(body);
+                results.appendChild(table);
+
+                // Preserve the selected team IDs for the save form.
+                document.getElementById("firstTeamId").value = firstTeamId;
+                document.getElementById("secondTeamId").value = secondTeamId;
+                saveForm.hidden = false;
+            } catch (error) {
+                message.textContent = error.message;
+                message.className = "alert alert-danger mt-3";
+            }
+        });
+
+        // Hide the save button if the user changes either team after comparing.
+        [firstTeamSelect, secondTeamSelect].forEach(select => {
+            select.addEventListener("change", () => {
+                saveForm.hidden = true;
+            });
+        });
+    </script>
+}

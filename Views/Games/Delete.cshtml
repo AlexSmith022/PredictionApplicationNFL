@@ -1,0 +1,20 @@
+@model NFLPredictions.Models.NflGame
+
+@{
+    ViewData["Title"] = "Delete Game";
+}
+
+<h1>Delete Game</h1>
+
+<p>
+    Are you sure you want to delete
+    <strong>@Model.AwayTeam.Name at @Model.HomeTeam.Name</strong>?
+</p>
+<p class="text-danger">
+    Deleting this game also deletes its saved prediction records.
+</p>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Delete Game</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

@@ -1,0 +1,56 @@
+@model NFLPredictions.Models.PredictionRecord
+
+@{
+    ViewData["Title"] = "Edit Prediction";
+}
+
+<h1>Edit Prediction</h1>
+
+<p>
+    @Model.Game.AwayTeam.Name at @Model.Game.HomeTeam.Name
+</p>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="PredictedWinner" class="form-label">Predicted Winner</label>
+        <input asp-for="PredictedWinner" class="form-control" />
+        <span asp-validation-for="PredictedWinner" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="AwayWinProbability" class="form-label">
+            Away Win Probability (%)
+        </label>
+        <input asp-for="AwayWinProbability"
+               type="number"
+               min="0"
+               max="100"
+               step="0.1"
+               class="form-control" />
+        <span asp-validation-for="AwayWinProbability" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="HomeWinProbability" class="form-label">
+            Home Win Probability (%)
+        </label>
+        <input asp-for="HomeWinProbability"
+               type="number"
+               min="0"
+               max="100"
+               step="0.1"
+               class="form-control" />
+        <span asp-validation-for="HomeWinProbability" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PredictionMethod" class="form-label">Method</label>
+        <input asp-for="PredictionMethod" class="form-control" />
+        <span asp-validation-for="PredictionMethod" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a asp-action="History" class="btn btn-secondary">Cancel</a>
+</form>
