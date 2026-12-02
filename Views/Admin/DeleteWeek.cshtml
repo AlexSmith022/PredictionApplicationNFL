@@ -1,0 +1,17 @@
+@model AdminGameWeek
+@{
+    ViewData["Title"] = "Delete games by week";
+    var fragment = $"week-{Model.Season}-{Model.Week}";
+}
+
+<h1>Delete games by week</h1>
+<p>Season <strong>@Model.Season</strong>, week <strong>@Model.Week</strong> has <strong>@Model.GameCount</strong> game(s).</p>
+<p>Deleting this week removes all games in the selected season and week, including their saved prediction records.</p>
+
+<form asp-action="DeleteWeek" method="post">
+    <input type="hidden" name="season" value="@Model.Season" />
+    <input type="hidden" name="week" value="@Model.Week" />
+    <button type="submit" class="btn btn-danger">Delete week @Model.Week games</button>
+    <a asp-action="Index" asp-route-season="@Model.Season" asp-route-week="@Model.Week"
+       asp-fragment="@fragment" class="btn btn-secondary">Cancel</a>
+</form>

@@ -1,0 +1,60 @@
+@model NFLPredictions.Models.PredictionAccuracy
+
+@{
+    ViewData["Title"] = "Prediction Accuracy";
+}
+
+<h1>Prediction Accuracy</h1>
+
+<p>
+    See how predictions saved to your account performed in completed NFL games.
+</p>
+
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5>Total Evaluated Predictions</h5>
+                <h2>@Model.TotalPredictions</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5>Correct Predictions</h5>
+                <h2>@Model.CorrectPredictions</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5>Incorrect Predictions</h5>
+                <h2>@Model.IncorrectPredictions</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5>Accuracy Percentage</h5>
+                <h2>@(Model.AccuracyPercentage.ToString("F1"))%</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p class="text-muted">
+    Only predictions for completed games are included.
+    Predictions for games that have not finished are excluded.
+</p>
+
+<a asp-controller="Predictions"
+   asp-action="History"
+   class="btn btn-secondary">
+    Back to Prediction History
+</a>

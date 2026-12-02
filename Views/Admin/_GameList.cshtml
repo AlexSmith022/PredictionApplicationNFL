@@ -1,0 +1,42 @@
+@model AdminGameList
+
+@if (Model.Games.Count == 0)
+{
+    <p>There are no games to delete.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Season</th>
+                    <th scope="col">Week</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Matchup</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var game in Model.Games)
+                {
+                    <tr>
+                        <td>@game.Season</td>
+                        <td>@game.Week</td>
+                        <td>@(game.Date.ToLocalTime().ToString("MMM d, yyyy h:mm tt"))</td>
+                        <td>@game.AwayTeam at @game.HomeTeam</td>
+                        <td>@game.Status</td>
+                        <td>
+                            <a asp-controller="Games" asp-action="Delete" asp-route-id="@game.Id"
+                               asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-outline-danger btn-sm"
+                               aria-label="Delete @game.AwayTeam at @game.HomeTeam on @(game.Date.ToLocalTime().ToString("MMM d, yyyy"))">
+                                Delete game
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,178 @@
+@using System.Globalization
+@model PredictionsIndexViewModel
+
+@{
+    ViewData["Title"] = "NFL Predictions";
+    var filters = Model.Filters.Selection;
+    var pastHeading = filters.Period == GamePeriod.Completed ? "Completed games" : "Past games";
+    var sortValues = new Dictionary<string, string>();
+    Model.UpcomingSort.AddRouteValues(sortValues, "upcoming");
+    Model.PastSort.AddRouteValues(sortValues, "past");
+    var routeValues = filters.ToRouteValues().Concat(sortValues).ToDictionary();
+    var filterForm = new GameFilterForm(Model.Filters, sortValues);
+
+    Dictionary<string, string> PageRoutes(int page) =>
+        new(routeValues) { ["resultsPage"] = page.ToString(CultureInfo.InvariantCulture) };
+
+    var upcomingRoutes = PageRoutes(Model.ResultsPage);
+    GameSortHeader UpcomingHeader(GameSortColumn column, string label) =>
+        new(label, column, Model.UpcomingSort, upcomingRoutes, "upcoming", "upcoming-games");
+    GameSortHeader PastHeader(GameSortColumn column, string label) =>
+        new(label, column, Model.PastSort, routeValues, "past", "completed-games");
+}
+
+<div class="betting-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">PREDICTION BOARD</p>
+        <h1>NFL Game Predictions</h1>
+        <p>Make your own pick or view the stats-based projection for a game.</p>
+    </header>
+
+    <div class="betting-page__actions mb-3">
+        @if (filters.Period != GamePeriod.Upcoming)
+        {
+            <a href="#completed-games" class="btn betting-button--secondary">@pastHeading</a>
+        }
+        <a asp-action="History" class="btn betting-button--secondary">
+            View Prediction History
+        </a>
+    </div>
+
+    <partial name="_GameFilters" model="filterForm" />
+
+    @if (filters.Period is GamePeriod.All or GamePeriod.Upcoming)
+    {
+        <h2 id="upcoming-games">Upcoming games</h2>
+        @if (Model.UpcomingGames.Count == 0)
+        {
+            <div class="betting-empty" role="status">
+                <p>No upcoming games match these filters.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table betting-table align-middle">
+                    <caption class="visually-hidden">Upcoming NFL games available for predictions</caption>
+                    <thead>
+                        <tr>
+                            <partial name="_GameSortHeader" model='@UpcomingHeader(GameSortColumn.Date, "Date")' />
+                            <partial name="_GameSortHeader" model='@UpcomingHeader(GameSortColumn.AwayTeam, "Away Team")' />
+                            <partial name="_GameSortHeader" model='@UpcomingHeader(GameSortColumn.HomeTeam, "Home Team")' />
+                            <partial name="_GameSortHeader" model='@UpcomingHeader(GameSortColumn.Season, "Season")' />
+                            <partial name="_GameSortHeader" model='@UpcomingHeader(GameSortColumn.Week, "Week")' />
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var game in Model.UpcomingGames)
+                        {
+                            <tr>
+                                <td>@(game.Date.ToLocalTime().ToString("MMM d, yyyy h:mm tt"))</td>
+                                <td>@game.AwayTeam.Name</td>
+                                <td>@game.HomeTeam.Name</td>
+                                <td>@game.Season</td>
+                                <td>@game.Week</td>
+                                <td>
+                                    <div class="betting-row-actions">
+                                        <a asp-action="Create"
+                                           asp-route-gameId="@game.Id"
+                                           class="btn btn-sm betting-button">
+                                            Make My Pick
+                                        </a>
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@game.Id"
+                                           class="btn btn-sm betting-action">
+                                            View Model Pick
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+
+    @if (filters.Period != GamePeriod.Upcoming)
+    {
+        <section id="completed-games" aria-labelledby="completed-games-heading" class="mt-4">
+            <h2 id="completed-games-heading">@pastHeading</h2>
+            @if (Model.PastGames.Count == 0)
+            {
+                <p>No @pastHeading.ToLowerInvariant() match these filters.</p>
+            }
+            else
+            {
+                var isSignedIn = User.Identity?.IsAuthenticated == true;
+                <div class="table-responsive">
+                    <table class="table betting-table align-middle">
+                        <thead>
+                            <tr>
+                                <partial name="_GameSortHeader" model='@PastHeader(GameSortColumn.Date, "Date")' />
+                                <partial name="_GameSortHeader" model='@PastHeader(GameSortColumn.Season, "Season")' />
+                                <partial name="_GameSortHeader" model='@PastHeader(GameSortColumn.Week, "Week")' />
+                                <partial name="_GameSortHeader" model='@PastHeader(GameSortColumn.Matchup, "Matchup")' />
+                                @if (isSignedIn)
+                                {
+                                    <partial name="_GameSortHeader" model='@PastHeader(GameSortColumn.SavedPick, "Your latest saved pick")' />
+                                }
+                                <partial name="_GameSortHeader" model='@PastHeader(GameSortColumn.Outcome, "Actual outcome")' />
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var result in Model.PastGames)
+                            {
+                                var game = result.Game;
+                                var outcome = GameOutcome.FromGame(game);
+                                <tr>
+                                    <td>@(game.Date.ToLocalTime().ToString("MMM d, yyyy"))</td>
+                                    <td>@game.Season</td>
+                                    <td>@game.Week</td>
+                                    <td>
+                                        <a class="betting-action" asp-controller="Games" asp-action="Details" asp-route-id="@game.Id">
+                                            @game.AwayTeam.Name at @game.HomeTeam.Name
+                                        </a>
+                                    </td>
+                                    @if (isSignedIn)
+                                    {
+                                        <td>@(result.PredictedWinner ?? "No saved prediction")</td>
+                                    }
+                                    <td>
+                                        @if (outcome == null && !string.IsNullOrWhiteSpace(game.Status))
+                                        {
+                                            @game.Status
+                                        }
+                                        else
+                                        {
+                                            <partial name="_ActualOutcome" model="outcome" />
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (Model.TotalResultsPages > 1)
+                {
+                    <nav aria-label="Past game pages" class="d-flex flex-wrap gap-2 align-items-center">
+                        @if (Model.ResultsPage > 1)
+                        {
+                            <a asp-action="Index" asp-all-route-data="@PageRoutes(Model.ResultsPage - 1)"
+                               asp-fragment="completed-games" class="btn betting-button--secondary btn-sm">Previous page</a>
+                        }
+                        <span>Page @Model.ResultsPage of @Model.TotalResultsPages</span>
+                        @if (Model.ResultsPage < Model.TotalResultsPages)
+                        {
+                            <a asp-action="Index" asp-all-route-data="@PageRoutes(Model.ResultsPage + 1)"
+                               asp-fragment="completed-games" class="btn betting-button--secondary btn-sm">Next page</a>
+                        }
+                    </nav>
+                }
+            }
+        </section>
+    }
+</div>

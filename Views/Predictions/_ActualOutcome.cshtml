@@ -1,0 +1,11 @@
+@model GameOutcome?
+
+@if (Model is { } outcome)
+{
+    <span class="d-block fw-semibold">@(outcome.Winner ?? "Tie")</span>
+    <span class="text-nowrap">Away @outcome.AwayScore – Home @outcome.HomeScore</span>
+}
+else
+{
+    <span class="text-muted">Awaiting final score</span>
+}

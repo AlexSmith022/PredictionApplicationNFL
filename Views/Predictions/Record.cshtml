@@ -1,0 +1,49 @@
+@model NFLPredictions.Models.PredictionRecord
+
+@{
+    ViewData["Title"] = "Saved Prediction";
+    var outcome = GameOutcome.FromGame(Model.Game);
+    var wasCorrect = outcome?.MatchesPrediction(Model.PredictedWinner);
+}
+
+<h1>Saved Prediction</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Game</dt>
+    <dd class="col-sm-9">
+        @Model.Game.AwayTeam.Name at @Model.Game.HomeTeam.Name
+    </dd>
+
+    <dt class="col-sm-3">Predicted Winner</dt>
+    <dd class="col-sm-9">@Model.PredictedWinner</dd>
+
+    <dt class="col-sm-3">Away Win Probability</dt>
+    <dd class="col-sm-9">@(Model.AwayWinProbability.ToString("F1"))%</dd>
+
+    <dt class="col-sm-3">Home Win Probability</dt>
+    <dd class="col-sm-9">@(Model.HomeWinProbability.ToString("F1"))%</dd>
+
+    <dt class="col-sm-3">Method</dt>
+    <dd class="col-sm-9">@Model.PredictionMethod</dd>
+
+    <dt class="col-sm-3">Actual Outcome</dt>
+    <dd class="col-sm-9"><partial name="_ActualOutcome" model="outcome" /></dd>
+
+    <dt class="col-sm-3">Prediction Result</dt>
+    <dd class="col-sm-9">
+        @if (wasCorrect == true)
+        {
+            <span class="text-success">Correct</span>
+        }
+        else if (wasCorrect == false)
+        {
+            <span class="text-danger">Incorrect</span>
+        }
+        else
+        {
+            <span class="text-muted">Pending</span>
+        }
+    </dd>
+</dl>
+
+<a asp-action="History" class="btn btn-secondary">Back to History</a>

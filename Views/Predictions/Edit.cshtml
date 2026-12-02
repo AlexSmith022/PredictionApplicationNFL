@@ -1,0 +1,29 @@
+@model NFLPredictions.Models.PredictionRecordFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Prediction";
+}
+
+<div class="betting-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">PREDICTION BOARD</p>
+        <h1>Edit Your Prediction</h1>
+        <p>Change the selected game, winner, or probabilities.</p>
+    </header>
+
+    <form asp-action="Edit"
+          asp-route-id="@ViewBag.PredictionId"
+          method="post"
+          class="prediction-form-panel">
+        @Html.AntiForgeryToken()
+
+        <partial name="_PredictionForm" model="Model" />
+
+        <button type="submit" class="btn betting-button">
+            Save Changes
+        </button>
+        <a asp-action="History" class="btn betting-button--secondary">
+            Cancel
+        </a>
+    </form>
+</div>

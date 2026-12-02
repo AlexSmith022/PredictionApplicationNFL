@@ -1,0 +1,113 @@
+@model NFLPredictions.Models.PredictionRecordFormViewModel
+
+@{
+    var selectedGame = Model.Games
+        .FirstOrDefault(game => game.Id == Model.GameId);
+
+    var homeTeamName = selectedGame?.HomeTeam.Name ?? "";
+    var awayTeamName = selectedGame?.AwayTeam.Name ?? "";
+}
+
+<div asp-validation-summary="ModelOnly" class="prediction-validation"></div>
+
+<div class="mb-3">
+    <label asp-for="GameId" class="form-label">Game</label>
+    <select asp-for="GameId" class="form-select betting-control" required>
+        <option value="">Select a game</option>
+        @foreach (var game in Model.Games)
+        {
+            <option value="@game.Id"
+                    data-home="@game.HomeTeam.Name"
+                    data-away="@game.AwayTeam.Name">
+                @game.AwayTeam.Name at @game.HomeTeam.Name —
+                @(game.Date.ToLocalTime().ToString("MMM d, yyyy h:mm tt"))
+            </option>
+        }
+    </select>
+</div>
+
+<fieldset class="mb-3">
+    <legend class="form-label">Who do you think will win?</legend>
+
+    <div class="prediction-team-choice">
+        <input asp-for="PredictedWinner"
+               type="radio"
+               id="predictedHome"
+               value="@homeTeamName"
+               class="form-check-input" />
+        <label for="predictedHome" id="homeTeamLabel">
+            @homeTeamName
+        </label>
+    </div>
+
+    <div class="prediction-team-choice">
+        <input asp-for="PredictedWinner"
+               type="radio"
+               id="predictedAway"
+               value="@awayTeamName"
+               class="form-check-input" />
+        <label for="predictedAway" id="awayTeamLabel">
+            @awayTeamName
+        </label>
+    </div>
+
+    <span asp-validation-for="PredictedWinner" class="text-danger"></span>
+</fieldset>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="HomeWinProbability" class="form-label">
+            Home team win probability (%)
+        </label>
+        <input asp-for="HomeWinProbability"
+               type="number"
+               min="0"
+               max="100"
+               step="0.1"
+               class="form-control betting-control" />
+        <span asp-validation-for="HomeWinProbability" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="AwayWinProbability" class="form-label">
+            Away team win probability (%)
+        </label>
+        <input asp-for="AwayWinProbability"
+               type="number"
+               min="0"
+               max="100"
+               step="0.1"
+               class="form-control betting-control" />
+        <span asp-validation-for="AwayWinProbability" class="text-danger"></span>
+    </div>
+</div>
+
+<p class="prediction-form-note">
+    The home and away probabilities must add up to 100%.
+</p>
+
+<script>
+    // Update the two winner choices when the selected game changes.
+    const predictionGameSelect = document.getElementById("GameId");
+    const homeWinnerInput = document.getElementById("predictedHome");
+    const awayWinnerInput = document.getElementById("predictedAway");
+    const homeTeamLabel = document.getElementById("homeTeamLabel");
+    const awayTeamLabel = document.getElementById("awayTeamLabel");
+
+    predictionGameSelect.addEventListener("change", function () {
+        const selectedOption =
+            predictionGameSelect.options[predictionGameSelect.selectedIndex];
+
+        const homeTeam = selectedOption.dataset.home || "";
+        const awayTeam = selectedOption.dataset.away || "";
+
+        homeWinnerInput.value = homeTeam;
+        awayWinnerInput.value = awayTeam;
+        homeTeamLabel.textContent = homeTeam;
+        awayTeamLabel.textContent = awayTeam;
+
+        // A changed game requires the fan to choose a winner again.
+        homeWinnerInput.checked = false;
+        awayWinnerInput.checked = false;
+    });
+</script>

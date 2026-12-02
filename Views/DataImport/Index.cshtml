@@ -1,0 +1,39 @@
+@model GameImportViewModel
+@{
+    ViewData["Title"] = "NFL data imports";
+}
+
+<h1>NFL data imports</h1>
+@if (TempData["ImportResult"] is string result)
+{
+    <div class="alert alert-success" role="status">@result</div>
+}
+
+<div class="row g-4 account-panel">
+    <section class="col-12 col-md-6">
+        <h2>Teams</h2>
+        <form asp-action="ImportTeams" method="post">
+            <button type="submit" class="btn btn-primary">Import teams</button>
+        </form>
+    </section>
+    <section class="col-12 col-md-6">
+        <h2>Games</h2>
+        <p>Import teams before importing games for the first time.</p>
+        <form asp-action="ImportGames" method="post">
+            <div asp-validation-summary="All" class="account-validation text-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Season" class="form-label"></label>
+                <input asp-for="Season" class="form-control" min="1920" max="9999" required
+                       aria-describedby="import-season-error" />
+                <span asp-validation-for="Season" id="import-season-error" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Week" class="form-label"></label>
+                <input asp-for="Week" class="form-control" min="1" max="30" required
+                       aria-describedby="import-week-error" />
+                <span asp-validation-for="Week" id="import-week-error" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Import games</button>
+        </form>
+    </section>
+</div>

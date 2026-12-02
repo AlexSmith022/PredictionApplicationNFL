@@ -1,0 +1,251 @@
+@model IEnumerable<NFLPredictions.Models.TeamStatistics>
+
+@{
+    ViewData["Title"] = "Compare Teams";
+    var teams = Model.OrderBy(team => team.TeamName).ToList();
+}
+
+<div class="betting-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">
+            MATCHUP LAB <span aria-hidden="true">•</span> TEAM BREAKDOWN
+        </p>
+        <h1>Compare NFL Teams</h1>
+        <p>Select two teams to compare records, scoring, recent form, and more.</p>
+    </header>
+
+    <section class="betting-compare-form" aria-labelledby="compare-form-heading">
+        <h2 id="compare-form-heading">Build your matchup</h2>
+
+        <form id="teamComparisonForm">
+            <div asp-validation-summary="ModelOnly"
+                 class="comparison-message comparison-message--error"
+                 role="alert"></div>
+
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label for="team1" class="form-label">First Team</label>
+                    <select id="team1" name="team1" class="form-select betting-control" required>
+                        <option value="">Select a team</option>
+                        @foreach (var team in teams)
+                        {
+                            <option value="@team.TeamId">@team.TeamName</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-5">
+                    <label for="team2" class="form-label">Second Team</label>
+                    <select id="team2" name="team2" class="form-select betting-control" required>
+                        <option value="">Select a team</option>
+                        @foreach (var team in teams)
+                        {
+                            <option value="@team.TeamId">@team.TeamName</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn betting-button w-100">
+                        Compare
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <div id="comparisonMessage"
+         class="comparison-message"
+         role="status"
+         aria-live="polite"></div>
+
+    <section id="comparisonResults"
+             class="comparison-results"
+             aria-label="Team comparison results"></section>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <!-- This form appears after the API successfully loads the comparison. -->
+        <form id="saveComparisonForm"
+              asp-controller="Teams"
+              asp-action="SaveComparison"
+              method="post"
+              class="betting-save-panel"
+              hidden>
+            <input type="hidden" id="firstTeamId" name="firstTeamId" />
+            <input type="hidden" id="secondTeamId" name="secondTeamId" />
+
+            <div>
+                <h2>Save this matchup</h2>
+                <p>Keep this team comparison in your saved comparisons list.</p>
+            </div>
+
+            <button type="submit" class="btn betting-button">
+                Save This Comparison
+            </button>
+        </form>
+    }
+
+    <nav class="betting-page__actions" aria-label="Comparison navigation">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Teams"
+               asp-action="SavedComparisons"
+               class="btn betting-button">
+                View My Saved Comparisons
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Compare", "Teams")"
+               class="btn betting-button">Sign in to save comparisons</a>
+        }
+
+        <a asp-controller="Teams"
+           asp-action="Index"
+           class="btn betting-button--secondary">
+            Back to Teams
+        </a>
+    </nav>
+</div>
+
+@section Scripts {
+    <script>
+        const comparisonForm = document.getElementById("teamComparisonForm");
+        const firstTeamSelect = document.getElementById("team1");
+        const secondTeamSelect = document.getElementById("team2");
+        const message = document.getElementById("comparisonMessage");
+        const results = document.getElementById("comparisonResults");
+        const saveForm = document.getElementById("saveComparisonForm");
+
+        // Load the selected teams' current statistics from the REST API.
+        comparisonForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const firstTeamId = firstTeamSelect.value;
+            const secondTeamId = secondTeamSelect.value;
+
+            message.textContent = "";
+            message.className = "comparison-message";
+            results.replaceChildren();
+            if (saveForm) {
+                saveForm.hidden = true;
+            }
+
+            if (!firstTeamId || !secondTeamId) {
+                showMessage("Please select both teams.", "warning");
+                return;
+            }
+
+            if (firstTeamId === secondTeamId) {
+                showMessage("Please select two different teams.", "warning");
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `/api/teams/compare?team1=${encodeURIComponent(firstTeamId)}&team2=${encodeURIComponent(secondTeamId)}`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Could not retrieve the team comparison.");
+                }
+
+                const teams = await response.json();
+                const firstTeam = teams.find(team => team.teamId == firstTeamId);
+                const secondTeam = teams.find(team => team.teamId == secondTeamId);
+
+                if (!firstTeam || !secondTeam) {
+                    throw new Error("One or both teams could not be found.");
+                }
+
+                showMessage("Comparison loaded.", "success");
+
+                // Build the table with textContent so API data is rendered as text.
+                const table = document.createElement("table");
+                table.className = "table betting-table text-center";
+
+                const caption = document.createElement("caption");
+                caption.className = "visually-hidden";
+                caption.textContent =
+                    `Comparison of ${firstTeam.teamName} and ${secondTeam.teamName}`;
+                table.appendChild(caption);
+
+                const header = document.createElement("thead");
+                const headerRow = document.createElement("tr");
+
+                ["Statistic", firstTeam.abbreviation, secondTeam.abbreviation]
+                    .forEach(value => {
+                        const cell = document.createElement("th");
+                        cell.scope = "col";
+                        cell.textContent = value;
+                        headerRow.appendChild(cell);
+                    });
+
+                header.appendChild(headerRow);
+                table.appendChild(header);
+
+                const body = document.createElement("tbody");
+                const percent = value => (value * 100).toFixed(1) + "%";
+                const points = value => Number(value).toFixed(1);
+
+                const statistics = [
+                    ["Team Name", firstTeam.teamName, secondTeam.teamName],
+                    ["Games Played", firstTeam.gamesPlayed, secondTeam.gamesPlayed],
+                    ["Wins", firstTeam.wins, secondTeam.wins],
+                    ["Losses", firstTeam.losses, secondTeam.losses],
+                    ["Winning Percentage", percent(firstTeam.winningPercentage), percent(secondTeam.winningPercentage)],
+                    ["Average Points Scored", points(firstTeam.averagePointsScored), points(secondTeam.averagePointsScored)],
+                    ["Average Points Allowed", points(firstTeam.averagePointsAllowed), points(secondTeam.averagePointsAllowed)],
+                    ["Point Differential", firstTeam.pointDifferential, secondTeam.pointDifferential],
+                    ["Recent Form (Last 5)", firstTeam.recentForm, secondTeam.recentForm],
+                    ["Recent Winning Percentage", percent(firstTeam.recentWinningPercentage), percent(secondTeam.recentWinningPercentage)],
+                    ["Home Winning Percentage", percent(firstTeam.homeWinningPercentage), percent(secondTeam.homeWinningPercentage)],
+                    ["Away Winning Percentage", percent(firstTeam.awayWinningPercentage), percent(secondTeam.awayWinningPercentage)]
+                ];
+
+                statistics.forEach(statistic => {
+                    const row = document.createElement("tr");
+
+                    statistic.forEach(value => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+
+                    body.appendChild(row);
+                });
+
+                table.appendChild(body);
+                results.appendChild(table);
+
+                // Retain the selected IDs for the save form.
+                if (saveForm) {
+                    document.getElementById("firstTeamId").value = firstTeamId;
+                    document.getElementById("secondTeamId").value = secondTeamId;
+                    saveForm.hidden = false;
+                }
+            } catch (error) {
+                showMessage(error.message, "error");
+            }
+        });
+
+        // Hide the save option if either team changes after comparison.
+        [firstTeamSelect, secondTeamSelect].forEach(select => {
+            select.addEventListener("change", () => {
+                if (saveForm) {
+                    saveForm.hidden = true;
+                }
+                results.replaceChildren();
+                message.textContent = "";
+                message.className = "comparison-message";
+            });
+        });
+
+        // Display feedback using theme colors and accessible status text.
+        function showMessage(text, type) {
+            message.textContent = text;
+            message.className = `comparison-message comparison-message--${type}`;
+        }
+    </script>
+}

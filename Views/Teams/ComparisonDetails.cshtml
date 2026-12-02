@@ -1,0 +1,89 @@
+@model NFLPredictions.Models.SavedTeamComparisonDetailsViewModel
+
+@{
+    ViewData["Title"] = "Saved Comparison";
+    var first = Model.FirstTeamStatistics;
+    var second = Model.SecondTeamStatistics;
+}
+
+<h1>@Model.Comparison.FirstTeam.Name vs. @Model.Comparison.SecondTeam.Name</h1>
+
+<p>
+    Saved @(Model.Comparison.CreatedAt.ToLocalTime().ToString("MMM d, yyyy h:mm tt")).
+    Statistics reflect the current data in the application.
+</p>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped text-center">
+        <caption class="visually-hidden">
+            Statistics comparing @first.TeamName and @second.TeamName
+        </caption>
+        <thead class="table-dark">
+            <tr>
+                <th scope="col">Statistic</th>
+                <th scope="col">@first.Abbreviation</th>
+                <th scope="col">@second.Abbreviation</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th scope="row">Games Played</th>
+                <td>@first.GamesPlayed</td>
+                <td>@second.GamesPlayed</td>
+            </tr>
+            <tr>
+                <th scope="row">Record</th>
+                <td>@first.Wins - @first.Losses - @first.Ties</td>
+                <td>@second.Wins - @second.Losses - @second.Ties</td>
+            </tr>
+            <tr>
+                <th scope="row">Winning Percentage</th>
+                <td>@(first.WinningPercentage.ToString("P1"))</td>
+                <td>@(second.WinningPercentage.ToString("P1"))</td>
+            </tr>
+            <tr>
+                <th scope="row">Average Points Scored</th>
+                <td>@(first.AveragePointsScored.ToString("F1"))</td>
+                <td>@(second.AveragePointsScored.ToString("F1"))</td>
+            </tr>
+            <tr>
+                <th scope="row">Average Points Allowed</th>
+                <td>@(first.AveragePointsAllowed.ToString("F1"))</td>
+                <td>@(second.AveragePointsAllowed.ToString("F1"))</td>
+            </tr>
+            <tr>
+                <th scope="row">Point Differential</th>
+                <td>@first.PointDifferential</td>
+                <td>@second.PointDifferential</td>
+            </tr>
+            <tr>
+                <th scope="row">Recent Form (Last 5)</th>
+                <td>@first.RecentForm</td>
+                <td>@second.RecentForm</td>
+            </tr>
+            <tr>
+                <th scope="row">Recent Winning Percentage</th>
+                <td>@(first.RecentWinningPercentage.ToString("P1"))</td>
+                <td>@(second.RecentWinningPercentage.ToString("P1"))</td>
+            </tr>
+            <tr>
+                <th scope="row">Home Winning Percentage</th>
+                <td>@(first.HomeWinningPercentage.ToString("P1"))</td>
+                <td>@(second.HomeWinningPercentage.ToString("P1"))</td>
+            </tr>
+            <tr>
+                <th scope="row">Away Winning Percentage</th>
+                <td>@(first.AwayWinningPercentage.ToString("P1"))</td>
+                <td>@(second.AwayWinningPercentage.ToString("P1"))</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<a asp-action="SavedComparisons" class="btn btn-secondary">Back to Saved Comparisons</a>
+
+<a asp-action="DeleteComparison"
+   asp-route-id="@Model.Comparison.Id"
+   class="btn btn-outline-danger">
+    Delete This Comparison
+</a>

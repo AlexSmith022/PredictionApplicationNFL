@@ -1,0 +1,38 @@
+@model NFLPredictions.Models.PredictionRecord
+
+@{
+    ViewData["Title"] = "Delete Prediction";
+}
+
+<div class="betting-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">PREDICTION BOARD</p>
+        <h1>Delete Prediction</h1>
+        <p>Confirm that you want to remove this saved pick.</p>
+    </header>
+
+    <section class="prediction-form-panel">
+        <p>
+            Delete your prediction for
+            <strong>@Model.Game.AwayTeam.Name at @Model.Game.HomeTeam.Name</strong>?
+        </p>
+
+        <p class="prediction-form-note">
+            This deletes the prediction record, not the game.
+        </p>
+
+        <form asp-action="DeleteRecord"
+              asp-route-id="@Model.Id"
+              method="post">
+            @Html.AntiForgeryToken()
+
+            <button type="submit" class="btn betting-button">
+                Delete Prediction
+            </button>
+
+            <a asp-action="History" class="btn betting-button--secondary">
+                Cancel
+            </a>
+        </form>
+    </section>
+</div>

@@ -1,0 +1,55 @@
+@model GameFilterForm
+
+@{
+    var filters = Model.Options.Selection;
+}
+
+<form asp-action="Index" method="get" class="row g-3 align-items-end mb-4" aria-label="Game filters">
+    @foreach (var (key, value) in Model.SortValues)
+    {
+        <input type="hidden" name="@key" value="@value" />
+    }
+    <div class="col-12 col-sm-6 col-lg-3">
+        <label for="filter-team" class="form-label">Team</label>
+        <select id="filter-team" name="teamId" class="form-select">
+            <option value="">All teams</option>
+            @foreach (var team in Model.Options.Teams)
+            {
+                <option value="@team.Id" selected="@(team.Id == filters.TeamId)">@team.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <label for="filter-season" class="form-label">Season</label>
+        <select id="filter-season" name="season" class="form-select">
+            <option value="">All seasons</option>
+            @foreach (var season in Model.Options.Seasons)
+            {
+                <option value="@season" selected="@(season == filters.Season)">@season</option>
+            }
+        </select>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-2">
+        <label for="filter-week" class="form-label">Week</label>
+        <select id="filter-week" name="week" class="form-select">
+            <option value="">All weeks</option>
+            @foreach (var week in Model.Options.Weeks)
+            {
+                <option value="@week" selected="@(week == filters.Week)">@week</option>
+            }
+        </select>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4">
+        <label for="filter-period" class="form-label">Game timing</label>
+        <select id="filter-period" name="period" class="form-select">
+            <option value="All" selected="@(filters.Period == GamePeriod.All)">All games</option>
+            <option value="Upcoming" selected="@(filters.Period == GamePeriod.Upcoming)">Upcoming</option>
+            <option value="Past" selected="@(filters.Period == GamePeriod.Past)">Past</option>
+            <option value="Completed" selected="@(filters.Period == GamePeriod.Completed)">Completed with final scores</option>
+        </select>
+    </div>
+    <div class="col-12 d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Apply filters</button>
+        <a asp-action="Index" asp-all-route-data="Model.SortValues" class="btn btn-secondary">Clear filters</a>
+    </div>
+</form>

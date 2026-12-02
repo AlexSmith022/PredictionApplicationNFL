@@ -1,0 +1,120 @@
+@model IEnumerable<NFLPredictions.Models.PredictionRecord>
+
+@{
+    ViewData["Title"] = "Prediction History";
+}
+
+<div class="betting-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">RESULTS TRACKER</p>
+        <h1>Prediction History</h1>
+        <p>
+            Compare your saved picks with the final scores.
+            <a asp-action="Index" asp-route-period="Completed" asp-fragment="completed-games">Browse all completed games</a>.
+        </p>
+    </header>
+
+    @if (TempData["PredictionMessage"] != null)
+    {
+        <div class="prediction-status" role="status">
+            @TempData["PredictionMessage"]
+        </div>
+    }
+
+    <div class="betting-page__actions mb-3">
+        <form asp-action="RefreshResults" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn betting-button--secondary">
+                Refresh Completed Results
+            </button>
+        </form>
+
+        <a asp-action="Index" class="btn betting-button">
+            Make a Prediction
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="betting-empty" role="status">
+            <h2>No predictions saved yet</h2>
+            <p>Choose an upcoming game to make your first prediction.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table betting-table align-middle">
+                <caption class="visually-hidden">Saved NFL predictions</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Game</th>
+                        <th scope="col">Your Winner</th>
+                        <th scope="col">Actual Outcome</th>
+                        <th scope="col">Prediction Result</th>
+                        <th scope="col">Away Chance</th>
+                        <th scope="col">Home Chance</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var prediction in Model)
+                    {
+                        var outcome = GameOutcome.FromGame(prediction.Game);
+                        var wasCorrect = outcome?.MatchesPrediction(prediction.PredictedWinner);
+                        <tr>
+                            <td>
+                                @(prediction.CreatedAt.ToLocalTime().ToString("MMM d, yyyy"))
+                            </td>
+                            <td>
+                                @prediction.Game.AwayTeam.Name
+                                at
+                                @prediction.Game.HomeTeam.Name
+                            </td>
+                            <td>@prediction.PredictedWinner</td>
+                            <td><partial name="_ActualOutcome" model="outcome" /></td>
+                            <td>
+                                @if (wasCorrect == true)
+                                {
+                                    <span class="prediction-result prediction-result--correct">Correct</span>
+                                }
+                                else if (wasCorrect == false)
+                                {
+                                    <span class="prediction-result prediction-result--incorrect">Incorrect</span>
+                                }
+                                else
+                                {
+                                    <span class="prediction-result">Pending</span>
+                                }
+                            </td>
+                            <td>@(prediction.AwayWinProbability.ToString("F1"))%</td>
+                            <td>@(prediction.HomeWinProbability.ToString("F1"))%</td>
+                            <td>
+                                <div class="betting-row-actions">
+                                    <a asp-action="Record"
+                                       asp-route-id="@prediction.Id"
+                                       class="btn btn-sm betting-action">
+                                        Details
+                                    </a>
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@prediction.Id"
+                                       class="btn btn-sm betting-action">
+                                        Edit
+                                    </a>
+
+                                    <a asp-action="DeleteRecord"
+                                       asp-route-id="@prediction.Id"
+                                       class="btn btn-sm betting-action">
+                                        Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

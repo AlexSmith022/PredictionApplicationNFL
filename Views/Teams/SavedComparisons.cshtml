@@ -1,0 +1,84 @@
+@model IEnumerable<NFLPredictions.Models.SavedTeamComparison>
+
+@{
+    ViewData["Title"] = "Saved Comparisons";
+}
+
+<div class="betting-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">MATCHUP LAB <span aria-hidden="true">•</span> YOUR SAVED PICKS</p>
+        <h1>Saved Team Comparisons</h1>
+        <p>
+            Revisit your matchups, compare current team stats, or update the teams.
+        </p>
+    </header>
+
+    @if (!Model.Any())
+    {
+        <div class="betting-empty" role="status">
+            <h2>No saved matchups yet</h2>
+            <p>Create a comparison to start building your matchup board.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table betting-table align-middle">
+                <caption class="visually-hidden">Saved NFL team comparisons</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Matchup</th>
+                        <th scope="col">Saved</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var comparison in Model)
+                    {
+                        <tr>
+                            <td class="betting-matchup">
+                                <span>@comparison.FirstTeam.Name</span>
+                                <span class="betting-matchup__versus">VS</span>
+                                <span>@comparison.SecondTeam.Name</span>
+                            </td>
+                            <td>
+                                @(comparison.CreatedAt.ToLocalTime().ToString("MMM d, yyyy h:mm tt"))
+                            </td>
+                            <td>
+                                <div class="betting-row-actions">
+                                    <a asp-action="ComparisonDetails"
+                                       asp-route-id="@comparison.Id"
+                                       class="btn btn-sm betting-action betting-action--view">
+                                        View
+                                    </a>
+
+                                    <a asp-action="EditComparison"
+                                       asp-route-id="@comparison.Id"
+                                       class="btn btn-sm betting-action betting-action--edit">
+                                        Edit
+                                    </a>
+
+                                    <a asp-action="DeleteComparison"
+                                       asp-route-id="@comparison.Id"
+                                       class="btn btn-sm betting-action betting-action--delete">
+                                        Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="betting-page__actions">
+        <a asp-action="Compare" class="btn betting-button">
+            Create a Comparison
+        </a>
+
+        <a asp-action="Index" class="btn betting-button--secondary">
+            Back to Teams
+        </a>
+    </div>
+</div>
