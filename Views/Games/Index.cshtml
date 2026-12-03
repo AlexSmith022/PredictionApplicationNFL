@@ -6,6 +6,7 @@
     Model.Sort.AddRouteValues(sortValues);
     var routeValues = Model.Filters.Selection.ToRouteValues();
     var filterForm = new GameFilterForm(Model.Filters, sortValues);
+    var matchupCount = Model.Games.Count;
     GameSortHeader Header(GameSortColumn column, string label, string? sortLabel = null) =>
         new(label, column, Model.Sort, routeValues, SortLabel: sortLabel);
 }
@@ -17,7 +18,9 @@
 
     <partial name="_GameFilters" model="filterForm" />
 
-    @if (Model.Games.Count == 0)
+    <p class="text-body-secondary fw-semibold mb-3">@matchupCount @(matchupCount == 1 ? "matchup" : "matchups")</p>
+
+    @if (matchupCount == 0)
     {
         <div class="betting-empty" role="status">
             <p>No games match these filters.</p>
@@ -41,13 +44,20 @@
                 <tbody>
                     @foreach (var game in Model.Games)
                     {
+                        var kickoff = game.Date.ToLocalTime();
+                        var status = string.IsNullOrWhiteSpace(game.Status) ? game.StatusState : game.Status;
                         <tr>
-                            <td class="text-nowrap">@(game.Date.ToLocalTime().ToString("MMM dd, yyyy h:mm tt"))</td>
+                            <td class="text-nowrap">
+                                <time datetime="@(kickoff.ToString("O"))">
+                                    <span class="d-block fw-semibold">@(kickoff.ToString("MMM dd, yyyy"))</span>
+                                    <span class="small text-body-secondary">@(kickoff.ToString("h:mm tt"))</span>
+                                </time>
+                            </td>
                             <td>@game.Season</td>
-                            <td>@game.Week</td>
+                            <td><span class="badge games-week-badge">Week @game.Week</span></td>
                             <td>@game.AwayTeam.Name</td>
                             <td>@game.HomeTeam.Name</td>
-                            <td>@game.Status</td>
+                            <td><span class="badge games-status-badge">@(string.IsNullOrWhiteSpace(status) ? "Unknown" : status)</span></td>
                             <td class="text-nowrap">
                                 @if (game.HomeTeamScore.HasValue && game.AwayTeamScore.HasValue)
                                 {

@@ -714,6 +714,23 @@ main :is(a, button, input, select, textarea, [tabindex]):focus-visible,
   min-width: 43rem;
 }
 
+.games-week-badge,
+.games-status-badge {
+  border: 1px solid #49574e;
+  color: #d9e1dc;
+  background-color: #17211c;
+  font-size: 0.8rem;
+}
+
+.games-status-badge {
+  border-color: #526343;
+  color: #b9fa56;
+  line-height: 1.25;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .prediction-team-choice {
   display: flex;
   align-items: center;
