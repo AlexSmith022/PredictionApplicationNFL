@@ -65,10 +65,6 @@ body:has(#teamComparisonForm) .navbar-toggler-icon {
   filter: invert(1);
 }
 
-body:has(.admin-page, .login-page) .navbar-toggler-icon {
-  filter: none;
-}
-
 body:has(.betting-home) footer,
 body:has(.betting-page) footer,
 body:has(#teamComparisonForm) footer {
@@ -93,31 +89,26 @@ body:has(#teamComparisonForm) footer a {
   box-shadow: 0 1rem 3rem rgb(10 20 16 / 18%);
 }
 
-/* Football-field headers */
-.matchup-hero,
-:is(.admin-page, .login-page) .betting-page__header {
+/* Home page hero */
+.matchup-hero {
   position: relative;
   isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
   overflow: hidden;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  border: 1px solid #35433d;
+  border-top: 4px solid #b9fa56;
+  border-radius: 0.75rem;
   background:
     linear-gradient(90deg, transparent 49.8%, rgb(255 255 255 / 7%) 50%, transparent 50.2%),
     radial-gradient(ellipse at 15% 0%, rgb(163 255 18 / 13%), transparent 38%),
     linear-gradient(125deg, #111d1a, #15271f 58%, #1b3026);
 }
 
-.matchup-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
-  gap: clamp(2rem, 5vw, 4rem);
-  align-items: center;
-  padding: clamp(1.5rem, 5vw, 4rem);
-  border: 1px solid #35433d;
-  border-top: 4px solid #b9fa56;
-  border-radius: 0.75rem;
-}
-
-.matchup-hero::before,
-:is(.admin-page, .login-page) .betting-page__header::before {
+.matchup-hero::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -191,8 +182,7 @@ body:has(#teamComparisonForm) footer a {
   text-transform: uppercase;
 }
 
-.matchup-button:hover,
-:is(.admin-page, .login-page) .matchup-button:focus-visible {
+.matchup-button:hover {
   border-color: #d0ff8b;
   color: #101710;
   background: #d0ff8b;
@@ -440,7 +430,7 @@ body:has(#teamComparisonForm) footer a {
   margin: 0;
 }
 
-/* Tables in the sports theme */
+/* Saved-comparisons table */
 .betting-table {
   --bs-table-bg: #111a17;
   --bs-table-color: #f4f7f5;
@@ -531,68 +521,6 @@ body:has(#teamComparisonForm) footer a {
 
 .betting-page__actions {
   margin-top: 1.25rem;
-}
-
-/* Admin workflow */
-.admin-page .betting-table {
-  min-width: 35rem;
-  margin-bottom: 0;
-}
-
-.admin-page .btn-outline-danger {
-  --bs-btn-color: #ff9b9b;
-  --bs-btn-border-color: #a45d60;
-  --bs-btn-hover-color: #251516;
-  --bs-btn-hover-bg: #ff9b9b;
-  --bs-btn-hover-border-color: #ff9b9b;
-  --bs-btn-active-color: #251516;
-  --bs-btn-active-bg: #ffb4b4;
-  --bs-btn-active-border-color: #ffb4b4;
-}
-
-.admin-page .btn-danger {
-  --bs-btn-color: #251516;
-  --bs-btn-bg: #ff9b9b;
-  --bs-btn-border-color: #ff9b9b;
-  --bs-btn-hover-color: #251516;
-  --bs-btn-hover-bg: #ffb4b4;
-  --bs-btn-hover-border-color: #ffb4b4;
-  --bs-btn-active-color: #251516;
-  --bs-btn-active-bg: #ffb4b4;
-  --bs-btn-active-border-color: #ffb4b4;
-}
-
-/* Admin dashboard */
-.admin-dashboard .matchup-hero__content {
-  container-type: inline-size;
-}
-
-.admin-dashboard .matchup-hero h1 {
-  font-size: clamp(2.1rem, 11cqi, 4.25rem);
-}
-
-.admin-week {
-  margin-bottom: 0.75rem;
-  padding: 1rem;
-  border: 1px solid #38443d;
-  border-radius: 0.5rem;
-  background: linear-gradient(145deg, #17211c, #111a16);
-}
-
-.admin-week:last-child {
-  margin-bottom: 0;
-}
-
-.admin-week__title {
-  margin: 0;
-  color: #fff;
-  font-size: 1.05rem;
-  font-weight: 850;
-}
-
-.admin-week__count {
-  color: #c2ccc5;
-  font-size: 0.85rem;
 }
 
 /* Compare Teams form */
@@ -720,8 +648,6 @@ body:has(#teamComparisonForm) main > a.btn:hover {
 /* Visible keyboard focus on dark pages */
 .betting-page a:focus-visible,
 .betting-page button:focus-visible,
-.admin-page :is(input, select, .table-responsive):focus-visible,
-.login-page input:focus-visible,
 #teamComparisonForm a:focus-visible,
 #teamComparisonForm button:focus-visible,
 #teamComparisonForm select:focus-visible,
@@ -851,20 +777,6 @@ body:has(#teamComparisonForm) main > a.btn:hover {
   color: #e9b547;
 }
 
-.login-page {
-  max-width: 39rem;
-}
-
-.login-page .form-check-input {
-  border-color: #647269;
-  background-color: #111a17;
-}
-
-.login-page .form-check-input:checked {
-  border-color: #b9fa56;
-  background-color: #58713d;
-}
-
 .account-validation.validation-summary-valid {
   display: none;
 }
@@ -876,4 +788,193 @@ body:has(#teamComparisonForm) main > a.btn:hover {
 .account-panel :is(a, button, input):focus-visible {
   outline: 2px solid #154985;
   outline-offset: 2px;
+}
+
+/* Scouting note forms and details use the home page theme. */
+.scouting-form-panel,
+.scouting-note-panel {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid #35433d;
+  border-top: 4px solid #b9fa56;
+  border-radius: 0.75rem;
+  color: #f4f7f5;
+  background: linear-gradient(145deg, #17211c, #111a16);
+}
+
+.scouting-form-panel .form-label {
+  color: #f4f7f5;
+  font-weight: 800;
+}
+
+.scouting-form-panel .form-control,
+.scouting-form-panel .form-select {
+  border-color: #49574e;
+  color: #f4f7f5;
+  background-color: #111a17;
+}
+
+.scouting-form-panel .form-control:focus,
+.scouting-form-panel .form-select:focus {
+  border-color: #b9fa56;
+  color: #fff;
+  background-color: #111a17;
+  box-shadow: 0 0 0 0.2rem rgb(185 250 86 / 20%);
+}
+
+.scouting-form-panel textarea {
+  min-height: 10rem;
+}
+
+.scouting-note-panel h2 {
+  color: #fff;
+}
+
+.scouting-note-panel__date {
+  color: #aab7ae;
+  font-size: 0.85rem;
+}
+
+.scouting-note-content {
+  color: #d9e1dc;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.scouting-status {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #526343;
+  border-radius: 0.4rem;
+  color: #e6ece8;
+  background: #17211c;
+}
+
+.scouting-validation:empty {
+  display: none;
+}
+
+.scouting-form-panel .text-danger,
+.scouting-validation {
+  color: #f1cccc !important;
+}
+
+/* Prediction accuracy page */
+.accuracy-page .betting-page__header {
+  border-top: 4px solid #b9fa56;
+  background:
+    radial-gradient(ellipse at 90% 0%, rgb(185 250 86 / 12%), transparent 42%),
+    linear-gradient(125deg, #111d1a, #15271f 58%, #1b3026);
+}
+
+.accuracy-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.accuracy-stat-card {
+  min-height: 190px;
+  padding: 1.4rem;
+  border: 1px solid #35443b;
+  border-top: 4px solid #647269;
+  border-radius: 0.75rem;
+  background: linear-gradient(145deg, #17211c, #111a17);
+}
+
+.accuracy-stat-card--correct {
+  border-top-color: #b9fa56;
+}
+
+.accuracy-stat-card--incorrect {
+  border-top-color: #e9b547;
+}
+
+.accuracy-stat-card--percentage {
+  border-top-color: #b9fa56;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgb(185 250 86 / 10%), transparent 55%),
+    linear-gradient(145deg, #17211c, #111a17);
+}
+
+.accuracy-stat-card__label {
+  margin: 0 0 1rem;
+  color: #d9e1dc;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.accuracy-stat-card__value {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.accuracy-stat-card--correct .accuracy-stat-card__value,
+.accuracy-stat-card--percentage .accuracy-stat-card__value {
+  color: #b9fa56;
+}
+
+.accuracy-stat-card--incorrect .accuracy-stat-card__value {
+  color: #e9b547;
+}
+
+.accuracy-stat-card__detail {
+  margin: 1rem 0 0;
+  color: #b8c3bc;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.accuracy-note {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  padding: 1rem 1.1rem;
+  border: 1px solid #35443b;
+  border-radius: 0.65rem;
+  background: #111a17;
+}
+
+.accuracy-note__marker {
+  display: grid;
+  flex: 0 0 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border-radius: 50%;
+  color: #101710;
+  background: #b9fa56;
+  font-weight: 900;
+}
+
+.accuracy-note p {
+  margin: 0;
+  color: #d9e1dc;
+  line-height: 1.6;
+}
+
+.accuracy-actions {
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .accuracy-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .accuracy-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .accuracy-stat-card {
+    min-height: auto;
+  }
 }

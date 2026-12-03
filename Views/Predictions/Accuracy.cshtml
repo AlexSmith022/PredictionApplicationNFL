@@ -4,57 +4,57 @@
     ViewData["Title"] = "Prediction Accuracy";
 }
 
-<h1>Prediction Accuracy</h1>
+<div class="betting-page accuracy-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">PREDICTION TRACKER</p>
+        <h1>Prediction Accuracy</h1>
+        <p>
+            See how your picks performed in completed NFL games.
+            Use your results to track your calls through the season.
+        </p>
+    </header>
 
-<p>
-    See how predictions saved to your account performed in completed NFL games.
-</p>
+    <section class="accuracy-stats" aria-label="Prediction accuracy statistics">
+        <article class="accuracy-stat-card">
+            <p class="accuracy-stat-card__label">Evaluated Picks</p>
+            <p class="accuracy-stat-card__value">@Model.TotalPredictions</p>
+            <p class="accuracy-stat-card__detail">Completed games with a prediction</p>
+        </article>
 
-<div class="row">
-    <div class="col-md-3 mb-3">
-        <div class="card">
-            <div class="card-body">
-                <h5>Total Evaluated Predictions</h5>
-                <h2>@Model.TotalPredictions</h2>
-            </div>
-        </div>
-    </div>
+        <article class="accuracy-stat-card accuracy-stat-card--correct">
+            <p class="accuracy-stat-card__label">Correct Picks</p>
+            <p class="accuracy-stat-card__value">@Model.CorrectPredictions</p>
+            <p class="accuracy-stat-card__detail">Predictions that called the winner</p>
+        </article>
 
-    <div class="col-md-3 mb-3">
-        <div class="card">
-            <div class="card-body">
-                <h5>Correct Predictions</h5>
-                <h2>@Model.CorrectPredictions</h2>
-            </div>
-        </div>
-    </div>
+        <article class="accuracy-stat-card accuracy-stat-card--incorrect">
+            <p class="accuracy-stat-card__label">Incorrect Picks</p>
+            <p class="accuracy-stat-card__value">@Model.IncorrectPredictions</p>
+            <p class="accuracy-stat-card__detail">Predictions that missed the winner</p>
+        </article>
 
-    <div class="col-md-3 mb-3">
-        <div class="card">
-            <div class="card-body">
-                <h5>Incorrect Predictions</h5>
-                <h2>@Model.IncorrectPredictions</h2>
-            </div>
-        </div>
-    </div>
+        <article class="accuracy-stat-card accuracy-stat-card--percentage">
+            <p class="accuracy-stat-card__label">Accuracy Rate</p>
+            <p class="accuracy-stat-card__value">
+                @(Model.AccuracyPercentage.ToString("F1"))%
+            </p>
+            <p class="accuracy-stat-card__detail">Correct picks out of evaluated picks</p>
+        </article>
+    </section>
 
-    <div class="col-md-3 mb-3">
-        <div class="card">
-            <div class="card-body">
-                <h5>Accuracy Percentage</h5>
-                <h2>@(Model.AccuracyPercentage.ToString("F1"))%</h2>
-            </div>
-        </div>
+    <aside class="accuracy-note" role="note">
+        <span class="accuracy-note__marker" aria-hidden="true">!</span>
+        <p>
+            Only predictions for completed games are included.
+            Upcoming and in-progress games are not counted yet.
+        </p>
+    </aside>
+
+    <div class="accuracy-actions">
+        <a asp-controller="Predictions"
+           asp-action="History"
+           class="btn betting-button">
+            Back to Prediction History
+        </a>
     </div>
 </div>
-
-<p class="text-muted">
-    Only predictions for completed games are included.
-    Predictions for games that have not finished are excluded.
-</p>
-
-<a asp-controller="Predictions"
-   asp-action="History"
-   class="btn btn-secondary">
-    Back to Prediction History
-</a>
