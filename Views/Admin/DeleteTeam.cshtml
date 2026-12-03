@@ -5,27 +5,32 @@
     var gameList = new AdminGameList(Model.Games, returnUrl);
 }
 
-<h1>@Model.Team.Name (@Model.Team.Abbreviation)</h1>
+<div class="betting-page admin-page" data-bs-theme="dark">
+    <header class="betting-page__header">
+        <h1>@Model.Team.Name (@Model.Team.Abbreviation)</h1>
+        <p class="mb-0">Games involving this team: @Model.Games.Count. Saved comparisons involving this team: @Model.ComparisonCount.</p>
 
-@if (TempData["AdminError"] is string error)
-{
-    <div class="alert alert-warning" role="alert">@error</div>
-}
-@if (TempData["AdminResult"] is string result)
-{
-    <div class="alert alert-success" role="status">@result</div>
-}
+        <div class="betting-page__actions">
+            @if (Model.Games.Count > 0)
+            {
+                <a asp-action="DeleteTeamGames" asp-route-id="@Model.Team.Id" class="btn btn-outline-danger">Delete all team games</a>
+            }
+            <a asp-action="DeleteTeamAndData" asp-route-id="@Model.Team.Id" class="btn btn-outline-danger">Delete team and all related data</a>
+            <a asp-action="Index" class="btn betting-button--secondary">Back to admin dashboard</a>
+        </div>
+    </header>
 
-<p>Games involving this team: @Model.Games.Count. Saved comparisons involving this team: @Model.ComparisonCount.</p>
-
-<div class="d-flex flex-wrap gap-2 mb-4">
-    @if (Model.Games.Count > 0)
+    @if (TempData["AdminError"] is string error)
     {
-        <a asp-action="DeleteTeamGames" asp-route-id="@Model.Team.Id" class="btn btn-outline-danger">Delete all team games</a>
+        <div class="alert alert-warning" role="alert">@error</div>
     }
-    <a asp-action="DeleteTeamAndData" asp-route-id="@Model.Team.Id" class="btn btn-danger">Delete team and all related data</a>
-    <a asp-action="Index" class="btn btn-secondary">Back to admin dashboard</a>
-</div>
+    @if (TempData["AdminResult"] is string result)
+    {
+        <div class="alert alert-success" role="status">@result</div>
+    }
 
-<h2>Team games</h2>
-<partial name="_GameList" model="gameList" />
+    <section class="intel-panel" aria-labelledby="team-games-heading">
+        <h2 id="team-games-heading">Team games</h2>
+        <partial name="_GameList" model="gameList" />
+    </section>
+</div>

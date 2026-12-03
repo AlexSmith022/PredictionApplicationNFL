@@ -5,28 +5,31 @@
     var returnUrl = ViewData["ReturnUrl"] as string;
 }
 
-<h1>Delete Game</h1>
+<div class="betting-page admin-page" data-bs-theme="dark">
+    <header class="betting-page__header">
+        <h1>Delete Game</h1>
+        <p>
+            Are you sure you want to delete
+            <strong>@Model.AwayTeam.Name at @Model.HomeTeam.Name</strong>?
+        </p>
+    </header>
 
-<p>
-    Are you sure you want to delete
-    <strong>@Model.AwayTeam.Name at @Model.HomeTeam.Name</strong>?
-</p>
-<p class="text-danger">
-    Deleting this game also deletes its saved prediction records.
-</p>
-
-<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-    @if (returnUrl != null)
-    {
-        <input type="hidden" name="returnUrl" value="@returnUrl" />
-    }
-    <button type="submit" class="btn btn-danger">Delete Game</button>
-    @if (returnUrl != null)
-    {
-        <a href="@returnUrl" class="btn btn-secondary">Cancel</a>
-    }
-    else
-    {
-        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-    }
-</form>
+    <div class="intel-panel">
+        <p class="alert alert-danger">Deleting this game also deletes its saved prediction records.</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="betting-row-actions">
+            @if (returnUrl != null)
+            {
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+            }
+            <button type="submit" class="btn btn-danger">Delete Game</button>
+            @if (returnUrl != null)
+            {
+                <a href="@returnUrl" class="btn betting-button--secondary">Cancel</a>
+            }
+            else
+            {
+                <a asp-action="Index" class="btn betting-button--secondary">Cancel</a>
+            }
+        </form>
+    </div>
+</div>

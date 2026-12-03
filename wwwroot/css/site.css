@@ -89,26 +89,31 @@ body:has(#teamComparisonForm) footer a {
   box-shadow: 0 1rem 3rem rgb(10 20 16 / 18%);
 }
 
-/* Home page hero */
-.matchup-hero {
+/* Football-field headers */
+.matchup-hero,
+.admin-page .betting-page__header {
   position: relative;
   isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
-  gap: clamp(2rem, 5vw, 4rem);
-  align-items: center;
   overflow: hidden;
-  padding: clamp(1.5rem, 5vw, 4rem);
-  border: 1px solid #35433d;
-  border-top: 4px solid #b9fa56;
-  border-radius: 0.75rem;
   background:
     linear-gradient(90deg, transparent 49.8%, rgb(255 255 255 / 7%) 50%, transparent 50.2%),
     radial-gradient(ellipse at 15% 0%, rgb(163 255 18 / 13%), transparent 38%),
     linear-gradient(125deg, #111d1a, #15271f 58%, #1b3026);
 }
 
-.matchup-hero::before {
+.matchup-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  border: 1px solid #35433d;
+  border-top: 4px solid #b9fa56;
+  border-radius: 0.75rem;
+}
+
+.matchup-hero::before,
+.admin-page .betting-page__header::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -183,7 +188,7 @@ body:has(#teamComparisonForm) footer a {
 }
 
 .matchup-button:hover,
-.admin-dashboard .matchup-button:focus-visible {
+.admin-page .matchup-button:focus-visible {
   border-color: #d0ff8b;
   color: #101710;
   background: #d0ff8b;
@@ -432,8 +437,7 @@ body:has(#teamComparisonForm) footer a {
 }
 
 /* Tables in the sports theme */
-.betting-table,
-.admin-dashboard .table {
+.betting-table {
   --bs-table-bg: #111a17;
   --bs-table-color: #f4f7f5;
   --bs-table-striped-bg: #17211c;
@@ -443,19 +447,16 @@ body:has(#teamComparisonForm) footer a {
   border: 1px solid #35443b;
 }
 
-.betting-page .betting-table tbody tr > *,
-.admin-dashboard .table tbody tr > * {
+.betting-page .betting-table tbody tr > * {
   color: #f4f7f5 !important;
   background-color: #111a17 !important;
 }
 
-.betting-page .betting-table tbody tr:nth-of-type(even) > *,
-.admin-dashboard .table tbody tr:nth-of-type(even) > * {
+.betting-page .betting-table tbody tr:nth-of-type(even) > * {
   background-color: #17211c !important;
 }
 
-.betting-page .betting-table thead th,
-.admin-dashboard .table thead th {
+.betting-page .betting-table thead th {
   color: #b9fa56 !important;
   background-color: #17211c !important;
   text-transform: uppercase;
@@ -528,11 +529,40 @@ body:has(#teamComparisonForm) footer a {
   margin-top: 1.25rem;
 }
 
-/* Admin dashboard */
-body:has(.admin-dashboard) .navbar-toggler-icon {
+/* Admin workflow */
+body:has(.admin-page) .navbar-toggler-icon {
   filter: none;
 }
 
+.admin-page .betting-table {
+  min-width: 35rem;
+  margin-bottom: 0;
+}
+
+.admin-page .btn-outline-danger {
+  --bs-btn-color: #ff9b9b;
+  --bs-btn-border-color: #a45d60;
+  --bs-btn-hover-color: #251516;
+  --bs-btn-hover-bg: #ff9b9b;
+  --bs-btn-hover-border-color: #ff9b9b;
+  --bs-btn-active-color: #251516;
+  --bs-btn-active-bg: #ffb4b4;
+  --bs-btn-active-border-color: #ffb4b4;
+}
+
+.admin-page .btn-danger {
+  --bs-btn-color: #251516;
+  --bs-btn-bg: #ff9b9b;
+  --bs-btn-border-color: #ff9b9b;
+  --bs-btn-hover-color: #251516;
+  --bs-btn-hover-bg: #ffb4b4;
+  --bs-btn-hover-border-color: #ffb4b4;
+  --bs-btn-active-color: #251516;
+  --bs-btn-active-bg: #ffb4b4;
+  --bs-btn-active-border-color: #ffb4b4;
+}
+
+/* Admin dashboard */
 .admin-dashboard .matchup-hero__content {
   container-type: inline-size;
 }
@@ -553,11 +583,6 @@ body:has(.admin-dashboard) .navbar-toggler-icon {
   margin-bottom: 0;
 }
 
-.admin-week .table {
-  min-width: 35rem;
-  margin-bottom: 0;
-}
-
 .admin-week__title {
   margin: 0;
   color: #fff;
@@ -568,17 +593,6 @@ body:has(.admin-dashboard) .navbar-toggler-icon {
 .admin-week__count {
   color: #c2ccc5;
   font-size: 0.85rem;
-}
-
-.admin-dashboard .btn-outline-danger {
-  --bs-btn-color: #ff9b9b;
-  --bs-btn-border-color: #a45d60;
-  --bs-btn-hover-color: #251516;
-  --bs-btn-hover-bg: #ff9b9b;
-  --bs-btn-hover-border-color: #ff9b9b;
-  --bs-btn-active-color: #251516;
-  --bs-btn-active-bg: #ffb4b4;
-  --bs-btn-active-border-color: #ffb4b4;
 }
 
 /* Compare Teams form */
@@ -706,7 +720,7 @@ body:has(#teamComparisonForm) main > a.btn:hover {
 /* Visible keyboard focus on dark pages */
 .betting-page a:focus-visible,
 .betting-page button:focus-visible,
-.admin-dashboard select:focus-visible,
+.admin-page :is(input, select, .table-responsive):focus-visible,
 #teamComparisonForm a:focus-visible,
 #teamComparisonForm button:focus-visible,
 #teamComparisonForm select:focus-visible,

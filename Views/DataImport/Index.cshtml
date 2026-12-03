@@ -3,37 +3,48 @@
     ViewData["Title"] = "NFL data imports";
 }
 
-<h1>NFL data imports</h1>
-@if (TempData["ImportResult"] is string result)
-{
-    <div class="alert alert-success" role="status">@result</div>
-}
+<div class="betting-page admin-page" data-bs-theme="dark">
+    <header class="betting-page__header">
+        <h1 class="mb-0">NFL data imports</h1>
+    </header>
 
-<div class="row g-4 account-panel">
-    <section class="col-12 col-md-6">
-        <h2>Teams</h2>
-        <form asp-action="ImportTeams" method="post">
-            <button type="submit" class="btn btn-primary">Import teams</button>
-        </form>
-    </section>
-    <section class="col-12 col-md-6">
-        <h2>Games</h2>
-        <p>Import teams before importing games for the first time.</p>
-        <form asp-action="ImportGames" method="post">
-            <div asp-validation-summary="All" class="account-validation text-danger" role="alert"></div>
-            <div class="mb-3">
-                <label asp-for="Season" class="form-label"></label>
-                <input asp-for="Season" class="form-control" min="1920" max="9999" required
-                       aria-describedby="import-season-error" />
-                <span asp-validation-for="Season" id="import-season-error" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Week" class="form-label"></label>
-                <input asp-for="Week" class="form-control" min="1" max="30" required
-                       aria-describedby="import-week-error" />
-                <span asp-validation-for="Week" id="import-week-error" class="text-danger"></span>
-            </div>
-            <button type="submit" class="btn btn-primary">Import games</button>
-        </form>
-    </section>
+    @if (TempData["ImportResult"] is string result)
+    {
+        <div class="alert alert-success" role="status">@result</div>
+    }
+
+    <div class="row g-4">
+        <div class="col-md-5">
+            <section class="intel-panel h-100" aria-labelledby="import-teams-heading">
+                <h2 id="import-teams-heading">Teams</h2>
+                <form asp-action="ImportTeams" method="post">
+                    <button type="submit" class="btn matchup-button">Import teams</button>
+                </form>
+            </section>
+        </div>
+        <div class="col-md-7">
+            <section class="intel-panel h-100" aria-labelledby="import-games-heading">
+                <h2 id="import-games-heading">Games</h2>
+                <p>Import teams before importing games for the first time.</p>
+                <form asp-action="ImportGames" method="post">
+                    <div asp-validation-summary="All" class="account-validation alert alert-danger" role="alert"></div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label asp-for="Season" class="form-label fw-bold"></label>
+                            <input asp-for="Season" class="form-control betting-control" min="1920" max="9999" required
+                                   aria-describedby="import-season-error" />
+                            <span asp-validation-for="Season" id="import-season-error" class="text-danger-emphasis"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Week" class="form-label fw-bold"></label>
+                            <input asp-for="Week" class="form-control betting-control" min="1" max="30" required
+                                   aria-describedby="import-week-error" />
+                            <span asp-validation-for="Week" id="import-week-error" class="text-danger-emphasis"></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn matchup-button">Import games</button>
+                </form>
+            </section>
+        </div>
+    </div>
 </div>
