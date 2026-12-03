@@ -1,0 +1,24 @@
+@model EditUserEmailViewModel
+@{
+    ViewData["Title"] = "Edit User";
+    var userId = ViewData["UserId"] as string;
+}
+
+<div class="betting-page admin-page">
+    <header class="betting-page__header">
+        <h1>Edit User</h1>
+    </header>
+
+    <form asp-action="Edit" asp-route-id="@userId" method="post" class="intel-panel">
+        <div asp-validation-summary="ModelOnly" class="account-validation alert alert-danger" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">Sign-in email</label>
+            <input asp-for="Email" class="form-control betting-control" required />
+            <span asp-validation-for="Email" class="text-danger-emphasis"></span>
+        </div>
+        <div class="betting-row-actions">
+            <button type="submit" class="btn matchup-button">Save changes</button>
+            <a asp-action="Details" asp-route-id="@userId" class="btn betting-button--secondary">Cancel</a>
+        </div>
+    </form>
+</div>
