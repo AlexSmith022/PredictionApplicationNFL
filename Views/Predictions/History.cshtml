@@ -91,7 +91,7 @@
                             <td>@(prediction.AwayWinProbability.ToString("F1"))%</td>
                             <td>@(prediction.HomeWinProbability.ToString("F1"))%</td>
                             <td>
-                                <div class="betting-row-actions">
+                                <div class="betting-row-actions prediction-history__row-actions text-nowrap">
                                     <a asp-action="Record"
                                        asp-route-id="@prediction.Id"
                                        class="btn btn-sm betting-action">

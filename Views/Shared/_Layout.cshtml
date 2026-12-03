@@ -58,19 +58,19 @@
                             <a class="nav-link"
                                asp-area=""
                                asp-controller="Predictions"
-                               asp-action="Index">Predictions</a>
+                               asp-action="Index">Prediction Board</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link"
                                asp-area=""
                                asp-controller="Games"
-                               asp-action="Index">Games</a>
+                               asp-action="Index">Schedule &amp; Scores</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link"
                                asp-area=""
                                asp-controller="Teams"
-                               asp-action="Index">Teams</a>
+                               asp-action="Index">Team Stats</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link"
@@ -82,15 +82,15 @@
                             <a class="nav-link"
                                asp-area=""
                                asp-controller="Predictions"
-                               asp-action="Accuracy">Prediction Accuracy</a>
+                               asp-action="Accuracy">Accuracy</a>
                         </li>
                         @if (User.IsInRole(NFLPredictions.Data.ApplicationRoles.Admin))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Admin" asp-action="Index">Admin dashboard</a>
+                                <a class="nav-link" asp-controller="Admin" asp-action="Index">Admin Tools</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="DataImport" asp-action="Index">Data imports</a>
+                                <a class="nav-link" asp-controller="DataImport" asp-action="Index">Import Data</a>
                             </li>
                         }
                     </ul>

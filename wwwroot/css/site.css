@@ -489,6 +489,10 @@ body {
   height: 100%;
 }
 
+.prediction-history__row-actions {
+  min-width: max-content;
+}
+
 .betting-pagination .btn {
   min-width: 7rem;
 }
