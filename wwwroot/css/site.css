@@ -946,3 +946,123 @@ body:has(#teamComparisonForm) main > a.btn:hover {
 .scouting-validation {
   color: #f1cccc !important;
 }
+
+/* Prediction accuracy page */
+.accuracy-page .betting-page__header {
+  border-top: 4px solid #b9fa56;
+  background:
+    radial-gradient(ellipse at 90% 0%, rgb(185 250 86 / 12%), transparent 42%),
+    linear-gradient(125deg, #111d1a, #15271f 58%, #1b3026);
+}
+
+.accuracy-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.accuracy-stat-card {
+  min-height: 190px;
+  padding: 1.4rem;
+  border: 1px solid #35443b;
+  border-top: 4px solid #647269;
+  border-radius: 0.75rem;
+  background: linear-gradient(145deg, #17211c, #111a17);
+}
+
+.accuracy-stat-card--correct {
+  border-top-color: #b9fa56;
+}
+
+.accuracy-stat-card--incorrect {
+  border-top-color: #e9b547;
+}
+
+.accuracy-stat-card--percentage {
+  border-top-color: #b9fa56;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgb(185 250 86 / 10%), transparent 55%),
+    linear-gradient(145deg, #17211c, #111a17);
+}
+
+.accuracy-stat-card__label {
+  margin: 0 0 1rem;
+  color: #d9e1dc;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.accuracy-stat-card__value {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.accuracy-stat-card--correct .accuracy-stat-card__value,
+.accuracy-stat-card--percentage .accuracy-stat-card__value {
+  color: #b9fa56;
+}
+
+.accuracy-stat-card--incorrect .accuracy-stat-card__value {
+  color: #e9b547;
+}
+
+.accuracy-stat-card__detail {
+  margin: 1rem 0 0;
+  color: #b8c3bc;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.accuracy-note {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  padding: 1rem 1.1rem;
+  border: 1px solid #35443b;
+  border-radius: 0.65rem;
+  background: #111a17;
+}
+
+.accuracy-note__marker {
+  display: grid;
+  flex: 0 0 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border-radius: 50%;
+  color: #101710;
+  background: #b9fa56;
+  font-weight: 900;
+}
+
+.accuracy-note p {
+  margin: 0;
+  color: #d9e1dc;
+  line-height: 1.6;
+}
+
+.accuracy-actions {
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .accuracy-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .accuracy-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .accuracy-stat-card {
+    min-height: auto;
+  }
+}
