@@ -1,0 +1,49 @@
+@model int
+
+@{
+    ViewData["Title"] = "Team Details";
+    var teamUrl = Url.Action("GetById", "TeamsApi", new { id = Model });
+}
+
+<div class="betting-page" id="team-details" data-team-url="@teamUrl">
+    <header class="betting-page__header">
+        <h1 id="team-name">Team Details</h1>
+    </header>
+
+    <p id="team-details-status" role="status"></p>
+    <noscript><p>Enable JavaScript to load team details.</p></noscript>
+
+    <div id="team-details-content" class="intel-panel" hidden>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Abbreviation</dt>
+            <dd class="col-sm-9" data-team-field="abbreviation"></dd>
+
+            <dt class="col-sm-3">Location</dt>
+            <dd class="col-sm-9" data-team-field="location"></dd>
+
+            <dt class="col-sm-3">Conference</dt>
+            <dd class="col-sm-9" data-team-field="conference"></dd>
+
+            <dt class="col-sm-3">Division</dt>
+            <dd class="col-sm-9" data-team-field="division"></dd>
+
+            <dt class="col-sm-3">BALLDONTLIE ID</dt>
+            <dd class="col-sm-9" data-team-field="ballDontLieId"></dd>
+        </dl>
+        @if (User.IsInRole(NFLPredictions.Data.ApplicationRoles.Admin))
+        {
+            <div class="betting-page__actions mt-3">
+                <a asp-action="Edit" asp-route-id="@Model" class="btn betting-button">Edit Team</a>
+                <a asp-controller="Admin" asp-action="DeleteTeam" asp-route-id="@Model" class="btn btn-outline-danger">Delete Team</a>
+            </div>
+        }
+    </div>
+
+    <div class="betting-page__actions mt-3">
+        <a asp-action="Index" class="btn betting-button--secondary">Back to Teams</a>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/team-management.js" asp-append-version="true"></script>
+}

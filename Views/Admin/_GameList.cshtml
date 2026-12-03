@@ -2,7 +2,7 @@
 
 @if (Model.Games.Count == 0)
 {
-    <p class="mb-0">There are no games to delete.</p>
+    <p class="mb-0">There are no games to display.</p>
 }
 else
 {
@@ -15,24 +15,32 @@ else
                     <th scope="col">Date</th>
                     <th scope="col">Matchup</th>
                     <th scope="col">Status</th>
-                    <th scope="col">Action</th>
+                    <th scope="col">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var game in Model.Games)
                 {
+                    var matchup = $"{game.AwayTeam} at {game.HomeTeam}";
+                    var gameDate = game.Date.ToLocalTime();
                     <tr>
                         <td>@game.Season</td>
                         <td>@game.Week</td>
-                        <td>@(game.Date.ToLocalTime().ToString("MMM d, yyyy h:mm tt"))</td>
-                        <td>@game.AwayTeam at @game.HomeTeam</td>
+                        <td>@gameDate.ToString("MMM d, yyyy h:mm tt")</td>
+                        <td>@matchup</td>
                         <td>@game.Status</td>
                         <td>
-                            <a asp-controller="Games" asp-action="Delete" asp-route-id="@game.Id"
-                               asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-outline-danger btn-sm"
-                               aria-label="Delete @game.AwayTeam at @game.HomeTeam on @(game.Date.ToLocalTime().ToString("MMM d, yyyy"))">
-                                Delete game
-                            </a>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-controller="Games" asp-action="Details" asp-route-id="@game.Id"
+                                   asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-sm betting-action--view"
+                                   aria-label="View @matchup on @(gameDate.ToString("MMM d, yyyy"))">View</a>
+                                <a asp-controller="Games" asp-action="Edit" asp-route-id="@game.Id"
+                                   asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-sm betting-action"
+                                   aria-label="Edit @matchup on @(gameDate.ToString("MMM d, yyyy"))">Edit</a>
+                                <a asp-controller="Games" asp-action="Delete" asp-route-id="@game.Id"
+                                   asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-outline-danger btn-sm"
+                                   aria-label="Delete game, @matchup on @(gameDate.ToString("MMM d, yyyy"))">Delete game</a>
+                            </div>
                         </td>
                     </tr>
                 }

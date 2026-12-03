@@ -1,0 +1,60 @@
+@model IReadOnlyList<AdminUserSummary>
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<div class="betting-page admin-page">
+    <header class="betting-page__header">
+        <h1>Manage Users</h1>
+    </header>
+
+    @if (TempData["UserResult"] is string result)
+    {
+        <div class="alert alert-success" role="status">@result</div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <div class="betting-empty"><p>There are no user accounts to display.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive" tabindex="0" role="region" aria-label="User accounts">
+            <table class="table betting-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Email</th>
+                        <th scope="col">Roles</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var account in Model)
+                    {
+                        <tr>
+                            <th scope="row" class="text-break">@account.Email</th>
+                            <td>@(account.Roles.Count > 0 ? string.Join(", ", account.Roles) : "Unassigned")</td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a asp-action="Details" asp-route-id="@account.Id" class="btn btn-sm betting-action--view"
+                                       aria-label="View @account.Email">View</a>
+                                    @if (account.CanManage)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@account.Id" class="btn btn-sm betting-action"
+                                           aria-label="Edit @account.Email">Edit</a>
+                                        <a asp-action="Delete" asp-route-id="@account.Id" class="btn btn-sm btn-outline-danger"
+                                           aria-label="Delete @account.Email">Delete</a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="betting-page__actions">
+        <a asp-controller="Admin" asp-action="Index" class="btn betting-button--secondary">Back to Admin Tools</a>
+    </div>
+</div>

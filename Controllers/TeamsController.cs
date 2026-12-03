@@ -2,18 +2,23 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using NFLPredictions.Controllers.Api;
 using NFLPredictions.Data;
 using NFLPredictions.Models;
 using NFLPredictions.Services;
 
 namespace NFLPredictions.Controllers
 {
+    /// <summary>Displays team statistics and manages saved comparisons.</summary>
     [Authorize]
     public class TeamsController : Controller
     {
         private readonly TeamStatisticsService _statisticsService;
         private readonly ApplicationDbContext _context;
 
+        /// <summary>Uses the team statistics service and the saved comparison records.</summary>
+        /// <param name="statisticsService">The service that calculates team statistics.</param>
+        /// <param name="context">The database context used by this component.</param>
         public TeamsController(
             TeamStatisticsService statisticsService,
             ApplicationDbContext context)
@@ -22,8 +27,7 @@ namespace NFLPredictions.Controllers
             _context = context;
         }
 
-        // Displays statistics for all NFL teams.
-        [AllowAnonymous]
+        /// <summary>Displays statistics for all NFL teams.</summary>
         public async Task<IActionResult> Index()
         {
             var statistics =
@@ -32,9 +36,47 @@ namespace NFLPredictions.Controllers
             return View(statistics);
         }
 
-        // Displays the team comparison form.
-        // If two team IDs are provided, it displays their comparison results.
-        [AllowAnonymous]
+        /// <summary>Displays the details page for one team.</summary>
+        /// <param name="id">The team's database ID.</param>
+        [HttpGet]
+        public IActionResult Details(int id) => id > 0 ? View(id) : NotFound();
+
+        /// <summary>Displays the form for adding a team.</summary>
+        [Authorize(Roles = ApplicationRoles.Admin)]
+        [HttpGet]
+        public IActionResult Create() => View("TeamForm", new TeamRequest());
+
+        /// <summary>Displays the team form with the current record's values.</summary>
+        /// <param name="id">The team's database ID.</param>
+        [Authorize(Roles = ApplicationRoles.Admin)]
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var team = await _context.Teams
+                .Where(team => team.Id == id)
+                .Select(team => new TeamRequest
+                {
+                    BallDontLieId = team.BallDontLieId,
+                    Name = team.Name,
+                    Abbreviation = team.Abbreviation,
+                    Location = team.Location,
+                    Conference = team.Conference,
+                    Division = team.Division
+                })
+                .FirstOrDefaultAsync();
+
+            if (team == null)
+            {
+                return NotFound();
+            }
+
+            ViewData["TeamId"] = id;
+            return View("TeamForm", team);
+        }
+
+        /// <summary>Displays the team comparison form. If two team IDs are provided, it displays their comparison results.</summary>
+        /// <param name="team1">The first selected team's database ID.</param>
+        /// <param name="team2">The second selected team's database ID.</param>
         public async Task<IActionResult> Compare(int? team1, int? team2)
         {
             var statistics =
@@ -69,7 +111,9 @@ namespace NFLPredictions.Controllers
             return View("ComparisonResults", selectedTeams);
         }
 
-        // Saves a comparison after the user loads it on the Compare page.
+        /// <summary>Saves a comparison after the user loads it on the Compare page.</summary>
+        /// <param name="firstTeamId">The first selected team's database ID.</param>
+        /// <param name="secondTeamId">The second selected team's database ID.</param>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SaveComparison(
@@ -115,7 +159,7 @@ namespace NFLPredictions.Controllers
                 new { id = comparison.Id });
         }
 
-        // Lists the signed-in user's saved comparisons, with the newest one first.
+        /// <summary>Lists the signed-in user's saved comparisons, with the newest one first.</summary>
         public async Task<IActionResult> SavedComparisons()
         {
             var comparisons = await OwnedComparisons()
@@ -128,7 +172,8 @@ namespace NFLPredictions.Controllers
             return View(comparisons);
         }
 
-        // Displays one saved comparison and the teams' current statistics.
+        /// <summary>Displays one saved comparison and the teams' current statistics.</summary>
+        /// <param name="id">The saved comparison's database ID.</param>
         public async Task<IActionResult> ComparisonDetails(int id)
         {
             var comparison = await OwnedComparisons()
@@ -167,7 +212,8 @@ namespace NFLPredictions.Controllers
             return View(viewModel);
         }
 
-        // Loads the edit form and selects the comparison's current teams.
+        /// <summary>Loads the edit form and selects the comparison's current teams.</summary>
+        /// <param name="id">The saved comparison's database ID.</param>
         [HttpGet]
         public async Task<IActionResult> EditComparison(int id)
         {
@@ -191,7 +237,8 @@ namespace NFLPredictions.Controllers
             return View(viewModel);
         }
 
-        // Saves the changed team selection to the existing comparison.
+        /// <summary>Saves the changed team selection to the existing comparison.</summary>
+        /// <param name="viewModel">The saved comparison ID and its new team selections.</param>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditComparison(
@@ -250,7 +297,8 @@ namespace NFLPredictions.Controllers
                 new { id = comparison.Id });
         }
 
-        // Shows a confirmation page before deleting a saved comparison.
+        /// <summary>Shows a confirmation page before deleting a saved comparison.</summary>
+        /// <param name="id">The saved comparison's database ID.</param>
         [HttpGet]
         public async Task<IActionResult> DeleteComparison(int id)
         {
@@ -268,7 +316,8 @@ namespace NFLPredictions.Controllers
             return View(comparison);
         }
 
-        // Deletes the saved comparison after the user confirms.
+        /// <summary>Deletes the saved comparison after the user confirms.</summary>
+        /// <param name="id">The saved comparison's database ID.</param>
         [HttpPost, ActionName("DeleteComparison")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteComparisonConfirmed(int id)
@@ -287,9 +336,11 @@ namespace NFLPredictions.Controllers
             return RedirectToAction(nameof(SavedComparisons));
         }
 
+        /// <summary>The ID of the signed-in account.</summary>
         private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)
             ?? throw new InvalidOperationException("The signed-in account has no user identifier.");
 
+        /// <summary>Builds the query for comparisons owned by the signed-in account.</summary>
         private IQueryable<SavedTeamComparison> OwnedComparisons()
         {
             var userId = CurrentUserId;

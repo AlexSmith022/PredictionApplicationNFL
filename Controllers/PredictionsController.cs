@@ -8,12 +8,16 @@ using NFLPredictions.Services;
 
 namespace NFLPredictions.Controllers
 {
+    /// <summary>Displays the prediction board and manages the signed-in user's picks.</summary>
     [Authorize]
     public class PredictionsController : Controller
     {
         private readonly ApplicationDbContext _context;
         private readonly PredictionService _predictionService;
 
+        /// <summary>Uses the database and model service for prediction pages.</summary>
+        /// <param name="context">The database context used by this component.</param>
+        /// <param name="predictionService">The service that calculates and scores predictions.</param>
         public PredictionsController(
             ApplicationDbContext context,
             PredictionService predictionService)
@@ -24,8 +28,13 @@ namespace NFLPredictions.Controllers
 
         private const int ResultsPageSize = 25;
 
-        // Show upcoming matchups and past results for imported games.
-        [AllowAnonymous]
+        /// <summary>Show upcoming matchups and past results for imported games.</summary>
+        /// <param name="filters">The requested game filters.</param>
+        /// <param name="resultsPage">The requested page of past games.</param>
+        /// <param name="upcomingSort">The column used to sort upcoming games.</param>
+        /// <param name="upcomingDescending">Whether to sort upcoming games in descending order.</param>
+        /// <param name="pastSort">The column used to sort past games.</param>
+        /// <param name="pastDescending">Whether to sort past games in descending order.</param>
         public async Task<IActionResult> Index(
             GameFilters filters,
             int resultsPage = 1,
@@ -62,13 +71,13 @@ namespace NFLPredictions.Controllers
             var lastPage = Math.Max(1, (int)Math.Ceiling(pastCount / (double)ResultsPageSize));
             resultsPage = Math.Clamp(resultsPage, 1, lastPage);
 
-            var userId = User.Identity?.IsAuthenticated == true ? CurrentUserId : null;
+            var userId = CurrentUserId;
             var results = await pastGames
                 .Select(game => new PastPredictionGame
                 {
                     Game = game,
                     PredictedWinner = _context.PredictionRecords
-                        .Where(prediction => userId != null && prediction.UserId == userId && prediction.GameId == game.Id)
+                        .Where(prediction => prediction.UserId == userId && prediction.GameId == game.Id)
                         .OrderByDescending(prediction => prediction.CreatedAt)
                         .ThenByDescending(prediction => prediction.Id)
                         .Select(prediction => prediction.PredictedWinner)
@@ -83,14 +92,13 @@ namespace NFLPredictions.Controllers
                 upcomingOrder, pastOrder));
         }
 
-        // Generate a forecast and save it for a signed-in account.
-        [AllowAnonymous]
+        /// <summary>Generate a forecast and save it for a signed-in account.</summary>
+        /// <param name="id">The game's database ID.</param>
         public async Task<IActionResult> Details(int id)
         {
             try
             {
-                var userId = User.Identity?.IsAuthenticated == true ? CurrentUserId : null;
-                var prediction = await _predictionService.GetPredictionAsync(id, userId);
+                var prediction = await _predictionService.GetPredictionAsync(id, CurrentUserId);
 
                 return View(prediction);
             }
@@ -100,7 +108,8 @@ namespace NFLPredictions.Controllers
             }
         }
 
-        // Displays the form for creating a manual prediction.
+        /// <summary>Displays the form for creating a manual prediction.</summary>
+        /// <param name="gameId">The database ID of the game.</param>
         [HttpGet]
         public async Task<IActionResult> Create(int? gameId)
         {
@@ -123,7 +132,8 @@ namespace NFLPredictions.Controllers
             return View(viewModel);
         }
 
-        // Saves the fan's manual prediction.
+        /// <summary>Saves the fan's manual prediction.</summary>
+        /// <param name="viewModel">The game and winning team submitted in the pick form.</param>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
@@ -144,8 +154,6 @@ namespace NFLPredictions.Controllers
                 UserId = CurrentUserId,
                 GameId = game!.Id,
                 PredictedWinner = viewModel.PredictedWinner,
-                HomeWinProbability = viewModel.HomeWinProbability,
-                AwayWinProbability = viewModel.AwayWinProbability,
                 PredictionMethod = "Manual Fan Prediction",
                 CreatedAt = DateTime.UtcNow,
                 WasCorrect = null
@@ -158,7 +166,7 @@ namespace NFLPredictions.Controllers
             return RedirectToAction(nameof(History));
         }
 
-        // Read the signed-in user's saved prediction records for the history page.
+        /// <summary>Read the signed-in user's saved prediction records for the history page.</summary>
         public async Task<IActionResult> History()
         {
             var predictions = await GetPredictionRecordsAsync();
@@ -166,7 +174,8 @@ namespace NFLPredictions.Controllers
             return View(predictions);
         }
 
-        // Read one saved prediction record.
+        /// <summary>Read one saved prediction record.</summary>
+        /// <param name="id">The saved prediction's database ID.</param>
         public async Task<IActionResult> Record(int id)
         {
             var prediction = await GetPredictionRecordAsync(id);
@@ -179,7 +188,8 @@ namespace NFLPredictions.Controllers
             return View(prediction);
         }
 
-        // Displays the edit form for one saved prediction.
+        /// <summary>Displays the edit form for one saved prediction.</summary>
+        /// <param name="id">The saved prediction's database ID.</param>
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -196,8 +206,6 @@ namespace NFLPredictions.Controllers
             {
                 GameId = prediction.GameId,
                 PredictedWinner = prediction.PredictedWinner,
-                HomeWinProbability = prediction.HomeWinProbability,
-                AwayWinProbability = prediction.AwayWinProbability,
                 Games = await LoadGamesAsync(upcomingOnly: false)
             };
 
@@ -205,7 +213,9 @@ namespace NFLPredictions.Controllers
             return View(viewModel);
         }
 
-        // Saves edits to a prediction and resets its result for reevaluation.
+        /// <summary>Saves the updated pick and clears its recorded result if the pick changed.</summary>
+        /// <param name="id">The saved prediction's database ID.</param>
+        /// <param name="viewModel">The game and winning team submitted in the pick form.</param>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
@@ -231,22 +241,24 @@ namespace NFLPredictions.Controllers
                 return View(viewModel);
             }
 
-            prediction.GameId = game!.Id;
-            prediction.PredictedWinner = viewModel.PredictedWinner;
-            prediction.HomeWinProbability = viewModel.HomeWinProbability;
-            prediction.AwayWinProbability = viewModel.AwayWinProbability;
-            prediction.PredictionMethod = "Manual Fan Prediction";
+            if (prediction.GameId != game!.Id ||
+                !string.Equals(prediction.PredictedWinner, viewModel.PredictedWinner, StringComparison.OrdinalIgnoreCase))
+            {
+                prediction.GameId = game.Id;
+                prediction.PredictedWinner = viewModel.PredictedWinner;
+                prediction.HomeWinProbability = null;
+                prediction.AwayWinProbability = null;
+                prediction.PredictionMethod = "Manual Fan Prediction";
+                prediction.WasCorrect = null;
 
-            // The prediction changed, so its result must be recalculated.
-            prediction.WasCorrect = null;
-
-            await _context.SaveChangesAsync();
+                await _context.SaveChangesAsync();
+            }
 
             TempData["PredictionMessage"] = "Your prediction was updated.";
             return RedirectToAction(nameof(History));
         }
 
-        // Update WasCorrect for predictions whose games have finished.
+        /// <summary>Update WasCorrect for predictions whose games have finished.</summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RefreshResults()
@@ -260,7 +272,8 @@ namespace NFLPredictions.Controllers
             return RedirectToAction(nameof(History));
         }
 
-        // Show a confirmation page before deleting a prediction record.
+        /// <summary>Show a confirmation page before deleting a prediction record.</summary>
+        /// <param name="id">The saved prediction's database ID.</param>
         [HttpGet]
         public async Task<IActionResult> DeleteRecord(int id)
         {
@@ -274,7 +287,8 @@ namespace NFLPredictions.Controllers
             return View(prediction);
         }
 
-        // Delete one prediction record while keeping its game.
+        /// <summary>Delete one prediction record while keeping its game.</summary>
+        /// <param name="id">The saved prediction's database ID.</param>
         [HttpPost, ActionName("DeleteRecord")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteRecordConfirmed(int id)
@@ -293,7 +307,8 @@ namespace NFLPredictions.Controllers
             return RedirectToAction(nameof(History));
         }
 
-        // Loads games for the game dropdown, including both team names.
+        /// <summary>Loads games for the game dropdown, including both team names.</summary>
+        /// <param name="upcomingOnly">Whether to restrict the action to games that have yet to start.</param>
         private async Task<List<NflGame>> LoadGamesAsync(bool upcomingOnly)
         {
             var games = _context.Games
@@ -312,7 +327,8 @@ namespace NFLPredictions.Controllers
                 .ToListAsync();
         }
 
-        // Loads one game and its teams for validation and saving.
+        /// <summary>Loads one game and its teams for validation and saving.</summary>
+        /// <param name="gameId">The database ID of the game.</param>
         private Task<NflGame?> LoadGameAsync(int gameId)
         {
             return _context.Games
@@ -321,7 +337,10 @@ namespace NFLPredictions.Controllers
                 .FirstOrDefaultAsync(game => game.Id == gameId);
         }
 
-        // Checks that the selected winner and probabilities match the game.
+        /// <summary>Checks that the selected winner is playing in the game.</summary>
+        /// <param name="viewModel">The game and winning team submitted in the pick form.</param>
+        /// <param name="game">The game being read, validated, or updated.</param>
+        /// <param name="upcomingOnly">Whether to restrict the action to games that have yet to start.</param>
         private void ValidatePrediction(
             PredictionRecordFormViewModel viewModel,
             NflGame? game,
@@ -357,19 +376,9 @@ namespace NFLPredictions.Controllers
                     nameof(viewModel.PredictedWinner),
                     "Choose one of the teams playing in the selected game.");
             }
-
-            if (Math.Abs(
-                    viewModel.HomeWinProbability
-                    + viewModel.AwayWinProbability
-                    - 100) > 0.1)
-            {
-                ModelState.AddModelError(
-                    "",
-                    "The home and away probabilities must add up to 100%.");
-            }
         }
 
-        // Load history records together with game and team names for display.
+        /// <summary>Load history records together with game and team names for display.</summary>
         private Task<List<PredictionRecord>> GetPredictionRecordsAsync()
         {
             return OwnedPredictions()
@@ -382,7 +391,8 @@ namespace NFLPredictions.Controllers
                 .ToListAsync();
         }
 
-        // Load one record and its related game and teams.
+        /// <summary>Load one record and its related game and teams.</summary>
+        /// <param name="id">The saved prediction's database ID.</param>
         private Task<PredictionRecord?> GetPredictionRecordAsync(int id)
         {
             return OwnedPredictions()
@@ -394,21 +404,30 @@ namespace NFLPredictions.Controllers
                 .FirstOrDefaultAsync(prediction => prediction.Id == id);
         }
 
-        // Show accuracy after updating results for completed games.
-        public async Task<IActionResult> Accuracy()
+        /// <summary>Scores finished picks and loads personal and model accuracy.</summary>
+        /// <param name="season">The NFL season year.</param>
+        /// <param name="week">The week within the NFL season.</param>
+        public async Task<IActionResult> Accuracy(int? season, int? week)
         {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+
             var userId = CurrentUserId;
             await _predictionService.UpdateCompletedPredictionsAsync(userId);
 
             var accuracy =
-                await _predictionService.GetPredictionAccuracyAsync(userId);
+                await _predictionService.GetPredictionAccuracyAsync(userId, season, week);
 
             return View(accuracy);
         }
 
+        /// <summary>The ID of the signed-in account.</summary>
         private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)
             ?? throw new InvalidOperationException("The signed-in account has no user identifier.");
 
+        /// <summary>Builds the query for records owned by the signed-in account.</summary>
         private IQueryable<PredictionRecord> OwnedPredictions()
         {
             var userId = CurrentUserId;

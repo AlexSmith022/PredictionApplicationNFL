@@ -6,14 +6,21 @@
 <div class="betting-page admin-page admin-dashboard" data-bs-theme="dark">
     <header class="matchup-hero" aria-labelledby="admin-heading">
         <div class="matchup-hero__content">
+            <p class="matchup-kicker">NFL Data</p>
             <h1 id="admin-heading">Admin<br /><span>dashboard</span></h1>
+            <p class="matchup-hero__description">Manage NFL teams, games, imports, and user accounts.</p>
             <div class="matchup-actions mt-4">
                 <a asp-controller="DataImport" asp-action="Index" class="btn matchup-button">Import NFL teams and games</a>
+                <a asp-controller="AdminUsers" asp-action="Index" class="btn betting-button--secondary">Manage users</a>
             </div>
         </div>
 
         <section class="intel-panel" aria-labelledby="admin-teams-heading">
             <h2 id="admin-teams-heading">Manage team data</h2>
+            <div class="betting-row-actions mb-3">
+                <a asp-controller="Teams" asp-action="Create" class="btn matchup-button">Add team</a>
+                <a asp-controller="Teams" asp-action="Index" class="btn betting-button--secondary">View all teams</a>
+            </div>
             @if (Model.Teams.Count == 0)
             {
                 <p class="intel-panel__footer">There are no teams to manage.</p>
@@ -21,15 +28,19 @@
             else
             {
                 <form asp-action="DeleteTeam" method="get">
-                    <label for="team-to-delete" class="form-label fw-bold">Team</label>
-                    <select id="team-to-delete" name="id" class="form-select betting-control mb-3" required>
+                    <label for="team-to-manage" class="form-label fw-bold">Team</label>
+                    <select id="team-to-manage" name="id" class="form-select betting-control mb-3" required>
                         <option value="">Select a team</option>
                         @foreach (var team in Model.Teams)
                         {
                             <option value="@team.Id">@team.Name (@team.Abbreviation)</option>
                         }
                     </select>
-                    <button type="submit" class="btn betting-button--secondary">Manage team</button>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn betting-button--secondary">Manage team</button>
+                        <button type="submit" asp-controller="Teams" asp-action="Details" class="btn betting-button--secondary">View team</button>
+                        <button type="submit" asp-controller="Teams" asp-action="Edit" class="btn matchup-button">Edit team</button>
+                    </div>
                 </form>
             }
         </section>
@@ -47,7 +58,7 @@
         @if (Model.Weeks.Count == 0)
         {
             <div class="betting-empty">
-                <p>There are no games to delete.</p>
+                <p>There are no games to display.</p>
             </div>
         }
         else

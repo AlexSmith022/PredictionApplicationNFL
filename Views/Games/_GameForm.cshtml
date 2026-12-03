@@ -1,55 +1,56 @@
-@model NFLPredictions.Models.NflGame
+@model GameRequest
 
 <div class="mb-3">
     <label asp-for="BallDontLieId" class="form-label">External Game ID</label>
-    <input asp-for="BallDontLieId" class="form-control" />
-    <span asp-validation-for="BallDontLieId" class="text-danger"></span>
+    <input asp-for="BallDontLieId" class="form-control betting-control" />
+    <span asp-validation-for="BallDontLieId" class="text-danger-emphasis"></span>
 </div>
 
 <div class="mb-3">
     <label asp-for="Season" class="form-label"></label>
-    <input asp-for="Season" class="form-control" />
-    <span asp-validation-for="Season" class="text-danger"></span>
+    <input asp-for="Season" class="form-control betting-control" />
+    <span asp-validation-for="Season" class="text-danger-emphasis"></span>
 </div>
 
 <div class="mb-3">
     <label asp-for="Week" class="form-label"></label>
-    <input asp-for="Week" class="form-control" />
-    <span asp-validation-for="Week" class="text-danger"></span>
+    <input asp-for="Week" class="form-control betting-control" />
+    <span asp-validation-for="Week" class="text-danger-emphasis"></span>
 </div>
 
 <div class="mb-3">
-    <label asp-for="Date" class="form-label"></label>
-    <input asp-for="Date" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" />
-    <span asp-validation-for="Date" class="text-danger"></span>
+    <label asp-for="Date" class="form-label">Kickoff time</label>
+    <input asp-for="Date" asp-format="{0:yyyy-MM-ddTHH:mm:ss}" type="datetime-local" step="1"
+           class="form-control betting-control" required />
+    <span asp-validation-for="Date" class="text-danger-emphasis"></span>
 </div>
 
 <div class="mb-3">
     <label asp-for="HomeTeamId" class="form-label">Home Team</label>
-    <select asp-for="HomeTeamId" asp-items="ViewBag.HomeTeams" class="form-select">
+    <select asp-for="HomeTeamId" asp-items="ViewBag.HomeTeams" class="form-select betting-control">
         <option value="">Select a home team</option>
     </select>
-    <span asp-validation-for="HomeTeamId" class="text-danger"></span>
+    <span asp-validation-for="HomeTeamId" class="text-danger-emphasis"></span>
 </div>
 
 <div class="mb-3">
     <label asp-for="AwayTeamId" class="form-label">Away Team</label>
-    <select asp-for="AwayTeamId" asp-items="ViewBag.AwayTeams" class="form-select">
+    <select asp-for="AwayTeamId" asp-items="ViewBag.AwayTeams" class="form-select betting-control">
         <option value="">Select an away team</option>
     </select>
-    <span asp-validation-for="AwayTeamId" class="text-danger"></span>
+    <span asp-validation-for="AwayTeamId" class="text-danger-emphasis"></span>
 </div>
 
 <div class="mb-3">
     <label asp-for="Status" class="form-label"></label>
-    <input asp-for="Status" class="form-control" />
-    <span asp-validation-for="Status" class="text-danger"></span>
+    <input asp-for="Status" class="form-control betting-control" />
+    <span asp-validation-for="Status" class="text-danger-emphasis"></span>
 </div>
 
 <div class="mb-3">
     <label asp-for="StatusState" class="form-label">Status State</label>
-    <input asp-for="StatusState" class="form-control" />
-    <span asp-validation-for="StatusState" class="text-danger"></span>
+    <input asp-for="StatusState" class="form-control betting-control" />
+    <span asp-validation-for="StatusState" class="text-danger-emphasis"></span>
 </div>
 
 <div class="form-check mb-3">
@@ -59,12 +60,12 @@
 
 <div class="mb-3">
     <label asp-for="HomeTeamScore" class="form-label">Home Team Score</label>
-    <input asp-for="HomeTeamScore" class="form-control" />
-    <span asp-validation-for="HomeTeamScore" class="text-danger"></span>
+    <input asp-for="HomeTeamScore" class="form-control betting-control" />
+    <span asp-validation-for="HomeTeamScore" class="text-danger-emphasis"></span>
 </div>
 
 <div class="mb-3">
     <label asp-for="AwayTeamScore" class="form-label">Away Team Score</label>
-    <input asp-for="AwayTeamScore" class="form-control" />
-    <span asp-validation-for="AwayTeamScore" class="text-danger"></span>
+    <input asp-for="AwayTeamScore" class="form-control betting-control" />
+    <span asp-validation-for="AwayTeamScore" class="text-danger-emphasis"></span>
 </div>

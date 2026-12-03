@@ -1,0 +1,89 @@
+@model IEnumerable<NFLPredictions.Models.TeamScoutingNote>
+
+@{
+    ViewData["Title"] = "Team Scouting Notes";
+}
+
+<div class="betting-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">TEAM SCOUTING</p>
+        <h1>Team Scouting Notes</h1>
+        <p>Keep private notes about NFL teams.</p>
+    </header>
+
+    @if (TempData["ScoutingNoteMessage"] != null)
+    {
+        <div class="scouting-status" role="status">
+            @TempData["ScoutingNoteMessage"]
+        </div>
+    }
+
+    <div class="betting-page__actions mb-3">
+        <a asp-action="Create" class="btn betting-button">
+            Add a Scouting Note
+        </a>
+
+        <a asp-controller="Teams"
+           asp-action="Index"
+           class="btn betting-button--secondary">
+            Back to Teams
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="betting-empty" role="status">
+            <h2>No scouting notes yet</h2>
+            <p>Create a note to keep your team observations together.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive overflow-y-hidden" tabindex="0" role="region" aria-label="Scouting notes">
+            <table class="table betting-table align-middle">
+                <caption class="visually-hidden">Your NFL team scouting notes</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Team</th>
+                        <th scope="col">Note Title</th>
+                        <th scope="col">Last Updated</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var note in Model)
+                    {
+                        <tr>
+                            <td>@note.Team.Name</td>
+                            <td>@note.Title</td>
+                            <td>
+                                @note.UpdatedAt.ToLocalTime().ToString("MMM d, yyyy h:mm tt")
+                            </td>
+                            <td>
+                                <div class="betting-row-actions">
+                                    <a asp-action="Details"
+                                       asp-route-id="@note.Id"
+                                       class="btn btn-sm betting-button">
+                                        View
+                                    </a>
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@note.Id"
+                                       class="btn btn-sm betting-action">
+                                        Edit
+                                    </a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@note.Id"
+                                       class="btn btn-sm btn-outline-danger">
+                                        Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

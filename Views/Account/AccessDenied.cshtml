@@ -2,6 +2,12 @@
     ViewData["Title"] = "Access denied";
 }
 
-<h1>Access denied</h1>
-<p>Your account does not have permission to access this page.</p>
-<p><a asp-controller="Home" asp-action="Index">Return to the homepage</a></p>
+<div class="betting-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">Account</p>
+        <h1>Access denied</h1>
+        <p>Your account does not have permission to access this page.</p>
+    </header>
+
+    <a asp-controller="Home" asp-action="Index" class="btn betting-button--secondary">Return to the homepage</a>
+</div>

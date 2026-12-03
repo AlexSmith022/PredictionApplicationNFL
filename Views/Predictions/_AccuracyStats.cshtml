@@ -1,0 +1,29 @@
+@model PredictionAccuracy
+
+<dl class="accuracy-stats">
+    <div class="accuracy-stat-card accuracy-stat-card--percentage">
+        <dt class="accuracy-stat-card__label">Accuracy rate</dt>
+        <dd class="accuracy-stat-card__value">
+            @if (Model.AccuracyPercentage is double accuracy)
+            {
+                @($"{accuracy:F1}%")
+            }
+            else
+            {
+                <span aria-hidden="true">&mdash;</span><span class="visually-hidden">No evaluated picks</span>
+            }
+        </dd>
+    </div>
+    <div class="accuracy-stat-card">
+        <dt class="accuracy-stat-card__label">Evaluated picks</dt>
+        <dd class="accuracy-stat-card__value">@Model.TotalPredictions</dd>
+    </div>
+    <div class="accuracy-stat-card accuracy-stat-card--correct">
+        <dt class="accuracy-stat-card__label">Correct</dt>
+        <dd class="accuracy-stat-card__value">@Model.CorrectPredictions</dd>
+    </div>
+    <div class="accuracy-stat-card accuracy-stat-card--incorrect">
+        <dt class="accuracy-stat-card__label">Incorrect</dt>
+        <dd class="accuracy-stat-card__value">@Model.IncorrectPredictions</dd>
+    </div>
+</dl>

@@ -2,60 +2,28 @@
 
 @{
     ViewData["Title"] = "NFL Games";
-    var sortValues = new Dictionary<string, string>();
-    Model.Sort.AddRouteValues(sortValues);
-    var routeValues = Model.Filters.Selection.ToRouteValues();
-    var filterForm = new GameFilterForm(Model.Filters, sortValues);
-    GameSortHeader Header(GameSortColumn column, string label, string? sortLabel = null) =>
-        new(label, column, Model.Sort, routeValues, SortLabel: sortLabel);
 }
 
-<h1>NFL Games</h1>
+<div class="betting-page games-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">Schedule &amp; Scores</p>
+        <h1>NFL Games</h1>
+        <p>See kickoff times and final scores. Filter games by team, season, or week.</p>
+    </header>
 
-<partial name="_GameFilters" model="filterForm" />
+    @if (User.IsInRole(NFLPredictions.Data.ApplicationRoles.Admin))
+    {
+        <div class="betting-page__actions mb-3">
+            <a asp-action="Create" class="btn matchup-button">Add Game</a>
+        </div>
+    }
 
-@if (Model.Games.Count == 0)
-{
-    <p role="status">No games match these filters.</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.Date, "Date")' />
-                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.Season, "Season")' />
-                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.Week, "Week")' />
-                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.AwayTeam, "Away Team")' />
-                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.HomeTeam, "Home Team")' />
-                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.Status, "Status")' />
-                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.Score, "Score", "total points")' />
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var game in Model.Games)
-                {
-                    <tr>
-                        <td>@(game.Date.ToLocalTime().ToString("MMM dd, yyyy h:mm tt"))</td>
-                        <td>@game.Season</td>
-                        <td>@game.Week</td>
-                        <td>@game.AwayTeam.Name</td>
-                        <td>@game.HomeTeam.Name</td>
-                        <td>@game.Status</td>
-                        <td>
-                            @if (game.HomeTeamScore.HasValue && game.AwayTeamScore.HasValue)
-                            {
-                                @($"{game.AwayTeamScore} - {game.HomeTeamScore}")
-                            }
-                            else
-                            {
-                                <span>—</span>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+    <p id="schedule-status" class="visually-hidden mb-0" role="status"></p>
+    <div id="schedule">
+        <partial name="_Schedule" model="Model" />
     </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/schedule.js" asp-append-version="true"></script>
 }

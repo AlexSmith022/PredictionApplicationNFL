@@ -34,7 +34,7 @@
                type="radio"
                id="predictedHome"
                value="@homeTeamName"
-               class="form-check-input" />
+               class="form-check-input" required />
         <label for="predictedHome" id="homeTeamLabel">
             @homeTeamName
         </label>
@@ -45,55 +45,23 @@
                type="radio"
                id="predictedAway"
                value="@awayTeamName"
-               class="form-check-input" />
+               class="form-check-input" required />
         <label for="predictedAway" id="awayTeamLabel">
             @awayTeamName
         </label>
     </div>
 
-    <span asp-validation-for="PredictedWinner" class="text-danger"></span>
+    <span asp-validation-for="PredictedWinner" class="text-danger-emphasis"></span>
 </fieldset>
 
-<div class="row">
-    <div class="col-md-6 mb-3">
-        <label asp-for="HomeWinProbability" class="form-label">
-            Home team win probability (%)
-        </label>
-        <input asp-for="HomeWinProbability"
-               type="number"
-               min="0"
-               max="100"
-               step="0.1"
-               class="form-control betting-control" />
-        <span asp-validation-for="HomeWinProbability" class="text-danger"></span>
-    </div>
-
-    <div class="col-md-6 mb-3">
-        <label asp-for="AwayWinProbability" class="form-label">
-            Away team win probability (%)
-        </label>
-        <input asp-for="AwayWinProbability"
-               type="number"
-               min="0"
-               max="100"
-               step="0.1"
-               class="form-control betting-control" />
-        <span asp-validation-for="AwayWinProbability" class="text-danger"></span>
-    </div>
-</div>
-
-<p class="prediction-form-note">
-    The home and away probabilities must add up to 100%.
-</p>
-
 <script>
-    // Update the two winner choices when the selected game changes.
     const predictionGameSelect = document.getElementById("GameId");
     const homeWinnerInput = document.getElementById("predictedHome");
     const awayWinnerInput = document.getElementById("predictedAway");
     const homeTeamLabel = document.getElementById("homeTeamLabel");
     const awayTeamLabel = document.getElementById("awayTeamLabel");
 
+    /** Reads the selected game's team names from its option and resets both winner choices. */
     predictionGameSelect.addEventListener("change", function () {
         const selectedOption =
             predictionGameSelect.options[predictionGameSelect.selectedIndex];

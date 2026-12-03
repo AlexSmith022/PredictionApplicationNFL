@@ -7,16 +7,22 @@ using NFLPredictions.Models;
 
 namespace NFLPredictions.Controllers
 {
+    /// <summary>Displays the schedule and handles the game forms.</summary>
     public class GamesController : Controller
     {
         private readonly ApplicationDbContext _context;
 
+        /// <summary>Uses the database for schedule pages and game forms.</summary>
+        /// <param name="context">The database context used by this component.</param>
         public GamesController(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        // List games and load the teams used by the filter.
+        /// <summary>List games and load the teams used by the filter.</summary>
+        /// <param name="filters">The requested game filters.</param>
+        /// <param name="sort">The selected sort column and direction, or the column alone when direction is supplied separately.</param>
+        /// <param name="descending">Whether to sort from highest to lowest.</param>
         public async Task<IActionResult> Index(
             GameFilters filters, GameSortColumn sort = GameSortColumn.Date, bool descending = false)
         {
@@ -35,106 +41,119 @@ namespace NFLPredictions.Controllers
                 .OrderGames(tableSort)
                 .ToListAsync();
 
-            return View(new GamesIndexViewModel(games, await _context.LoadFilterOptionsAsync(filters), tableSort));
+            var model = new GamesIndexViewModel(games, await _context.LoadFilterOptionsAsync(filters), tableSort);
+
+            Response.Headers.Append("Vary", "X-Requested-With");
+            return Request.Headers["X-Requested-With"] == "XMLHttpRequest"
+                ? PartialView("_Schedule", model)
+                : View(model);
         }
 
-        // Show one game's details.
-        public async Task<IActionResult> Details(int id)
+        /// <summary>Show one game's details.</summary>
+        /// <param name="id">The game's database ID.</param>
+        /// <param name="returnUrl">The local page to return to after viewing the game.</param>
+        public async Task<IActionResult> Details(int id, string? returnUrl = null)
         {
             var game = await GetGameWithTeamsAsync(id);
+            ViewData["ReturnUrl"] = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
 
             return game == null ? NotFound() : View(game);
         }
 
-        // Show the form for adding a game.
+        /// <summary>Show the form for adding a game.</summary>
+        [Authorize(Roles = ApplicationRoles.Admin)]
         [HttpGet]
         public async Task<IActionResult> Create()
         {
             await LoadTeamsAsync();
-            return View(new NflGame { Date = DateTimeOffset.Now });
+            return View(new GameRequest { Date = DateTimeOffset.Now });
         }
 
-        // Save a new game.
+        /// <summary>Save a new game.</summary>
+        /// <param name="request">The submitted game fields.</param>
+        [Authorize(Roles = ApplicationRoles.Admin)]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(
-            [Bind("BallDontLieId,Season,Week,Date,Status,StatusState,Postseason,HomeTeamScore,AwayTeamScore,HomeTeamId,AwayTeamId")]
-            NflGame game)
+        public async Task<IActionResult> Create(GameRequest request)
         {
-            await ValidateGameAsync(game);
+            await ValidateGameAsync(request);
 
-            if (!ModelState.IsValid)
+            if (ModelState.IsValid)
             {
-                await LoadTeamsAsync(game.HomeTeamId, game.AwayTeamId);
-                return View(game);
+                var game = new NflGame();
+                request.ApplyTo(game);
+                _context.Games.Add(game);
+                if (await TrySaveGameAsync())
+                {
+                    return RedirectToAction(nameof(Details), new { id = game.Id });
+                }
             }
 
-            _context.Games.Add(game);
-            await _context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(Index));
+            await LoadTeamsAsync(request.HomeTeamId, request.AwayTeamId);
+            return View(request);
         }
 
-        // Show the form for editing a game.
+        /// <summary>Show the form for editing a game.</summary>
+        /// <param name="id">The game's database ID.</param>
+        /// <param name="returnUrl">The local page to return to after editing.</param>
+        [Authorize(Roles = ApplicationRoles.Admin)]
         [HttpGet]
-        public async Task<IActionResult> Edit(int id)
+        public async Task<IActionResult> Edit(int id, string? returnUrl = null)
         {
             var game = await _context.Games.FindAsync(id);
-
             if (game == null)
             {
                 return NotFound();
             }
 
+            ViewData["GameId"] = id;
+            ViewData["ReturnUrl"] = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
             await LoadTeamsAsync(game.HomeTeamId, game.AwayTeamId);
-            return View(game);
+            return View(GameRequest.FromGame(game));
         }
 
-        // Save changes to a game.
+        /// <summary>Save changes to a game.</summary>
+        /// <param name="id">The game's database ID.</param>
+        /// <param name="request">The game fields submitted by the edit form.</param>
+        /// <param name="returnUrl">The local page to return to after editing.</param>
+        [Authorize(Roles = ApplicationRoles.Admin)]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(
-            int id,
-            [Bind("BallDontLieId,Season,Week,Date,Status,StatusState,Postseason,HomeTeamScore,AwayTeamScore,HomeTeamId,AwayTeamId")]
-            NflGame submittedGame)
+        public async Task<IActionResult> Edit(int id, GameRequest request, string? returnUrl = null)
         {
-            await ValidateGameAsync(submittedGame, id);
-
-            if (!ModelState.IsValid)
-            {
-                submittedGame.Id = id;
-                await LoadTeamsAsync(
-                    submittedGame.HomeTeamId,
-                    submittedGame.AwayTeamId);
-
-                return View(submittedGame);
-            }
-
             var game = await _context.Games.FindAsync(id);
-
             if (game == null)
             {
                 return NotFound();
             }
 
-            game.BallDontLieId = submittedGame.BallDontLieId;
-            game.Season = submittedGame.Season;
-            game.Week = submittedGame.Week;
-            game.Date = submittedGame.Date;
-            game.Status = submittedGame.Status;
-            game.StatusState = submittedGame.StatusState;
-            game.Postseason = submittedGame.Postseason;
-            game.HomeTeamScore = submittedGame.HomeTeamScore;
-            game.AwayTeamScore = submittedGame.AwayTeamScore;
-            game.HomeTeamId = submittedGame.HomeTeamId;
-            game.AwayTeamId = submittedGame.AwayTeamId;
+            await ValidateGameAsync(request, id);
+            var localReturnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
 
-            await _context.SaveChangesAsync();
+            if (ModelState.IsValid)
+            {
+                request.ApplyTo(game);
+                if (await TrySaveGameAsync())
+                {
+                    if (localReturnUrl != null)
+                    {
+                        TempData["AdminResult"] = "Game updated.";
+                        return LocalRedirect(localReturnUrl);
+                    }
 
-            return RedirectToAction(nameof(Index));
+                    return RedirectToAction(nameof(Details), new { id });
+                }
+            }
+
+            ViewData["GameId"] = id;
+            ViewData["ReturnUrl"] = localReturnUrl;
+            await LoadTeamsAsync(request.HomeTeamId, request.AwayTeamId);
+            return View(request);
         }
 
-        // Confirm deletion before removing a game and its saved predictions.
+        /// <summary>Confirm deletion before removing a game and its saved predictions.</summary>
+        /// <param name="id">The game's database ID.</param>
+        /// <param name="returnUrl">The requested page to return to after the action.</param>
         [Authorize(Roles = ApplicationRoles.Admin)]
         [HttpGet]
         public async Task<IActionResult> Delete(int id, string? returnUrl)
@@ -145,6 +164,9 @@ namespace NFLPredictions.Controllers
             return game == null ? NotFound() : View(game);
         }
 
+        /// <summary>Deletes the game and lets the database remove its saved predictions.</summary>
+        /// <param name="id">The game's database ID.</param>
+        /// <param name="returnUrl">The requested page to return to after the action.</param>
         [Authorize(Roles = ApplicationRoles.Admin)]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
@@ -166,7 +188,9 @@ namespace NFLPredictions.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Keep the home and away team dropdowns available in both forms.
+        /// <summary>Keep the home and away team dropdowns available in both forms.</summary>
+        /// <param name="homeTeamId">The home team's database ID.</param>
+        /// <param name="awayTeamId">The visiting team's database ID.</param>
         private async Task LoadTeamsAsync(
             int? homeTeamId = null,
             int? awayTeamId = null)
@@ -183,40 +207,57 @@ namespace NFLPredictions.Controllers
                 teams, "Id", "Name", awayTeamId);
         }
 
-        // Check that each selected team exists and the teams are different.
-        private async Task ValidateGameAsync(NflGame game, int? gameId = null)
+        /// <summary>Checks for two distinct existing teams and a unique external game ID.</summary>
+        /// <param name="request">The submitted game fields.</param>
+        /// <param name="gameId">The database ID of the game.</param>
+        private async Task ValidateGameAsync(GameRequest request, int? gameId = null)
         {
-            if (game.HomeTeamId == game.AwayTeamId)
+            if (!ModelState.IsValid)
             {
-                ModelState.AddModelError(
-                    nameof(game.AwayTeamId),
-                    "Choose two different teams.");
+                return;
+            }
+
+            if (request.HomeTeamId == request.AwayTeamId)
+            {
+                ModelState.AddModelError(nameof(request.AwayTeamId), "Choose two different teams.");
+                return;
             }
 
             var teamsFound = await _context.Teams.CountAsync(team =>
-                team.Id == game.HomeTeamId ||
-                team.Id == game.AwayTeamId);
-
+                team.Id == request.HomeTeamId || team.Id == request.AwayTeamId);
             if (teamsFound != 2)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    "Choose existing home and away teams.");
+                ModelState.AddModelError(string.Empty, "Choose existing home and away teams.");
             }
 
             var duplicateExternalId = await _context.Games.AnyAsync(existing =>
-                existing.BallDontLieId == game.BallDontLieId &&
-                existing.Id != gameId);
+                existing.BallDontLieId == request.BallDontLieId && existing.Id != gameId);
 
             if (duplicateExternalId)
             {
-                ModelState.AddModelError(
-                    nameof(game.BallDontLieId),
-                    "A game with that external ID already exists.");
+                ModelState.AddModelError(nameof(request.BallDontLieId), "A game with that external ID already exists.");
             }
         }
 
-        // Load a game together with both team names for display pages.
+        /// <summary>Saves the game or reports a conflicting database change on the form.</summary>
+        private async Task<bool> TrySaveGameAsync()
+        {
+            try
+            {
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "The game could not be saved. Check its external ID and team selections, then try again.");
+                return false;
+            }
+        }
+
+        /// <summary>Load a game together with both team names for display pages.</summary>
+        /// <param name="id">The game's database ID.</param>
         private Task<NflGame?> GetGameWithTeamsAsync(int id)
         {
             return _context.Games

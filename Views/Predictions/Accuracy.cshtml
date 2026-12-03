@@ -1,60 +1,69 @@
-@model NFLPredictions.Models.PredictionAccuracy
+@model PredictionAccuracyViewModel
 
 @{
     ViewData["Title"] = "Prediction Accuracy";
 }
 
-<h1>Prediction Accuracy</h1>
+<div class="betting-page accuracy-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">Results</p>
+        <h1>Prediction Accuracy</h1>
+        <p>See how often you and the model picked the winner in completed games.</p>
+    </header>
 
-<p>
-    See how predictions saved to your account performed in completed NFL games.
-</p>
-
-<div class="row">
-    <div class="col-md-3 mb-3">
-        <div class="card">
-            <div class="card-body">
-                <h5>Total Evaluated Predictions</h5>
-                <h2>@Model.TotalPredictions</h2>
+    <form asp-action="Accuracy" method="get" class="intel-panel game-filters mb-4" data-bs-theme="dark"
+          aria-labelledby="accuracy-filters-heading">
+        <h2 id="accuracy-filters-heading">Filter accuracy</h2>
+        <div class="row g-3 align-items-end">
+            <div class="col-sm-6 col-lg-3">
+                <label for="accuracy-season" class="form-label">Season</label>
+                <select id="accuracy-season" name="season" class="form-select betting-control">
+                    <option value="">All seasons</option>
+                    @foreach (var season in Model.Seasons)
+                    {
+                        <option value="@season" selected="@(season == Model.Season)">@season</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <label for="accuracy-week" class="form-label">Week</label>
+                <select id="accuracy-week" name="week" class="form-select betting-control">
+                    <option value="">All weeks</option>
+                    @foreach (var week in Model.Weeks)
+                    {
+                        <option value="@week" selected="@(week == Model.Week)">Week @week</option>
+                    }
+                </select>
+            </div>
+            <div class="col-lg-6">
+                <div class="betting-row-actions">
+                    <button type="submit" class="btn matchup-button">Apply filters</button>
+                    @if (Model.Season.HasValue || Model.Week.HasValue)
+                    {
+                        <a asp-action="Accuracy" class="btn betting-button--secondary">Clear filters</a>
+                    }
+                </div>
             </div>
         </div>
-    </div>
+    </form>
 
-    <div class="col-md-3 mb-3">
-        <div class="card">
-            <div class="card-body">
-                <h5>Correct Predictions</h5>
-                <h2>@Model.CorrectPredictions</h2>
-            </div>
+    <section class="accuracy-section" aria-labelledby="user-accuracy-heading">
+        <div class="matchup-section-heading">
+            <h2 id="user-accuracy-heading">Your prediction accuracy</h2>
         </div>
-    </div>
+        <p class="accuracy-section__description">Picks you made and saved to your account.</p>
+        <partial name="_AccuracyStats" model="Model.UserPicks" />
+    </section>
 
-    <div class="col-md-3 mb-3">
-        <div class="card">
-            <div class="card-body">
-                <h5>Incorrect Predictions</h5>
-                <h2>@Model.IncorrectPredictions</h2>
-            </div>
+    <section class="accuracy-section" aria-labelledby="model-accuracy-heading">
+        <div class="matchup-section-heading">
+            <h2 id="model-accuracy-heading">Model prediction accuracy</h2>
         </div>
-    </div>
+        <p class="accuracy-section__description">The model replays each completed game using team results from earlier games.</p>
+        <partial name="_AccuracyStats" model="Model.ModelPicks" />
+    </section>
 
-    <div class="col-md-3 mb-3">
-        <div class="card">
-            <div class="card-body">
-                <h5>Accuracy Percentage</h5>
-                <h2>@(Model.AccuracyPercentage.ToString("F1"))%</h2>
-            </div>
-        </div>
+    <div class="betting-page__actions">
+        <a asp-action="History" class="btn betting-button--secondary">Back to Prediction History</a>
     </div>
 </div>
-
-<p class="text-muted">
-    Only predictions for completed games are included.
-    Predictions for games that have not finished are excluded.
-</p>
-
-<a asp-controller="Predictions"
-   asp-action="History"
-   class="btn btn-secondary">
-    Back to Prediction History
-</a>

@@ -6,10 +6,10 @@
 
 <div class="betting-page">
     <header class="betting-page__header">
-        <p class="betting-page__kicker">MATCHUP LAB <span aria-hidden="true">•</span> YOUR SAVED PICKS</p>
+        <p class="betting-page__kicker">Compare Teams</p>
         <h1>Saved Team Comparisons</h1>
         <p>
-            Revisit your matchups, compare current team stats, or update the teams.
+            Open a saved comparison to see the latest stats for both teams.
         </p>
     </header>
 
@@ -22,7 +22,7 @@
     }
     else
     {
-        <div class="table-responsive">
+        <div class="table-responsive overflow-y-hidden" tabindex="0" role="region" aria-label="Saved team comparisons">
             <table class="table betting-table align-middle">
                 <caption class="visually-hidden">Saved NFL team comparisons</caption>
                 <thead>
@@ -60,7 +60,7 @@
 
                                     <a asp-action="DeleteComparison"
                                        asp-route-id="@comparison.Id"
-                                       class="btn btn-sm betting-action betting-action--delete">
+                                       class="btn btn-sm btn-outline-danger">
                                         Delete
                                     </a>
                                 </div>

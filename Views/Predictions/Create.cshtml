@@ -8,7 +8,7 @@
     <header class="betting-page__header">
         <p class="betting-page__kicker">PREDICTION BOARD</p>
         <h1>Make Your Prediction</h1>
-        <p>Pick the winner and set your win probabilities.</p>
+        <p>Choose the team you think will win.</p>
     </header>
 
     @if (!Model.Games.Any())
@@ -25,12 +25,10 @@
 
             <partial name="_PredictionForm" model="Model" />
 
-            <button type="submit" class="btn betting-button">
-                Save Prediction
-            </button>
-            <a asp-action="Index" class="btn betting-button--secondary">
-                Cancel
-            </a>
+            <div class="betting-row-actions">
+                <button type="submit" class="btn betting-button">Save Prediction</button>
+                <a asp-action="Index" class="btn betting-button--secondary">Cancel</a>
+            </div>
         </form>
     }
 </div>

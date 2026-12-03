@@ -1,9 +1,25 @@
+@using Microsoft.AspNetCore.Http.Extensions
+@{
+    var request = Context.Request;
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
+    var pageTitle = $"{ViewData["Title"]} - NFLPredictions";
+    var previewImageUrl = UriHelper.BuildAbsolute(request.Scheme, request.Host, request.PathBase, "/images/brand/social-preview.jpg");
+}
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - NFLPredictions</title>
+    <title>@pageTitle</title>
+    <meta property="og:title" content="@pageTitle" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="@request.GetEncodedUrl()" />
+    <meta property="og:image" content="@previewImageUrl" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="NFL Predictions logo on a dark background" />
+    <link rel="icon" href="~/favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48" asp-append-version="true" />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -13,12 +29,12 @@
     <header>
         <nav class="navbar navbar-expand-xl navbar-dark sports-navbar mb-3" aria-label="Main navigation">
             <div class="container-fluid">
-                <a class="navbar-brand"
+                <a class="navbar-brand py-0"
                    asp-area=""
                    asp-controller="Home"
                    asp-action="Index">
-                    <span class="sports-navbar__mark" aria-hidden="true">🏈</span>
-                    NFLPredictions
+                    <img class="sports-navbar__logo" src="~/images/brand/nfl-predictions.png" asp-append-version="true"
+                         alt="NFL Predictions" width="480" height="192" />
                 </a>
 
                 <button class="navbar-toggler"
@@ -31,59 +47,62 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <div id="mainNavigation" class="navbar-collapse collapse">
-                    <ul class="navbar-nav flex-grow-1">
+                <div id="mainNavigation" class="navbar-collapse collapse pt-3 pt-xl-0">
+                    <ul class="navbar-nav sports-navbar__sections flex-grow-1">
                         <li class="nav-item">
                             <a class="nav-link"
                                asp-area=""
                                asp-controller="Home"
                                asp-action="Index">Home</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-area=""
-                               asp-controller="Predictions"
-                               asp-action="Index">Predictions</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-area=""
-                               asp-controller="Games"
-                               asp-action="Index">Games</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-area=""
-                               asp-controller="Teams"
-                               asp-action="Index">Teams</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-area=""
-                               asp-controller="Teams"
-                               asp-action="Compare">Compare Teams</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-area=""
-                               asp-controller="Predictions"
-                               asp-action="Accuracy">Prediction Accuracy</a>
-                        </li>
-                        @if (User.IsInRole(NFLPredictions.Data.ApplicationRoles.Admin))
+                        @if (isSignedIn)
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Admin" asp-action="Index">Admin dashboard</a>
+                                <a class="nav-link"
+                                   asp-area=""
+                                   asp-controller="Predictions"
+                                   asp-action="Index">Prediction Board</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="DataImport" asp-action="Index">Data imports</a>
+                                <a class="nav-link"
+                                   asp-area=""
+                                   asp-controller="Games"
+                                   asp-action="Index">Schedule &amp; Scores</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-area=""
+                                   asp-controller="Teams"
+                                   asp-action="Index">Team Stats</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-area=""
+                                   asp-controller="Teams"
+                                   asp-action="Compare">Compare Teams</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-area=""
+                                   asp-controller="Predictions"
+                                   asp-action="Accuracy">Accuracy</a>
+                            </li>
+                            @if (User.IsInRole(NFLPredictions.Data.ApplicationRoles.Admin))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Admin" asp-action="Index">Admin Tools</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="DataImport" asp-action="Index">Import Data</a>
+                                </li>
+                            }
                         }
                     </ul>
-                    <ul class="navbar-nav">
-                        @if (User.Identity?.IsAuthenticated == true)
+                    <ul class="navbar-nav sports-navbar__account">
+                        @if (isSignedIn)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-break" asp-controller="Account" asp-action="Index">@User.Identity.Name</a>
+                                <a class="nav-link text-break" asp-controller="Account" asp-action="Index">@User.Identity?.Name</a>
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Account" asp-action="Logout" method="post">
@@ -111,15 +130,6 @@
             @RenderBody()
         </main>
     </div>
-
-    <footer class="sports-footer">
-        <div class="container">
-            <span>&copy; 2026 NFLPredictions</span>
-            <a asp-area=""
-               asp-controller="Home"
-               asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

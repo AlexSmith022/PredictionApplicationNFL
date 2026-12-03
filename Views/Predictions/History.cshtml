@@ -6,7 +6,7 @@
 
 <div class="betting-page">
     <header class="betting-page__header">
-        <p class="betting-page__kicker">RESULTS TRACKER</p>
+        <p class="betting-page__kicker">Your Picks</p>
         <h1>Prediction History</h1>
         <p>
             Compare your saved picks with the final scores.
@@ -43,7 +43,7 @@
     }
     else
     {
-        <div class="table-responsive">
+        <div class="table-responsive overflow-y-hidden" tabindex="0" role="region" aria-label="Saved predictions">
             <table class="table betting-table align-middle">
                 <caption class="visually-hidden">Saved NFL predictions</caption>
                 <thead>
@@ -53,8 +53,6 @@
                         <th scope="col">Your Winner</th>
                         <th scope="col">Actual Outcome</th>
                         <th scope="col">Prediction Result</th>
-                        <th scope="col">Away Chance</th>
-                        <th scope="col">Home Chance</th>
                         <th scope="col">Actions</th>
                     </tr>
                 </thead>
@@ -88,10 +86,8 @@
                                     <span class="prediction-result">Pending</span>
                                 }
                             </td>
-                            <td>@(prediction.AwayWinProbability.ToString("F1"))%</td>
-                            <td>@(prediction.HomeWinProbability.ToString("F1"))%</td>
                             <td>
-                                <div class="betting-row-actions">
+                                <div class="betting-row-actions prediction-history__row-actions text-nowrap">
                                     <a asp-action="Record"
                                        asp-route-id="@prediction.Id"
                                        class="btn btn-sm betting-action">
@@ -106,7 +102,7 @@
 
                                     <a asp-action="DeleteRecord"
                                        asp-route-id="@prediction.Id"
-                                       class="btn btn-sm betting-action">
+                                       class="btn btn-sm btn-outline-danger">
                                         Delete
                                     </a>
                                 </div>

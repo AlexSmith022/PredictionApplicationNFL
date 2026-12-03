@@ -6,11 +6,15 @@ using NFLPredictions.Models;
 
 namespace NFLPredictions.Services
 {
+    /// <summary>Updates local team and game records from BALLDONTLIE.</summary>
     public class NflDataImportService
     {
         private readonly ApplicationDbContext _context;
         private readonly BallDontLieNflService _nflService;
 
+        /// <summary>Uses the provider client and local database for imports.</summary>
+        /// <param name="context">The database context used by this component.</param>
+        /// <param name="nflService">The client used to fetch NFL data from BALLDONTLIE.</param>
         public NflDataImportService(
             ApplicationDbContext context,
             BallDontLieNflService nflService)
@@ -19,6 +23,7 @@ namespace NFLPredictions.Services
             _nflService = nflService;
         }
 
+        /// <summary>Adds or updates teams and reports how many were processed.</summary>
         public async Task<int> ImportTeamsAsync()
         {
             using JsonDocument response =
@@ -76,6 +81,9 @@ namespace NFLPredictions.Services
             return importedCount;
         }
 
+        /// <summary>Adds or updates games and skips games with missing teams.</summary>
+        /// <param name="season">The NFL season year.</param>
+        /// <param name="week">The week within the NFL season.</param>
         public async Task<int> ImportGamesByWeekAsync(
             int season,
             int week)
@@ -172,6 +180,9 @@ namespace NFLPredictions.Services
             return importedCount;
         }
 
+        /// <summary>Reads an integer that may be absent or null in a provider response.</summary>
+        /// <param name="element">The JSON object containing the property.</param>
+        /// <param name="propertyName">The name of the integer property to read.</param>
         private static int? GetNullableInt(
             JsonElement element,
             string propertyName)

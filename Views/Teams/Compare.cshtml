@@ -7,11 +7,9 @@
 
 <div class="betting-page">
     <header class="betting-page__header">
-        <p class="betting-page__kicker">
-            MATCHUP LAB <span aria-hidden="true">•</span> TEAM BREAKDOWN
-        </p>
+        <p class="betting-page__kicker">Compare Teams</p>
         <h1>Compare NFL Teams</h1>
-        <p>Select two teams to compare records, scoring, recent form, and more.</p>
+        <p>Select two teams to compare their records, scoring, and recent results.</p>
     </header>
 
     <section class="betting-compare-form" aria-labelledby="compare-form-heading">
@@ -19,7 +17,7 @@
 
         <form id="teamComparisonForm">
             <div asp-validation-summary="ModelOnly"
-                 class="comparison-message comparison-message--error"
+                 class="account-validation alert alert-danger"
                  role="alert"></div>
 
             <div class="row g-3 align-items-end">
@@ -55,51 +53,33 @@
     </section>
 
     <div id="comparisonMessage"
-         class="comparison-message"
          role="status"
          aria-live="polite"></div>
 
     <section id="comparisonResults"
-             class="comparison-results"
-             aria-label="Team comparison results"></section>
+             class="table-responsive overflow-y-hidden"
+             tabindex="0"
+             aria-label="Team comparison results"
+             hidden></section>
 
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <!-- This form appears after the API successfully loads the comparison. -->
-        <form id="saveComparisonForm"
-              asp-controller="Teams"
-              asp-action="SaveComparison"
-              method="post"
-              class="betting-save-panel"
-              hidden>
-            <input type="hidden" id="firstTeamId" name="firstTeamId" />
-            <input type="hidden" id="secondTeamId" name="secondTeamId" />
+    <!-- This form appears after the API successfully loads the comparison. -->
+    <form id="saveComparisonForm" asp-controller="Teams" asp-action="SaveComparison" method="post"
+          class="intel-panel mt-4" hidden>
+        <input type="hidden" id="firstTeamId" name="firstTeamId" />
+        <input type="hidden" id="secondTeamId" name="secondTeamId" />
 
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div>
-                <h2>Save this matchup</h2>
-                <p>Keep this team comparison in your saved comparisons list.</p>
+                <h2 class="mb-2">Save this matchup</h2>
+                <p class="mb-0">Keep this team comparison in your saved comparisons list.</p>
             </div>
 
-            <button type="submit" class="btn betting-button">
-                Save This Comparison
-            </button>
-        </form>
-    }
+            <button type="submit" class="btn betting-button">Save This Comparison</button>
+        </div>
+    </form>
 
     <nav class="betting-page__actions" aria-label="Comparison navigation">
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <a asp-controller="Teams"
-               asp-action="SavedComparisons"
-               class="btn betting-button">
-                View My Saved Comparisons
-            </a>
-        }
-        else
-        {
-            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Compare", "Teams")"
-               class="btn betting-button">Sign in to save comparisons</a>
-        }
+        <a asp-controller="Teams" asp-action="SavedComparisons" class="btn betting-button">View My Saved Comparisons</a>
 
         <a asp-controller="Teams"
            asp-action="Index"
@@ -118,7 +98,10 @@
         const results = document.getElementById("comparisonResults");
         const saveForm = document.getElementById("saveComparisonForm");
 
-        // Load the selected teams' current statistics from the REST API.
+        /**
+         * Loads statistics for the selected teams and sets the IDs for the save form.
+         * @@param {SubmitEvent} event - The form submission replaced by the API request.
+         */
         comparisonForm.addEventListener("submit", async function (event) {
             event.preventDefault();
 
@@ -126,7 +109,8 @@
             const secondTeamId = secondTeamSelect.value;
 
             message.textContent = "";
-            message.className = "comparison-message";
+            message.className = "";
+            results.hidden = true;
             results.replaceChildren();
             if (saveForm) {
                 saveForm.hidden = true;
@@ -159,11 +143,9 @@
                     throw new Error("One or both teams could not be found.");
                 }
 
-                showMessage("Comparison loaded.", "success");
-
                 // Build the table with textContent so API data is rendered as text.
                 const table = document.createElement("table");
-                table.className = "table betting-table text-center";
+                table.className = "table betting-table align-middle text-center mb-0";
 
                 const caption = document.createElement("caption");
                 caption.className = "visually-hidden";
@@ -174,18 +156,25 @@
                 const header = document.createElement("thead");
                 const headerRow = document.createElement("tr");
 
-                ["Statistic", firstTeam.abbreviation, secondTeam.abbreviation]
-                    .forEach(value => {
-                        const cell = document.createElement("th");
-                        cell.scope = "col";
-                        cell.textContent = value;
-                        headerRow.appendChild(cell);
-                    });
+                const statisticHeader = document.createElement("th");
+                statisticHeader.scope = "col";
+                statisticHeader.className = "text-start";
+                statisticHeader.textContent = "Statistic";
+                headerRow.appendChild(statisticHeader);
+
+                [firstTeam, secondTeam].forEach(team => {
+                    const cell = document.createElement("th");
+                    cell.scope = "col";
+                    cell.textContent = team.abbreviation?.trim() || team.teamName;
+                    cell.setAttribute("aria-label", team.teamName);
+                    headerRow.appendChild(cell);
+                });
 
                 header.appendChild(headerRow);
                 table.appendChild(header);
 
                 const body = document.createElement("tbody");
+                // The team API sends win rates as fractions and scoring averages as points.
                 const percent = value => (value * 100).toFixed(1) + "%";
                 const points = value => Number(value).toFixed(1);
 
@@ -204,10 +193,15 @@
                     ["Away Winning Percentage", percent(firstTeam.awayWinningPercentage), percent(secondTeam.awayWinningPercentage)]
                 ];
 
-                statistics.forEach(statistic => {
+                statistics.forEach(([label, firstValue, secondValue]) => {
                     const row = document.createElement("tr");
+                    const labelCell = document.createElement("th");
+                    labelCell.scope = "row";
+                    labelCell.className = "text-start";
+                    labelCell.textContent = label;
+                    row.appendChild(labelCell);
 
-                    statistic.forEach(value => {
+                    [firstValue, secondValue].forEach(value => {
                         const cell = document.createElement("td");
                         cell.textContent = value;
                         row.appendChild(cell);
@@ -218,6 +212,7 @@
 
                 table.appendChild(body);
                 results.appendChild(table);
+                results.hidden = false;
 
                 // Retain the selected IDs for the save form.
                 if (saveForm) {
@@ -225,8 +220,9 @@
                     document.getElementById("secondTeamId").value = secondTeamId;
                     saveForm.hidden = false;
                 }
+                showMessage("Comparison loaded.", "success");
             } catch (error) {
-                showMessage(error.message, "error");
+                showMessage(error.message, "danger");
             }
         });
 
@@ -236,16 +232,21 @@
                 if (saveForm) {
                     saveForm.hidden = true;
                 }
+                results.hidden = true;
                 results.replaceChildren();
                 message.textContent = "";
-                message.className = "comparison-message";
+                message.className = "";
             });
         });
 
-        // Display feedback using theme colors and accessible status text.
+        /**
+         * Displays feedback in the comparison's live status region.
+         * @@param {string} text - The message to display.
+         * @@param {"success"|"warning"|"danger"} type - The result of the request or validation.
+         */
         function showMessage(text, type) {
             message.textContent = text;
-            message.className = `comparison-message comparison-message--${type}`;
+            message.className = type === "success" ? "comparison-status mt-4" : `alert alert-${type} mt-4`;
         }
     </script>
 }

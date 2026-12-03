@@ -1,0 +1,74 @@
+@model NFLPredictions.Controllers.Api.TeamRequest
+
+@{
+    var teamId = ViewData["TeamId"] as int?;
+    var editing = teamId.HasValue;
+    var title = editing ? "Edit Team" : "Add Team";
+    var apiUrl = editing
+        ? Url.Action("Update", "TeamsApi", new { id = teamId })
+        : Url.Action("Create", "TeamsApi");
+    var saveMethod = editing ? "PUT" : "POST";
+    var cancelAction = editing ? "Details" : "Index";
+    ViewData["Title"] = title;
+}
+
+<div class="betting-page">
+    <header class="betting-page__header">
+        <h1>@title</h1>
+    </header>
+
+    <noscript><p>Enable JavaScript to save team changes.</p></noscript>
+
+    <form id="team-form"
+          action="@apiUrl"
+          method="post"
+          asp-antiforgery="true"
+          data-save-method="@saveMethod"
+          data-team-id="@teamId"
+          data-details-url="@Url.Action("Details", "Teams")"
+          class="intel-panel">
+        <div id="team-form-error" class="alert alert-danger" role="alert" hidden></div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-8">
+                <label asp-for="Name" class="form-label">Team name</label>
+                <input asp-for="Name" class="form-control betting-control" required maxlength="100" />
+            </div>
+            <div class="col-sm-4">
+                <label asp-for="Abbreviation" class="form-label">Abbreviation</label>
+                <input asp-for="Abbreviation" class="form-control betting-control" maxlength="10" />
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="Location" class="form-label">Location</label>
+                <input asp-for="Location" class="form-control betting-control" maxlength="100" />
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="BallDontLieId" class="form-label">BALLDONTLIE ID</label>
+                <input asp-for="BallDontLieId"
+                       type="number"
+                       value="@(Model.BallDontLieId > 0 ? Model.BallDontLieId.ToString() : string.Empty)"
+                       class="form-control betting-control"
+                       min="1"
+                       max="@(int.MaxValue)"
+                       required />
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="Conference" class="form-label">Conference</label>
+                <input asp-for="Conference" class="form-control betting-control" maxlength="30" />
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="Division" class="form-label">Division</label>
+                <input asp-for="Division" class="form-control betting-control" maxlength="30" />
+            </div>
+        </div>
+
+        <div class="betting-row-actions">
+            <button type="submit" class="btn betting-button" disabled>Save Team</button>
+            <a asp-action="@cancelAction" asp-route-id="@teamId" class="btn betting-button--secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/team-management.js" asp-append-version="true"></script>
+}

@@ -4,45 +4,67 @@
     ViewData["Title"] = "NFL Team Statistics";
 }
 
-<h1>NFL Team Statistics</h1>
+<div class="betting-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">Teams</p>
+        <h1>NFL Team Statistics</h1>
+        <p>See team records, scoring, and recent results. Add scouting notes for any team.</p>
+    </header>
 
-<p>Statistics calculated from completed games in our database.</p>
+    <div class="betting-page__actions mb-3">
+        @if (User.IsInRole(NFLPredictions.Data.ApplicationRoles.Admin))
+        {
+            <a asp-action="Create" class="btn betting-button">Add Team</a>
+        }
+        <a asp-controller="TeamScoutingNotes" asp-action="Index" class="btn betting-button">My Scouting Notes</a>
+        <a asp-controller="TeamScoutingNotes" asp-action="Create" class="btn betting-button--secondary">Add a Scouting Note</a>
+    </div>
 
-<div class="table-responsive">
-    <table class="table table-striped table-hover">
-        <thead>
-            <tr>
-                <th>Team</th>
-                <th>Games</th>
-                <th>Record</th>
-                <th>Win %</th>
-                <th>Avg. Points Scored</th>
-                <th>Avg. Points Allowed</th>
-                <th>Point Differential</th>
-                <th>Last 5 Games</th>
-                <th>Recent Win %</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            @foreach (var team in Model)
-            {
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="region" aria-label="NFL team statistics">
+        <table class="table betting-table align-middle">
+            <caption class="visually-hidden">
+                NFL team season and recent statistics
+            </caption>
+            <thead>
                 <tr>
-                    <td>@team.TeamName (@team.Abbreviation)</td>
-                    <td>@team.GamesPlayed</td>
-                    <td>@team.Wins-@team.Losses-@team.Ties</td>
-                    <td>@(team.WinningPercentage.ToString("P1"))</td>
-                    <td>@(team.AveragePointsScored.ToString("F1"))</td>
-                    <td>@(team.AveragePointsAllowed.ToString("F1"))</td>
-                    <td>
-                        @(team.PointDifferential > 0 ? "+" : "")@team.PointDifferential
-                    </td>
-                    <td>
-                        @(string.IsNullOrEmpty(team.RecentForm) ? "N/A" : team.RecentForm)
-                    </td>
-                    <td>@(team.RecentWinningPercentage.ToString("P1"))</td>
+                    <th scope="col">Team</th>
+                    <th scope="col">Games</th>
+                    <th scope="col">Record</th>
+                    <th scope="col">Win %</th>
+                    <th scope="col">Avg. Points Scored</th>
+                    <th scope="col">Avg. Points Allowed</th>
+                    <th scope="col">Point Differential</th>
+                    <th scope="col">Last 5 Games</th>
+                    <th scope="col">Recent Win %</th>
+                    <th scope="col">Scouting Notes</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var team in Model)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@team.TeamId">@team.TeamName (@team.Abbreviation)</a></td>
+                        <td>@team.GamesPlayed</td>
+                        <td>@team.Wins-@team.Losses-@team.Ties</td>
+                        <td>@team.WinningPercentage.ToString("P1")</td>
+                        <td>@team.AveragePointsScored.ToString("F1")</td>
+                        <td>@team.AveragePointsAllowed.ToString("F1")</td>
+                        <td>
+                            @(team.PointDifferential > 0 ? "+" : "")@team.PointDifferential
+                        </td>
+                        <td>
+                            @(string.IsNullOrEmpty(team.RecentForm)
+                                ? "N/A"
+                                : team.RecentForm)
+                        </td>
+                        <td>@team.RecentWinningPercentage.ToString("P1")</td>
+                        <td>
+                            <a asp-controller="TeamScoutingNotes" asp-action="Index" asp-route-teamId="@team.TeamId"
+                               class="btn btn-sm betting-action">View / Add</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>

@@ -5,68 +5,77 @@ using NFLPredictions.Models;
 
 namespace NFLPredictions.Data
 {
-    /// <summary>Maps NFL data and ASP.NET Core Identity accounts to the same PostgreSQL database.</summary>
+    /// <summary>
+    /// Maps NFL data, scouting notes, and Identity accounts to PostgreSQL.
+    /// </summary>
     public class ApplicationDbContext : IdentityDbContext
     {
-        /// <summary>Creates the database context using the configured EF Core provider.</summary>
-        /// <param name="options">Provider and connection options for this context.</param>
+        /// <summary>Creates the context with the configured database provider.</summary>
+        /// <param name="options">The provider and configuration options for the database context.</param>
         public ApplicationDbContext(
             DbContextOptions<ApplicationDbContext> options)
             : base(options)
         {
         }
 
+        /// <summary>The teams stored in the database.</summary>
         public DbSet<Team> Teams { get; set; }
+        /// <summary>The schedule and results stored in the database.</summary>
         public DbSet<NflGame> Games { get; set; }
+        /// <summary>The saved predictions stored in the database.</summary>
         public DbSet<PredictionRecord> PredictionRecords { get; set; }
+        /// <summary>The saved comparison records stored in the database.</summary>
         public DbSet<SavedTeamComparison> SavedTeamComparisons { get; set; }
+        /// <summary>The private notes stored in the database.</summary>
+        public DbSet<TeamScoutingNote> TeamScoutingNotes { get; set; }
 
-        /// <summary>Configures the Identity schema and the application's existing NFL relationships.</summary>
-        /// <param name="modelBuilder">The builder used to configure entity mappings and indexes.</param>
+        /// <summary>Configures game participants, record ownership, and deletion rules.</summary>
+        /// <param name="modelBuilder">The builder used to map entities and relationships.</param>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.Entity<NflGame>()
-                .HasOne(g => g.HomeTeam)
-                .WithMany(t => t.HomeGames)
-                .HasForeignKey(g => g.HomeTeamId)
+                .HasOne(game => game.HomeTeam)
+                .WithMany(team => team.HomeGames)
+                .HasForeignKey(game => game.HomeTeamId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<NflGame>()
-                .HasOne(g => g.AwayTeam)
-                .WithMany(t => t.AwayGames)
-                .HasForeignKey(g => g.AwayTeamId)
+                .HasOne(game => game.AwayTeam)
+                .WithMany(team => team.AwayGames)
+                .HasForeignKey(game => game.AwayTeamId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Team>()
-                .HasIndex(t => t.BallDontLieId)
+                .HasIndex(team => team.BallDontLieId)
                 .IsUnique();
 
             modelBuilder.Entity<NflGame>()
-                .HasIndex(g => g.BallDontLieId)
+                .HasIndex(game => game.BallDontLieId)
                 .IsUnique();
 
             modelBuilder.Entity<PredictionRecord>()
-                .HasOne(p => p.Game)
+                .HasOne(prediction => prediction.Game)
                 .WithMany()
-                .HasForeignKey(p => p.GameId)
+                .HasForeignKey(prediction => prediction.GameId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            // Keep prediction records associated with their creator's account.
             modelBuilder.Entity<PredictionRecord>()
                 .HasOne<IdentityUser>()
                 .WithMany()
                 .HasForeignKey(prediction => prediction.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            // Each saved comparison belongs to the signed-in user who created it.
             modelBuilder.Entity<SavedTeamComparison>()
                 .HasOne<IdentityUser>()
                 .WithMany()
                 .HasForeignKey(comparison => comparison.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Keep the two team relationships separate and prevent deleting a team
-            // while a saved comparison still refers to it.
+            // Saved comparisons refer to two distinct official teams.
             modelBuilder.Entity<SavedTeamComparison>()
                 .HasOne(comparison => comparison.FirstTeam)
                 .WithMany()
@@ -78,6 +87,20 @@ namespace NFLPredictions.Data
                 .WithMany()
                 .HasForeignKey(comparison => comparison.SecondTeamId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // A scouting note belongs to an official team.
+            modelBuilder.Entity<TeamScoutingNote>()
+                .HasOne(note => note.Team)
+                .WithMany()
+                .HasForeignKey(note => note.TeamId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // A scouting note is private to the signed-in user who created it.
+            modelBuilder.Entity<TeamScoutingNote>()
+                .HasOne<IdentityUser>()
+                .WithMany()
+                .HasForeignKey(note => note.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

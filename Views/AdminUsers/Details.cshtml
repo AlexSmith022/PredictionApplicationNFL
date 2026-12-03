@@ -1,0 +1,33 @@
+@model AdminUserSummary
+@{
+    ViewData["Title"] = "User Details";
+}
+
+<div class="betting-page admin-page">
+    <header class="betting-page__header">
+        <h1>User Details</h1>
+    </header>
+
+    @if (TempData["UserResult"] is string result)
+    {
+        <div class="alert alert-success" role="status">@result</div>
+    }
+
+    <div class="intel-panel">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9 text-break">@Model.Email</dd>
+
+            <dt class="col-sm-3">Roles</dt>
+            <dd class="col-sm-9">@(Model.Roles.Count > 0 ? string.Join(", ", Model.Roles) : "Unassigned")</dd>
+        </dl>
+        <div class="betting-page__actions">
+            @if (Model.CanManage)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn matchup-button">Edit user</a>
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete user</a>
+            }
+            <a asp-action="Index" class="btn betting-button--secondary">Back to Users</a>
+        </div>
+    </div>
+</div>

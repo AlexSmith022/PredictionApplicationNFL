@@ -1,0 +1,41 @@
+@model NFLPredictions.Models.TeamScoutingNote
+
+@{
+    ViewData["Title"] = "Delete Scouting Note";
+}
+
+<div class="betting-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">TEAM SCOUTING</p>
+        <h1>Delete Scouting Note</h1>
+        <p>Confirm that you want to remove this note.</p>
+    </header>
+
+    <section class="scouting-form-panel">
+        <h2>@Model.Title</h2>
+
+        <p>
+            Team: <strong>@Model.Team.Name</strong>
+        </p>
+
+        <p class="scouting-note-content">@Model.Note</p>
+
+        <!-- The POST request deletes the note after confirmation. -->
+        <form asp-action="Delete"
+              asp-route-id="@Model.Id"
+              method="post"
+              class="betting-row-actions">
+            @Html.AntiForgeryToken()
+
+            <button type="submit" class="btn btn-danger">
+                Delete Note
+            </button>
+
+            <a asp-action="Index"
+               asp-route-teamId="@Model.TeamId"
+               class="btn betting-button--secondary">
+                Cancel
+            </a>
+        </form>
+    </section>
+</div>
