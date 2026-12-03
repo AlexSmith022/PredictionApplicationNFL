@@ -16,6 +16,6 @@ namespace NFLPredictions.Models
 
         public List<string> Reasoning { get; set; } = new();
 
-        public string PredictionMethod { get; set; } = "Weighted Formula";
+        public string PredictionMethod { get; set; } = PredictionRecord.ModelPredictionMethod;
     }
 }

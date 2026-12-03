@@ -180,8 +180,7 @@ namespace NFLPredictions.Services
                 PredictedWinner = predictedWinner,
                 HomeWinProbability = homeProbability,
                 AwayWinProbability = awayProbability,
-                Reasoning = reasoning,
-                PredictionMethod = "Weighted Formula"
+                Reasoning = reasoning
             };
 
             if (userId != null)
@@ -235,32 +234,49 @@ namespace NFLPredictions.Services
             return updatedCount;
         }
 
-        // Calculates overall prediction accuracy.
-        public async Task<PredictionAccuracy> GetPredictionAccuracyAsync(string userId)
+        public async Task<PredictionAccuracyViewModel> GetPredictionAccuracyAsync(string userId)
         {
-            var evaluatedPredictions = await _context.PredictionRecords
-                .Where(p => p.UserId == userId && p.WasCorrect != null)
-                .ToListAsync();
+            var evaluatedPredictions = await (
+                from prediction in _context.PredictionRecords
+                where prediction.UserId == userId && prediction.WasCorrect.HasValue
+                join game in _context.Games.WithFinalScores() on prediction.GameId equals game.Id
+                select new
+                {
+                    prediction.Id,
+                    prediction.GameId,
+                    prediction.PredictionMethod,
+                    prediction.CreatedAt,
+                    Kickoff = game.Date,
+                    WasCorrect = prediction.WasCorrect!.Value
+                }).ToListAsync();
 
-            int totalPredictions = evaluatedPredictions.Count;
+            var userResults = evaluatedPredictions
+                .Where(p => p.PredictionMethod != PredictionRecord.ModelPredictionMethod)
+                .Select(p => p.WasCorrect);
 
-            int correctPredictions = evaluatedPredictions
-                .Count(p => p.WasCorrect == true);
+            // Opening a forecast can save another record. Score the latest pre-kickoff forecast once per game.
+            var modelResults = evaluatedPredictions
+                .Where(p => p.PredictionMethod == PredictionRecord.ModelPredictionMethod && p.CreatedAt < p.Kickoff.UtcDateTime)
+                .GroupBy(p => p.GameId)
+                .Select(game => game.MaxBy(p => (p.CreatedAt, p.Id))!.WasCorrect);
 
-            int incorrectPredictions = evaluatedPredictions
-                .Count(p => p.WasCorrect == false);
+            return new PredictionAccuracyViewModel(SummarizeAccuracy(userResults), SummarizeAccuracy(modelResults));
+        }
 
-            double accuracyPercentage = totalPredictions > 0
-                ? (double)correctPredictions / totalPredictions * 100
-                : 0;
-
-            return new PredictionAccuracy
+        private static PredictionAccuracy SummarizeAccuracy(IEnumerable<bool> results)
+        {
+            int total = 0;
+            int correct = 0;
+            foreach (var wasCorrect in results)
             {
-                TotalPredictions = totalPredictions,
-                CorrectPredictions = correctPredictions,
-                IncorrectPredictions = incorrectPredictions,
-                AccuracyPercentage = accuracyPercentage
-            };
+                total++;
+                if (wasCorrect)
+                {
+                    correct++;
+                }
+            }
+
+            return new PredictionAccuracy(total, correct);
         }
 
         private static double CalculateTeamScore(

@@ -65,7 +65,7 @@ body:has(#teamComparisonForm) .navbar-toggler-icon {
   filter: invert(1);
 }
 
-body:has(.admin-page, .login-page) .navbar-toggler-icon {
+body:has(.admin-page, .login-page, .accuracy-page) .navbar-toggler-icon {
   filter: none;
 }
 
@@ -95,7 +95,7 @@ body:has(#teamComparisonForm) footer a {
 
 /* Football-field headers */
 .matchup-hero,
-:is(.admin-page, .login-page) .betting-page__header {
+:is(.admin-page, .login-page, .accuracy-page) .betting-page__header {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -117,7 +117,7 @@ body:has(#teamComparisonForm) footer a {
 }
 
 .matchup-hero::before,
-:is(.admin-page, .login-page) .betting-page__header::before {
+:is(.admin-page, .login-page, .accuracy-page) .betting-page__header::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -192,7 +192,7 @@ body:has(#teamComparisonForm) footer a {
 }
 
 .matchup-button:hover,
-:is(.admin-page, .login-page) .matchup-button:focus-visible {
+:is(.admin-page, .login-page, .game-filters) .matchup-button:focus-visible {
   border-color: #d0ff8b;
   color: #101710;
   background: #d0ff8b;
@@ -721,6 +721,7 @@ body:has(#teamComparisonForm) main > a.btn:hover {
 .betting-page a:focus-visible,
 .betting-page button:focus-visible,
 .admin-page :is(input, select, .table-responsive):focus-visible,
+.game-filters :is(a, button, select):focus-visible,
 .login-page input:focus-visible,
 #teamComparisonForm a:focus-visible,
 #teamComparisonForm button:focus-visible,
@@ -799,6 +800,15 @@ body:has(#teamComparisonForm) main > a.btn:hover {
   color: #fff;
   background-color: #111a17;
   box-shadow: 0 0 0 0.2rem rgb(185 250 86 / 20%);
+}
+
+.game-filters .form-label {
+  color: #f4f7f5;
+  font-weight: 800;
+}
+
+.game-filters .form-select {
+  min-height: 2.75rem;
 }
 
 .prediction-team-choice {
@@ -948,23 +958,27 @@ body:has(#teamComparisonForm) main > a.btn:hover {
 }
 
 /* Prediction accuracy page */
-.accuracy-page .betting-page__header {
-  border-top: 4px solid #b9fa56;
-  background:
-    radial-gradient(ellipse at 90% 0%, rgb(185 250 86 / 12%), transparent 42%),
-    linear-gradient(125deg, #111d1a, #15271f 58%, #1b3026);
+.accuracy-section + .accuracy-section {
+  margin-top: 2rem;
+}
+
+.accuracy-section .matchup-section-heading {
+  margin-bottom: 0.5rem;
+}
+
+.accuracy-section__description {
+  color: #cbd4ce;
 }
 
 .accuracy-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-  margin: 1.5rem 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2vw, 1rem);
+  margin: 0;
 }
 
 .accuracy-stat-card {
-  min-height: 190px;
-  padding: 1.4rem;
+  padding: clamp(0.85rem, 2.5vw, 1.4rem);
   border: 1px solid #35443b;
   border-top: 4px solid #647269;
   border-radius: 0.75rem;
@@ -987,7 +1001,7 @@ body:has(#teamComparisonForm) main > a.btn:hover {
 }
 
 .accuracy-stat-card__label {
-  margin: 0 0 1rem;
+  margin-bottom: 0.6rem;
   color: #d9e1dc;
   font-size: 0.8rem;
   font-weight: 800;
@@ -998,9 +1012,10 @@ body:has(#teamComparisonForm) main > a.btn:hover {
 .accuracy-stat-card__value {
   margin: 0;
   color: #fff;
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(1.8rem, 4vw, 3rem);
   font-weight: 900;
   line-height: 1;
+  overflow-wrap: anywhere;
 }
 
 .accuracy-stat-card--correct .accuracy-stat-card__value,
@@ -1012,57 +1027,8 @@ body:has(#teamComparisonForm) main > a.btn:hover {
   color: #e9b547;
 }
 
-.accuracy-stat-card__detail {
-  margin: 1rem 0 0;
-  color: #b8c3bc;
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-.accuracy-note {
-  display: flex;
-  gap: 0.85rem;
-  align-items: flex-start;
-  padding: 1rem 1.1rem;
-  border: 1px solid #35443b;
-  border-radius: 0.65rem;
-  background: #111a17;
-}
-
-.accuracy-note__marker {
-  display: grid;
-  flex: 0 0 1.5rem;
-  width: 1.5rem;
-  height: 1.5rem;
-  place-items: center;
-  border-radius: 50%;
-  color: #101710;
-  background: #b9fa56;
-  font-weight: 900;
-}
-
-.accuracy-note p {
-  margin: 0;
-  color: #d9e1dc;
-  line-height: 1.6;
-}
-
-.accuracy-actions {
-  margin-top: 1.5rem;
-}
-
-@media (max-width: 900px) {
+@media (min-width: 992px) {
   .accuracy-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 575.98px) {
-  .accuracy-stats {
-    grid-template-columns: 1fr;
-  }
-
-  .accuracy-stat-card {
-    min-height: auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

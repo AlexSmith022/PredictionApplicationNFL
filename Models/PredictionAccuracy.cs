@@ -1,13 +1,13 @@
 namespace NFLPredictions.Models
 {
-    public class PredictionAccuracy
+    public sealed record PredictionAccuracy(int TotalPredictions, int CorrectPredictions)
     {
-        public int TotalPredictions { get; set; }
+        public int IncorrectPredictions => TotalPredictions - CorrectPredictions;
 
-        public int CorrectPredictions { get; set; }
-
-        public int IncorrectPredictions { get; set; }
-
-        public double AccuracyPercentage { get; set; }
+        public double? AccuracyPercentage => TotalPredictions == 0
+            ? null
+            : (double)CorrectPredictions / TotalPredictions * 100;
     }
+
+    public sealed record PredictionAccuracyViewModel(PredictionAccuracy UserPicks, PredictionAccuracy ModelPicks);
 }

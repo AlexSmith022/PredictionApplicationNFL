@@ -1,4 +1,4 @@
-@model NFLPredictions.Models.PredictionAccuracy
+@model PredictionAccuracyViewModel
 
 @{
     ViewData["Title"] = "Prediction Accuracy";
@@ -6,55 +6,27 @@
 
 <div class="betting-page accuracy-page">
     <header class="betting-page__header">
-        <p class="betting-page__kicker">PREDICTION TRACKER</p>
         <h1>Prediction Accuracy</h1>
-        <p>
-            See how your picks performed in completed NFL games.
-            Use your results to track your calls through the season.
-        </p>
+        <p>See how your picks and the model’s forecasts performed in NFL games with final scores.</p>
     </header>
 
-    <section class="accuracy-stats" aria-label="Prediction accuracy statistics">
-        <article class="accuracy-stat-card">
-            <p class="accuracy-stat-card__label">Evaluated Picks</p>
-            <p class="accuracy-stat-card__value">@Model.TotalPredictions</p>
-            <p class="accuracy-stat-card__detail">Completed games with a prediction</p>
-        </article>
-
-        <article class="accuracy-stat-card accuracy-stat-card--correct">
-            <p class="accuracy-stat-card__label">Correct Picks</p>
-            <p class="accuracy-stat-card__value">@Model.CorrectPredictions</p>
-            <p class="accuracy-stat-card__detail">Predictions that called the winner</p>
-        </article>
-
-        <article class="accuracy-stat-card accuracy-stat-card--incorrect">
-            <p class="accuracy-stat-card__label">Incorrect Picks</p>
-            <p class="accuracy-stat-card__value">@Model.IncorrectPredictions</p>
-            <p class="accuracy-stat-card__detail">Predictions that missed the winner</p>
-        </article>
-
-        <article class="accuracy-stat-card accuracy-stat-card--percentage">
-            <p class="accuracy-stat-card__label">Accuracy Rate</p>
-            <p class="accuracy-stat-card__value">
-                @(Model.AccuracyPercentage.ToString("F1"))%
-            </p>
-            <p class="accuracy-stat-card__detail">Correct picks out of evaluated picks</p>
-        </article>
+    <section class="accuracy-section" aria-labelledby="user-accuracy-heading">
+        <div class="matchup-section-heading">
+            <h2 id="user-accuracy-heading">Your prediction accuracy</h2>
+        </div>
+        <p class="accuracy-section__description">Picks you made and saved to your account.</p>
+        <partial name="_AccuracyStats" model="Model.UserPicks" />
     </section>
 
-    <aside class="accuracy-note" role="note">
-        <span class="accuracy-note__marker" aria-hidden="true">!</span>
-        <p>
-            Only predictions for completed games are included.
-            Upcoming and in-progress games are not counted yet.
-        </p>
-    </aside>
+    <section class="accuracy-section" aria-labelledby="model-accuracy-heading">
+        <div class="matchup-section-heading">
+            <h2 id="model-accuracy-heading">Model prediction accuracy</h2>
+        </div>
+        <p class="accuracy-section__description">Each game counts once using the latest model forecast saved to your account before kickoff.</p>
+        <partial name="_AccuracyStats" model="Model.ModelPicks" />
+    </section>
 
-    <div class="accuracy-actions">
-        <a asp-controller="Predictions"
-           asp-action="History"
-           class="btn betting-button">
-            Back to Prediction History
-        </a>
+    <div class="betting-page__actions">
+        <a asp-action="History" class="btn betting-button--secondary">Back to Prediction History</a>
     </div>
 </div>

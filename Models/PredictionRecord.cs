@@ -5,6 +5,8 @@ namespace NFLPredictions.Models
 {
     public class PredictionRecord
     {
+        public const string ModelPredictionMethod = "Weighted Formula";
+
         public int Id { get; set; }
 
         public string? UserId { get; set; }
@@ -21,7 +23,7 @@ namespace NFLPredictions.Models
         public double AwayWinProbability { get; set; }
 
         [Required]
-        public string PredictionMethod { get; set; } = "Weighted Formula";
+        public string PredictionMethod { get; set; } = ModelPredictionMethod;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
