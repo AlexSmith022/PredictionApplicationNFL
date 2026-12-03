@@ -978,3 +978,278 @@ body:has(#teamComparisonForm) main > a.btn:hover {
     min-height: auto;
   }
 }
+
+
+/* =========================================
+   NFL GAMES PAGE
+   ========================================= */
+
+body:has(.games-page) {
+    background-color: #0d141b;
+}
+
+body:has(.games-page) .navbar {
+    background-color: #111a17 !important;
+    border-color: #35443b !important;
+}
+
+body:has(.games-page) .navbar .navbar-brand,
+body:has(.games-page) .navbar .nav-link {
+    color: #f4f7f5 !important;
+}
+
+body:has(.games-page) .navbar .nav-link:hover {
+    color: #b9fa56 !important;
+}
+
+body:has(.games-page) footer {
+    color: #d9e1dc !important;
+    border-color: #35443b !important;
+}
+
+body:has(.games-page) footer a {
+    color: #b9fa56;
+}
+
+.games-page {
+    color: #f4f7f5;
+}
+
+.games-page__header {
+    margin-bottom: 2rem;
+    background:
+        radial-gradient(ellipse at 90% 0%, rgb(185 250 86 / 12%), transparent 42%),
+        linear-gradient(125deg, #111d1a, #15271f 58%, #1b3026);
+}
+
+.games-page__header h1 {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    letter-spacing: -0.05em;
+}
+
+.games-section {
+    padding-top: 0.5rem;
+}
+
+.games-filter-panel {
+    margin-bottom: 2rem;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    border: 1px solid #35443b;
+    border-top: 4px solid #b9fa56;
+    border-radius: 0.65rem;
+    background: linear-gradient(145deg, #17211c, #111a16);
+}
+
+.games-filter-heading {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.games-filter-panel label {
+    color: #f4f7f5;
+    font-weight: 750;
+}
+
+.games-filter-panel input,
+.games-filter-panel select {
+    border-color: #49574e;
+    color: #f4f7f5;
+    background-color: #111a17;
+}
+
+.games-filter-panel input:focus,
+.games-filter-panel select:focus {
+    border-color: #b9fa56;
+    color: #fff;
+    background-color: #111a17;
+    box-shadow: 0 0 0 0.2rem rgb(185 250 86 / 20%);
+}
+
+.games-filter-panel button,
+.games-filter-panel input[type="submit"] {
+    border-color: #b9fa56;
+    color: #101710;
+    background-color: #b9fa56;
+    font-weight: 900;
+}
+
+.games-filter-panel button:hover,
+.games-filter-panel input[type="submit"]:hover {
+    border-color: #d0ff8b;
+    background-color: #d0ff8b;
+}
+
+.games-results-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: 2rem 0 1rem;
+}
+
+.games-results-heading h3 {
+    margin: 0;
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.games-results-heading span {
+    color: #b9fa56;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+}
+
+.games-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid #35443b;
+    border-top: 3px solid #b9fa56;
+    border-radius: 0.6rem;
+    background: #111a17;
+}
+
+.games-table {
+    --bs-table-bg: #111a17;
+    --bs-table-color: #f4f7f5;
+    --bs-table-striped-bg: #17211c;
+    --bs-table-striped-color: #f4f7f5;
+    --bs-table-border-color: #35443b;
+
+    min-width: 850px;
+    margin-bottom: 0;
+}
+
+.games-table thead th {
+    padding: 1rem 0.85rem;
+    color: #b9fa56 !important;
+    background-color: #17211c !important;
+    border-bottom: 1px solid #49574e;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.games-table thead th a {
+    color: #b9fa56;
+    text-decoration: none;
+}
+
+.games-table thead th a:hover {
+    color: #e1ffc0;
+    text-decoration: underline;
+}
+
+.games-table tbody td {
+    padding: 1rem 0.85rem;
+    color: #d9e1dc !important;
+    background-color: #111a17 !important;
+    border-color: #35443b;
+    vertical-align: middle;
+}
+
+.games-table tbody tr:nth-of-type(even) td {
+    background-color: #17211c !important;
+}
+
+.games-table tbody tr:hover td {
+    background-color: #202e25 !important;
+}
+
+.games-date {
+    color: #fff !important;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.games-date span {
+    display: block;
+    margin-top: 0.2rem;
+    color: #aab7ae;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.games-team {
+    color: #fff !important;
+    font-weight: 800;
+}
+
+.games-week {
+    display: inline-block;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid #49574e;
+    border-radius: 0.25rem;
+    color: #d9e1dc;
+    font-size: 0.7rem;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+.games-status {
+    display: inline-block;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid #526343;
+    border-radius: 0.25rem;
+    color: #b9fa56;
+    background: #17211c;
+    font-size: 0.72rem;
+    font-weight: 850;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.games-score {
+    color: #b9fa56 !important;
+    font-size: 1rem;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.games-no-score {
+    color: #aab7ae;
+}
+
+.games-empty {
+    padding: 2rem;
+    border: 1px solid #35443b;
+    border-top: 3px solid #b9fa56;
+    border-radius: 0.6rem;
+    background: linear-gradient(145deg, #17211c, #111a16);
+}
+
+.games-empty h3 {
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.games-empty p {
+    margin: 0;
+    color: #cbd4ce;
+}
+
+.games-page :is(a, button, input, select):focus-visible {
+    outline: 3px solid #e9b547;
+    outline-offset: 3px;
+}
+
+@media (max-width: 767.98px) {
+    .games-page {
+        padding: 0.75rem;
+    }
+
+    .games-results-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .games-filter-panel {
+        padding: 1rem;
+    }
+}

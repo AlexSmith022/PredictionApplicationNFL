@@ -1,61 +1,102 @@
+
 @model GamesIndexViewModel
 
 @{
     ViewData["Title"] = "NFL Games";
+
     var sortValues = new Dictionary<string, string>();
     Model.Sort.AddRouteValues(sortValues);
+
     var routeValues = Model.Filters.Selection.ToRouteValues();
     var filterForm = new GameFilterForm(Model.Filters, sortValues);
+
     GameSortHeader Header(GameSortColumn column, string label, string? sortLabel = null) =>
         new(label, column, Model.Sort, routeValues, SortLabel: sortLabel);
 }
 
-<h1>NFL Games</h1>
+<div class="betting-page games-page">
 
-<partial name="_GameFilters" model="filterForm" />
+    <header class="betting-page__header games-page__header">
+        <p class="betting-page__kicker">NFL / Game Center <span>•</span> Matchup Schedule</p>
+        <h1>THE GAME BOARD.</h1>
+        <p>Explore NFL matchups, check game schedules, compare scores, and follow the season.</p>
+    </header>
 
-@if (Model.Games.Count == 0)
-{
-    <p role="status">No games match these filters.</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.Date, "Date")' />
-                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.Season, "Season")' />
-                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.Week, "Week")' />
-                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.AwayTeam, "Away Team")' />
-                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.HomeTeam, "Home Team")' />
-                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.Status, "Status")' />
-                    <partial name="_GameSortHeader" model='@Header(GameSortColumn.Score, "Score", "total points")' />
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var game in Model.Games)
-                {
-                    <tr>
-                        <td>@(game.Date.ToLocalTime().ToString("MMM dd, yyyy h:mm tt"))</td>
-                        <td>@game.Season</td>
-                        <td>@game.Week</td>
-                        <td>@game.AwayTeam.Name</td>
-                        <td>@game.HomeTeam.Name</td>
-                        <td>@game.Status</td>
-                        <td>
-                            @if (game.HomeTeamScore.HasValue && game.AwayTeamScore.HasValue)
-                            {
-                                @($"{game.AwayTeamScore} - {game.HomeTeamScore}")
-                            }
-                            else
-                            {
-                                <span>—</span>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}
+    <section class="games-section">
+        <div class="matchup-section-heading">
+            <div>
+                <p class="matchup-kicker">YOUR NFL SCHEDULE</p>
+                <h2>EXPLORE THE GAMES</h2>
+            </div>
+            <span class="matchup-section-mark">NFL / 01</span>
+        </div>
+
+        <div class="games-filter-panel">
+            <div class="games-filter-heading">
+                <span class="tool-card__category">SCHEDULE CONTROLS</span>
+                <span class="tool-card__number">01</span>
+            </div>
+
+            <partial name="_GameFilters" model="filterForm" />
+        </div>
+
+        @if (Model.Games.Count == 0)
+        {
+            <div class="games-empty" role="status">
+                <h3>NO MATCHUPS FOUND</h3>
+                <p>No games match your current filters. Try adjusting your search criteria.</p>
+            </div>
+        }
+        else
+        {
+            <div class="games-results-heading">
+                <h3>GAME RESULTS</h3>
+                <span>@Model.Games.Count MATCHUPS</span>
+            </div>
+
+            <div class="table-responsive games-table-wrapper">
+                <table class="table games-table">
+                    <thead>
+                        <tr>
+                            <partial name="_GameSortHeader" model='@Header(GameSortColumn.Date, "Date")' />
+                            <partial name="_GameSortHeader" model='@Header(GameSortColumn.Season, "Season")' />
+                            <partial name="_GameSortHeader" model='@Header(GameSortColumn.Week, "Week")' />
+                            <partial name="_GameSortHeader" model='@Header(GameSortColumn.AwayTeam, "Away Team")' />
+                            <partial name="_GameSortHeader" model='@Header(GameSortColumn.HomeTeam, "Home Team")' />
+                            <partial name="_GameSortHeader" model='@Header(GameSortColumn.Status, "Status")' />
+                            <partial name="_GameSortHeader" model='@Header(GameSortColumn.Score, "Score", "total points")' />
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var game in Model.Games)
+                        {
+                            <tr>
+                                <td class="games-date">
+                                    @game.Date.ToLocalTime().ToString("MMM dd, yyyy")
+                                    <span>@game.Date.ToLocalTime().ToString("h:mm tt")</span>
+                                </td>
+                                <td>@game.Season</td>
+                                <td><span class="games-week">WEEK @game.Week</span></td>
+                                <td class="games-team">@game.AwayTeam.Name</td>
+                                <td class="games-team">@game.HomeTeam.Name</td>
+                                <td>
+                                    <span class="games-status">@game.Status</span>
+                                </td>
+                                <td class="games-score">
+                                    @if (game.HomeTeamScore.HasValue && game.AwayTeamScore.HasValue)
+                                    {
+                                        @($"{game.AwayTeamScore} - {game.HomeTeamScore}")
+                                    }
+                                    else
+                                    {
+                                        <span class="games-no-score">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
