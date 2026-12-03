@@ -2,6 +2,12 @@
 
 @{
     ViewData["Title"] = "Game Details";
+    var result = GameOutcome.FromGame(Model) switch
+    {
+        null => "No final result",
+        { Winner: string winner } => $"{winner} won",
+        _ => "Tie"
+    };
 }
 
 <div class="betting-page games-page">
@@ -12,6 +18,9 @@
 
     <div class="intel-panel">
         <dl class="row mb-0">
+            <dt class="col-sm-3">Result</dt>
+            <dd class="col-sm-9 fw-semibold">@result</dd>
+
             <dt class="col-sm-3">Date</dt>
             <dd class="col-sm-9">@(Model.Date.ToLocalTime().ToString("MMM dd, yyyy h:mm tt"))</dd>
 

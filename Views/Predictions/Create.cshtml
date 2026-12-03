@@ -25,12 +25,10 @@
 
             <partial name="_PredictionForm" model="Model" />
 
-            <button type="submit" class="btn betting-button">
-                Save Prediction
-            </button>
-            <a asp-action="Index" class="btn betting-button--secondary">
-                Cancel
-            </a>
+            <div class="betting-row-actions">
+                <button type="submit" class="btn betting-button">Save Prediction</button>
+                <a asp-action="Index" class="btn betting-button--secondary">Cancel</a>
+            </div>
         </form>
     }
 </div>

@@ -23,10 +23,11 @@
         <!-- The POST request deletes the note after confirmation. -->
         <form asp-action="Delete"
               asp-route-id="@Model.Id"
-              method="post">
+              method="post"
+              class="betting-row-actions">
             @Html.AntiForgeryToken()
 
-            <button type="submit" class="btn betting-button">
+            <button type="submit" class="btn btn-danger">
                 Delete Note
             </button>
 

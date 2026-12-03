@@ -43,7 +43,7 @@
     }
     else
     {
-        <div class="table-responsive">
+        <div class="table-responsive overflow-y-hidden" tabindex="0" role="region" aria-label="Saved predictions">
             <table class="table betting-table align-middle">
                 <caption class="visually-hidden">Saved NFL predictions</caption>
                 <thead>
@@ -106,7 +106,7 @@
 
                                     <a asp-action="DeleteRecord"
                                        asp-route-id="@prediction.Id"
-                                       class="btn btn-sm betting-action">
+                                       class="btn btn-sm btn-outline-danger">
                                         Delete
                                     </a>
                                 </div>

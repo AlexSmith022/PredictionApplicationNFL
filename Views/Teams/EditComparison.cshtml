@@ -4,40 +4,42 @@
     ViewData["Title"] = "Edit Comparison";
 }
 
-<h1>Edit Saved Comparison</h1>
+<div class="betting-page">
+    <header class="betting-page__header">
+        <h1>Edit Saved Comparison</h1>
+        <p>Change either team or both teams, then save your changes.</p>
+    </header>
 
-<p>Change either team or both teams, then save your changes.</p>
+    <form asp-action="EditComparison" method="post" class="intel-panel">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="account-validation alert alert-danger" role="alert"></div>
 
-<form asp-action="EditComparison" method="post">
-    @Html.AntiForgeryToken()
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label asp-for="FirstTeamId" class="form-label fw-bold">First Team</label>
+                <select asp-for="FirstTeamId" class="form-select betting-control">
+                    @foreach (var team in Model.Teams.OrderBy(team => team.TeamName))
+                    {
+                        <option value="@team.TeamId">@team.TeamName</option>
+                    }
+                </select>
+            </div>
 
-    <!-- Carries the ID so the controller updates the right saved comparison. -->
-    <input type="hidden" asp-for="Id" />
+            <div class="col-sm-6">
+                <label asp-for="SecondTeamId" class="form-label fw-bold">Second Team</label>
+                <select asp-for="SecondTeamId" class="form-select betting-control">
+                    @foreach (var team in Model.Teams.OrderBy(team => team.TeamName))
+                    {
+                        <option value="@team.TeamId">@team.TeamName</option>
+                    }
+                </select>
+            </div>
+        </div>
 
-    <!-- Displays errors such as selecting the same team twice. -->
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
-    <div class="mb-3">
-        <label asp-for="FirstTeamId" class="form-label">First Team</label>
-        <select asp-for="FirstTeamId" class="form-select">
-            @foreach (var team in Model.Teams.OrderBy(team => team.TeamName))
-            {
-                <option value="@team.TeamId">@team.TeamName</option>
-            }
-        </select>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="SecondTeamId" class="form-label">Second Team</label>
-        <select asp-for="SecondTeamId" class="form-select">
-            @foreach (var team in Model.Teams.OrderBy(team => team.TeamName))
-            {
-                <option value="@team.TeamId">@team.TeamName</option>
-            }
-        </select>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Save Changes</button>
-
-    <a asp-action="SavedComparisons" class="btn btn-secondary">Cancel</a>
-</form>
+        <div class="betting-row-actions">
+            <button type="submit" class="btn betting-button">Save Changes</button>
+            <a asp-action="SavedComparisons" class="btn betting-button--secondary">Cancel</a>
+        </div>
+    </form>
+</div>

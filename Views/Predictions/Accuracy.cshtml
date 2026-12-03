@@ -34,12 +34,14 @@
                     }
                 </select>
             </div>
-            <div class="col-lg-6 betting-row-actions align-items-center">
-                <button type="submit" class="btn matchup-button">Apply filters</button>
-                @if (Model.Season.HasValue || Model.Week.HasValue)
-                {
-                    <a asp-action="Accuracy" class="btn betting-button--secondary">Clear filters</a>
-                }
+            <div class="col-lg-6">
+                <div class="betting-row-actions">
+                    <button type="submit" class="btn matchup-button">Apply filters</button>
+                    @if (Model.Season.HasValue || Model.Week.HasValue)
+                    {
+                        <a asp-action="Accuracy" class="btn betting-button--secondary">Clear filters</a>
+                    }
+                </div>
             </div>
         </div>
     </form>

@@ -51,7 +51,7 @@
         }
         else
         {
-            <div class="table-responsive">
+            <div class="table-responsive overflow-y-hidden" tabindex="0" role="region" aria-label="Upcoming game predictions">
                 <table class="table betting-table align-middle">
                     <caption class="visually-hidden">Upcoming NFL games available for predictions</caption>
                     <thead>
@@ -107,7 +107,7 @@
             else
             {
                 var isSignedIn = User.Identity?.IsAuthenticated == true;
-                <div class="table-responsive">
+                <div class="table-responsive overflow-y-hidden" tabindex="0" role="region" aria-label="Past game results">
                     <table class="table betting-table align-middle">
                         <thead>
                             <tr>
@@ -132,7 +132,7 @@
                                     <td>@game.Season</td>
                                     <td>@game.Week</td>
                                     <td>
-                                        <a class="betting-action" asp-controller="Games" asp-action="Details" asp-route-id="@game.Id">
+                                        <a class="matchup-secondary-link" asp-controller="Games" asp-action="Details" asp-route-id="@game.Id">
                                             @game.AwayTeam.Name at @game.HomeTeam.Name
                                         </a>
                                     </td>
@@ -158,7 +158,7 @@
 
                 @if (Model.TotalResultsPages > 1)
                 {
-                    <nav aria-label="Past game pages" class="d-flex flex-wrap gap-2 align-items-center">
+                    <nav aria-label="Past game pages" class="betting-pagination d-flex flex-wrap gap-2 align-items-center">
                         @if (Model.ResultsPage > 1)
                         {
                             <a asp-action="Index" asp-all-route-data="@PageRoutes(Model.ResultsPage - 1)"

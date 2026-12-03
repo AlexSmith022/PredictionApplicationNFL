@@ -19,7 +19,7 @@
 
         <form id="teamComparisonForm">
             <div asp-validation-summary="ModelOnly"
-                 class="comparison-message comparison-message--error"
+                 class="account-validation alert alert-danger"
                  role="alert"></div>
 
             <div class="row g-3 align-items-end">
@@ -55,12 +55,11 @@
     </section>
 
     <div id="comparisonMessage"
-         class="comparison-message"
          role="status"
          aria-live="polite"></div>
 
     <section id="comparisonResults"
-             class="comparison-results"
+             class="table-responsive overflow-y-hidden"
              aria-label="Team comparison results"></section>
 
     @if (User.Identity?.IsAuthenticated == true)
@@ -218,6 +217,7 @@
 
                 table.appendChild(body);
                 results.appendChild(table);
+                results.tabIndex = 0;
 
                 // Retain the selected IDs for the save form.
                 if (saveForm) {
@@ -226,7 +226,7 @@
                     saveForm.hidden = false;
                 }
             } catch (error) {
-                showMessage(error.message, "error");
+                showMessage(error.message, "danger");
             }
         });
 
@@ -237,15 +237,16 @@
                     saveForm.hidden = true;
                 }
                 results.replaceChildren();
+                results.removeAttribute("tabindex");
                 message.textContent = "";
-                message.className = "comparison-message";
+                message.className = "";
             });
         });
 
         // Display feedback using theme colors and accessible status text.
         function showMessage(text, type) {
             message.textContent = text;
-            message.className = `comparison-message comparison-message--${type}`;
+            message.className = `alert alert-${type} mt-3`;
         }
     </script>
 }

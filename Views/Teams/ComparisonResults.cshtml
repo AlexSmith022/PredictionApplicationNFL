@@ -8,76 +8,83 @@
     var team2 = teams[1];
 }
 
-<h1>Team Comparison</h1>
+<div class="betting-page">
+    <header class="betting-page__header">
+        <h1 class="mb-0">Team Comparison</h1>
+    </header>
 
-<div class="row mb-4">
-    <div class="col-md-6 text-center">
-        <h2>@team1.TeamName</h2>
-        <h4>@team1.Wins - @team1.Losses - @team1.Ties</h4>
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6">
+            <section class="intel-panel text-center h-100">
+                <h2>@team1.TeamName</h2>
+                <p class="mb-0">@team1.Wins - @team1.Losses - @team1.Ties</p>
+            </section>
+        </div>
+
+        <div class="col-sm-6">
+            <section class="intel-panel text-center h-100">
+                <h2>@team2.TeamName</h2>
+                <p class="mb-0">@team2.Wins - @team2.Losses - @team2.Ties</p>
+            </section>
+        </div>
     </div>
 
-    <div class="col-md-6 text-center">
-        <h2>@team2.TeamName</h2>
-        <h4>@team2.Wins - @team2.Losses - @team2.Ties</h4>
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="region" aria-label="Team comparison statistics">
+        <table class="table betting-table align-middle text-center mb-0">
+            <thead>
+                <tr>
+                    <th scope="col" class="text-start">Statistic</th>
+                    <th scope="col" aria-label="@team1.TeamName">@(string.IsNullOrWhiteSpace(team1.Abbreviation) ? team1.TeamName : team1.Abbreviation)</th>
+                    <th scope="col" aria-label="@team2.TeamName">@(string.IsNullOrWhiteSpace(team2.Abbreviation) ? team2.TeamName : team2.Abbreviation)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row" class="text-start">Winning Percentage</th>
+                    <td>@(team1.WinningPercentage.ToString("P1"))</td>
+                    <td>@(team2.WinningPercentage.ToString("P1"))</td>
+                </tr>
+                <tr>
+                    <th scope="row" class="text-start">Average Points Scored</th>
+                    <td>@(team1.AveragePointsScored.ToString("F1"))</td>
+                    <td>@(team2.AveragePointsScored.ToString("F1"))</td>
+                </tr>
+                <tr>
+                    <th scope="row" class="text-start">Average Points Allowed</th>
+                    <td>@(team1.AveragePointsAllowed.ToString("F1"))</td>
+                    <td>@(team2.AveragePointsAllowed.ToString("F1"))</td>
+                </tr>
+                <tr>
+                    <th scope="row" class="text-start">Point Differential</th>
+                    <td>@team1.PointDifferential</td>
+                    <td>@team2.PointDifferential</td>
+                </tr>
+                <tr>
+                    <th scope="row" class="text-start">Recent Form (Last 5)</th>
+                    <td>@team1.RecentForm</td>
+                    <td>@team2.RecentForm</td>
+                </tr>
+                <tr>
+                    <th scope="row" class="text-start">Recent Winning Percentage</th>
+                    <td>@(team1.RecentWinningPercentage.ToString("P1"))</td>
+                    <td>@(team2.RecentWinningPercentage.ToString("P1"))</td>
+                </tr>
+                <tr>
+                    <th scope="row" class="text-start">Home Winning Percentage</th>
+                    <td>@(team1.HomeWinningPercentage.ToString("P1"))</td>
+                    <td>@(team2.HomeWinningPercentage.ToString("P1"))</td>
+                </tr>
+                <tr>
+                    <th scope="row" class="text-start">Away Winning Percentage</th>
+                    <td>@(team1.AwayWinningPercentage.ToString("P1"))</td>
+                    <td>@(team2.AwayWinningPercentage.ToString("P1"))</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="betting-page__actions">
+        <a asp-controller="Teams" asp-action="Compare" class="btn betting-button">Compare Other Teams</a>
+        <a asp-controller="Teams" asp-action="Index" class="btn betting-button--secondary">Back to Teams</a>
     </div>
 </div>
-
-<table class="table table-bordered table-striped text-center">
-    <thead class="table-dark">
-        <tr>
-            <th>Statistic</th>
-            <th>@team1.Abbreviation</th>
-            <th>@team2.Abbreviation</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Winning Percentage</td>
-            <td>@(team1.WinningPercentage.ToString("P1"))</td>
-            <td>@(team2.WinningPercentage.ToString("P1"))</td>
-        </tr>
-        <tr>
-            <td>Average Points Scored</td>
-            <td>@(team1.AveragePointsScored.ToString("F1"))</td>
-            <td>@(team2.AveragePointsScored.ToString("F1"))</td>
-        </tr>
-        <tr>
-            <td>Average Points Allowed</td>
-            <td>@(team1.AveragePointsAllowed.ToString("F1"))</td>
-            <td>@(team2.AveragePointsAllowed.ToString("F1"))</td>
-        </tr>
-        <tr>
-            <td>Point Differential</td>
-            <td>@team1.PointDifferential</td>
-            <td>@team2.PointDifferential</td>
-        </tr>
-        <tr>
-            <td>Recent Form (Last 5)</td>
-            <td>@team1.RecentForm</td>
-            <td>@team2.RecentForm</td>
-        </tr>
-        <tr>
-            <td>Recent Winning Percentage</td>
-            <td>@(team1.RecentWinningPercentage.ToString("P1"))</td>
-            <td>@(team2.RecentWinningPercentage.ToString("P1"))</td>
-        </tr>
-        <tr>
-            <td>Home Winning Percentage</td>
-            <td>@(team1.HomeWinningPercentage.ToString("P1"))</td>
-            <td>@(team2.HomeWinningPercentage.ToString("P1"))</td>
-        </tr>
-        <tr>
-            <td>Away Winning Percentage</td>
-            <td>@(team1.AwayWinningPercentage.ToString("P1"))</td>
-            <td>@(team2.AwayWinningPercentage.ToString("P1"))</td>
-        </tr>
-    </tbody>
-</table>
-
-<a asp-controller="Teams" asp-action="Compare" class="btn btn-primary">
-    Compare Other Teams
-</a>
-
-<a asp-controller="Teams" asp-action="Index" class="btn btn-secondary">
-    Back to Teams
-</a>

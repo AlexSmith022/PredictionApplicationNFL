@@ -4,21 +4,21 @@
     ViewData["Title"] = "Delete Comparison";
 }
 
-<h1>Delete Saved Comparison</h1>
+<div class="betting-page">
+    <header class="betting-page__header">
+        <h1>Delete Saved Comparison</h1>
+        <p>
+            Are you sure you want to delete the comparison between
+            <strong>@Model.FirstTeam.Name</strong> and
+            <strong>@Model.SecondTeam.Name</strong>?
+        </p>
+    </header>
 
-<p>
-    Are you sure you want to delete the comparison between
-    <strong>@Model.FirstTeam.Name</strong> and
-    <strong>@Model.SecondTeam.Name</strong>?
-</p>
-
-<!-- The POST request performs the delete; the GET only shows this confirmation. -->
-<form asp-action="DeleteComparison"
-      asp-route-id="@Model.Id"
-      method="post">
-    @Html.AntiForgeryToken()
-
-    <button type="submit" class="btn btn-danger">Delete</button>
-
-    <a asp-action="SavedComparisons" class="btn btn-secondary">Cancel</a>
-</form>
+    <div class="intel-panel">
+        <form asp-action="DeleteComparison" asp-route-id="@Model.Id" method="post" class="betting-row-actions">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">Delete</button>
+            <a asp-action="SavedComparisons" class="btn betting-button--secondary">Cancel</a>
+        </form>
+    </div>
+</div>
