@@ -12,6 +12,7 @@
         <p class="mb-0">Games involving this team: @Model.Games.Count. Saved comparisons involving this team: @Model.ComparisonCount.</p>
 
         <div class="betting-page__actions">
+            <a asp-controller="Teams" asp-action="Edit" asp-route-id="@Model.Team.Id" class="btn matchup-button">Edit team</a>
             @if (Model.Games.Count > 0)
             {
                 <a asp-action="DeleteTeamGames" asp-route-id="@Model.Team.Id" class="btn btn-outline-danger">Delete all team games</a>

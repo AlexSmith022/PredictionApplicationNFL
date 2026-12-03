@@ -16,6 +16,10 @@
 
         <section class="intel-panel" aria-labelledby="admin-teams-heading">
             <h2 id="admin-teams-heading">Manage team data</h2>
+            <div class="betting-row-actions mb-3">
+                <a asp-controller="Teams" asp-action="Create" class="btn matchup-button">Add team</a>
+                <a asp-controller="Teams" asp-action="Index" class="btn betting-button--secondary">View all teams</a>
+            </div>
             @if (Model.Teams.Count == 0)
             {
                 <p class="intel-panel__footer">There are no teams to manage.</p>
@@ -23,15 +27,19 @@
             else
             {
                 <form asp-action="DeleteTeam" method="get">
-                    <label for="team-to-delete" class="form-label fw-bold">Team</label>
-                    <select id="team-to-delete" name="id" class="form-select betting-control mb-3" required>
+                    <label for="team-to-manage" class="form-label fw-bold">Team</label>
+                    <select id="team-to-manage" name="id" class="form-select betting-control mb-3" required>
                         <option value="">Select a team</option>
                         @foreach (var team in Model.Teams)
                         {
                             <option value="@team.Id">@team.Name (@team.Abbreviation)</option>
                         }
                     </select>
-                    <button type="submit" class="btn betting-button--secondary">Manage team</button>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn betting-button--secondary">Manage team</button>
+                        <button type="submit" asp-controller="Teams" asp-action="Details" class="btn betting-button--secondary">View team</button>
+                        <button type="submit" asp-controller="Teams" asp-action="Edit" class="btn matchup-button">Edit team</button>
+                    </div>
                 </form>
             }
         </section>

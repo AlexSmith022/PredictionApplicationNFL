@@ -147,8 +147,26 @@ namespace NFLPredictions.Controllers.Api
                     "This team is used by a game and cannot be deleted.");
             }
 
+            var teamIsUsedByComparison = await _context.SavedTeamComparisons.AnyAsync(comparison =>
+                comparison.FirstTeamId == id || comparison.SecondTeamId == id);
+            if (teamIsUsedByComparison)
+            {
+                return Conflict("This team is used by a saved comparison and cannot be deleted.");
+            }
+
             _context.Teams.Remove(team);
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return NotFound();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict("This team could not be deleted. Check whether it is used by a game or saved comparison.");
+            }
 
             return NoContent();
         }
