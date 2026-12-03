@@ -49,7 +49,10 @@ else
                         </td>
                         <td>@game.Season</td>
                         <td><span class="badge games-week-badge">Week @game.Week</span></td>
-                        <td>@game.AwayTeam.Name</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@game.Id"
+                               aria-label="View game details for @game.AwayTeam.Name at @game.HomeTeam.Name">@game.AwayTeam.Name</a>
+                        </td>
                         <td>@game.HomeTeam.Name</td>
                         <td><span class="badge games-status-badge">@(string.IsNullOrWhiteSpace(status) ? "Unknown" : status)</span></td>
                         <td class="text-nowrap">

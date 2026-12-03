@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -62,6 +61,7 @@ namespace NFLPredictions.Controllers.Api
 
         /// <summary>Create a game after confirming both teams exist.</summary>
         /// <param name="request">The game fields submitted in the request.</param>
+        [Authorize(Roles = ApplicationRoles.Admin)]
         [HttpPost]
         public async Task<ActionResult<GameResponse>> Create(GameRequest request)
         {
@@ -80,7 +80,7 @@ namespace NFLPredictions.Controllers.Api
             }
 
             var game = new NflGame();
-            ApplyRequest(game, request);
+            request.ApplyTo(game);
 
             _context.Games.Add(game);
 
@@ -108,6 +108,7 @@ namespace NFLPredictions.Controllers.Api
         /// <summary>Update a game's details and its home or away team.</summary>
         /// <param name="id">The game's database ID.</param>
         /// <param name="request">The game fields submitted in the request.</param>
+        [Authorize(Roles = ApplicationRoles.Admin)]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, GameRequest request)
         {
@@ -132,7 +133,7 @@ namespace NFLPredictions.Controllers.Api
                 return Conflict("Another game already has that external ID.");
             }
 
-            ApplyRequest(game, request);
+            request.ApplyTo(game);
 
             try
             {
@@ -223,24 +224,6 @@ namespace NFLPredictions.Controllers.Api
             return null;
         }
 
-        /// <summary>Copy editable request fields onto a game entity.</summary>
-        /// <param name="game">The game being read, validated, or updated.</param>
-        /// <param name="request">The game fields submitted in the request.</param>
-        private static void ApplyRequest(NflGame game, GameRequest request)
-        {
-            game.BallDontLieId = request.BallDontLieId;
-            game.Season = request.Season;
-            game.Week = request.Week;
-            game.Date = request.Date;
-            game.Status = request.Status.Trim();
-            game.StatusState = request.StatusState.Trim();
-            game.Postseason = request.Postseason;
-            game.HomeTeamScore = request.HomeTeamScore;
-            game.AwayTeamScore = request.AwayTeamScore;
-            game.HomeTeamId = request.HomeTeamId;
-            game.AwayTeamId = request.AwayTeamId;
-        }
-
         /// <summary>Return game fields and team names without serializing EF navigation properties.</summary>
         /// <param name="game">The game being read, validated, or updated.</param>
         private static GameResponse ToResponse(NflGame game)
@@ -261,52 +244,6 @@ namespace NFLPredictions.Controllers.Api
                 game.AwayTeamId,
                 game.AwayTeam.Name);
         }
-    }
-
-    /// <summary>Fields accepted when creating or updating a game.</summary>
-    public sealed class GameRequest
-    {
-        /// <summary>The ID assigned by BALLDONTLIE.</summary>
-        [Range(1, int.MaxValue)]
-        public int BallDontLieId { get; set; }
-
-        /// <summary>The year in which the NFL season began.</summary>
-        [Range(1900, 2200)]
-        public int Season { get; set; }
-
-        /// <summary>The NFL week number.</summary>
-        [Range(1, 22)]
-        public int Week { get; set; }
-
-        /// <summary>The scheduled kickoff time.</summary>
-        public DateTimeOffset Date { get; set; }
-
-        /// <summary>The status text shown to users.</summary>
-        [Required, StringLength(100)]
-        public string Status { get; set; } = string.Empty;
-
-        /// <summary>The short game state used to identify finished games.</summary>
-        [Required, StringLength(50)]
-        public string StatusState { get; set; } = string.Empty;
-
-        /// <summary>Whether the game is part of the playoffs.</summary>
-        public bool Postseason { get; set; }
-
-        /// <summary>The recorded home score, if available.</summary>
-        [Range(0, 100)]
-        public int? HomeTeamScore { get; set; }
-
-        /// <summary>The recorded away score, if available.</summary>
-        [Range(0, 100)]
-        public int? AwayTeamScore { get; set; }
-
-        /// <summary>The home team's database ID.</summary>
-        [Range(1, int.MaxValue)]
-        public int HomeTeamId { get; set; }
-
-        /// <summary>The visiting team's database ID.</summary>
-        [Range(1, int.MaxValue)]
-        public int AwayTeamId { get; set; }
     }
 
     /// <summary>Fields returned by the game API.</summary>

@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Game Details";
+    var returnUrl = ViewData["ReturnUrl"] as string;
     var result = GameOutcome.FromGame(Model) switch
     {
         null => "No final result",
@@ -40,8 +41,18 @@
         </dl>
 
         <div class="betting-page__actions">
-            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn matchup-button">Edit</a>
-            <a asp-action="Index" class="btn betting-button--secondary">Back to Games</a>
+            @if (User.IsInRole(NFLPredictions.Data.ApplicationRoles.Admin))
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl" class="btn matchup-button">Edit Game</a>
+            }
+            @if (returnUrl != null)
+            {
+                <a href="@returnUrl" class="btn betting-button--secondary">Back to Admin Tools</a>
+            }
+            else
+            {
+                <a asp-action="Index" class="btn betting-button--secondary">Back to Games</a>
+            }
         </div>
     </div>
 </div>

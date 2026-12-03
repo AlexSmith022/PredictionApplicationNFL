@@ -8,7 +8,7 @@
         <div class="matchup-hero__content">
             <p class="matchup-kicker">NFL Data</p>
             <h1 id="admin-heading">Admin<br /><span>dashboard</span></h1>
-            <p class="matchup-hero__description">Import team and game data, or remove existing records.</p>
+            <p class="matchup-hero__description">Manage NFL teams, games, and imports.</p>
             <div class="matchup-actions mt-4">
                 <a asp-controller="DataImport" asp-action="Index" class="btn matchup-button">Import NFL teams and games</a>
             </div>
@@ -49,7 +49,7 @@
         @if (Model.Weeks.Count == 0)
         {
             <div class="betting-empty">
-                <p>There are no games to delete.</p>
+                <p>There are no games to display.</p>
             </div>
         }
         else

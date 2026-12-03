@@ -11,6 +11,13 @@
         <p>See kickoff times and final scores. Filter games by team, season, or week.</p>
     </header>
 
+    @if (User.IsInRole(NFLPredictions.Data.ApplicationRoles.Admin))
+    {
+        <div class="betting-page__actions mb-3">
+            <a asp-action="Create" class="btn matchup-button">Add Game</a>
+        </div>
+    }
+
     <p id="schedule-status" class="visually-hidden mb-0" role="status"></p>
     <div id="schedule">
         <partial name="_Schedule" model="Model" />

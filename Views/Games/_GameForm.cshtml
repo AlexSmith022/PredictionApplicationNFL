@@ -1,4 +1,4 @@
-@model NFLPredictions.Models.NflGame
+@model GameRequest
 
 <div class="mb-3">
     <label asp-for="BallDontLieId" class="form-label">External Game ID</label>
@@ -19,8 +19,9 @@
 </div>
 
 <div class="mb-3">
-    <label asp-for="Date" class="form-label"></label>
-    <input asp-for="Date" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control betting-control" />
+    <label asp-for="Date" class="form-label">Kickoff time</label>
+    <input asp-for="Date" asp-format="{0:yyyy-MM-ddTHH:mm:ss}" type="datetime-local" step="1"
+           class="form-control betting-control" required />
     <span asp-validation-for="Date" class="text-danger-emphasis"></span>
 </div>
 

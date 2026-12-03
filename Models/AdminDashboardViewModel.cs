@@ -32,7 +32,7 @@ namespace NFLPredictions.Models
     public sealed record AdminGame(
         int Id, int Season, int Week, DateTimeOffset Date, string AwayTeam, string HomeTeam, string Status);
 
-    /// <summary>Pairs an admin game list with the return destination after deletion.</summary>
+    /// <summary>Pairs an admin game list with its return destination.</summary>
     /// <param name="Games">The games available for selection.</param>
     /// <param name="ReturnUrl">The local destination after the action completes.</param>
     public sealed record AdminGameList(IReadOnlyList<AdminGame> Games, string ReturnUrl);
