@@ -9,5 +9,11 @@ namespace NFLPredictions.Models
             : (double)CorrectPredictions / TotalPredictions * 100;
     }
 
-    public sealed record PredictionAccuracyViewModel(PredictionAccuracy UserPicks, PredictionAccuracy ModelPicks);
+    public sealed record PredictionAccuracyViewModel(
+        PredictionAccuracy UserPicks,
+        PredictionAccuracy ModelPicks,
+        int? Season,
+        int? Week,
+        IReadOnlyList<int> Seasons,
+        IReadOnlyList<int> Weeks);
 }

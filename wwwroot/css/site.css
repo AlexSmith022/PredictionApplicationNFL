@@ -65,7 +65,7 @@ body:has(#teamComparisonForm) .navbar-toggler-icon {
   filter: invert(1);
 }
 
-body:has(.admin-page, .login-page, .accuracy-page) .navbar-toggler-icon {
+body:has(.admin-page, .login-page, .accuracy-page, .games-page) .navbar-toggler-icon {
   filter: none;
 }
 
@@ -95,7 +95,7 @@ body:has(#teamComparisonForm) footer a {
 
 /* Football-field headers */
 .matchup-hero,
-:is(.admin-page, .login-page, .accuracy-page) .betting-page__header {
+:is(.admin-page, .login-page, .accuracy-page, .games-page) .betting-page__header {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -117,7 +117,7 @@ body:has(#teamComparisonForm) footer a {
 }
 
 .matchup-hero::before,
-:is(.admin-page, .login-page, .accuracy-page) .betting-page__header::before {
+:is(.admin-page, .login-page, .accuracy-page, .games-page) .betting-page__header::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -192,7 +192,7 @@ body:has(#teamComparisonForm) footer a {
 }
 
 .matchup-button:hover,
-:is(.admin-page, .login-page, .game-filters) .matchup-button:focus-visible {
+:is(.admin-page, .login-page, .game-filters, .games-page) .matchup-button:focus-visible {
   border-color: #d0ff8b;
   color: #101710;
   background: #d0ff8b;
@@ -720,7 +720,7 @@ body:has(#teamComparisonForm) main > a.btn:hover {
 /* Visible keyboard focus on dark pages */
 .betting-page a:focus-visible,
 .betting-page button:focus-visible,
-.admin-page :is(input, select, .table-responsive):focus-visible,
+:is(.admin-page, .games-page) :is(input, select, .table-responsive):focus-visible,
 .game-filters :is(a, button, select):focus-visible,
 .login-page input:focus-visible,
 #teamComparisonForm a:focus-visible,
@@ -802,13 +802,17 @@ body:has(#teamComparisonForm) main > a.btn:hover {
   box-shadow: 0 0 0 0.2rem rgb(185 250 86 / 20%);
 }
 
-.game-filters .form-label {
+:is(.game-filters, .games-page) .form-label {
   color: #f4f7f5;
   font-weight: 800;
 }
 
 .game-filters .form-select {
   min-height: 2.75rem;
+}
+
+.games-page .betting-table {
+  min-width: 43rem;
 }
 
 .prediction-team-choice {

@@ -48,28 +48,7 @@ namespace NFLPredictions.Services
                     "Team statistics could not be found.");
             }
 
-            // Calculate each team's weighted score.
-            double homeScore = CalculateTeamScore(homeStats, true);
-            double awayScore = CalculateTeamScore(awayStats, false);
-
-            // Convert weighted scores into percentages.
-            double totalScore = homeScore + awayScore;
-
-            if (totalScore <= 0)
-            {
-                throw new InvalidOperationException(
-                    "Unable to calculate a prediction for this game.");
-            }
-
-            double homeProbability =
-                (homeScore / totalScore) * 100;
-
-            double awayProbability = 100 - homeProbability;
-
-            // Determine the predicted winner.
-            string predictedWinner = homeProbability >= awayProbability
-                ? game.HomeTeam.Name
-                : game.AwayTeam.Name;
+            var (predictedWinner, homeProbability, awayProbability) = CalculateForecast(game, homeStats, awayStats);
 
             // Generate explanations for the prediction.
             var reasoning = new List<string>();
@@ -234,33 +213,57 @@ namespace NFLPredictions.Services
             return updatedCount;
         }
 
-        public async Task<PredictionAccuracyViewModel> GetPredictionAccuracyAsync(string userId)
+        public async Task<PredictionAccuracyViewModel> GetPredictionAccuracyAsync(string userId, int? season, int? week)
         {
-            var evaluatedPredictions = await (
+            var finalGames = _context.Games.WithFinalScores();
+            var selectedGames = finalGames.FilterMatchups(new GameFilters { Season = season, Week = week });
+            var userResults = await (
                 from prediction in _context.PredictionRecords
                 where prediction.UserId == userId && prediction.WasCorrect.HasValue
-                join game in _context.Games.WithFinalScores() on prediction.GameId equals game.Id
-                select new
+                    && prediction.PredictionMethod != PredictionRecord.ModelPredictionMethod
+                join game in selectedGames on prediction.GameId equals game.Id
+                select prediction.WasCorrect!.Value).ToListAsync();
+
+            var completedGames = await finalGames
+                .AsNoTrackingWithIdentityResolution()
+                .Include(game => game.HomeTeam)
+                .Include(game => game.AwayTeam)
+                .OrderBy(game => game.Date)
+                .ThenBy(game => game.Id)
+                .ToListAsync();
+
+            var gamesByTeam = completedGames
+                .SelectMany(game => new[] { game.HomeTeamId, game.AwayTeamId }.Distinct()
+                    .Select(teamId => (teamId, game)))
+                .ToLookup(entry => entry.teamId, entry => entry.game);
+
+            // A filter selects which forecasts to score. Earlier games still supply the team statistics.
+            var modelResults = completedGames
+                .Where(game => (!season.HasValue || game.Season == season) && (!week.HasValue || game.Week == week))
+                .Select(game =>
                 {
-                    prediction.Id,
-                    prediction.GameId,
-                    prediction.PredictionMethod,
-                    prediction.CreatedAt,
-                    Kickoff = game.Date,
-                    WasCorrect = prediction.WasCorrect!.Value
-                }).ToListAsync();
+                    var homeHistory = gamesByTeam[game.HomeTeamId].TakeWhile(prior => prior.Date < game.Date).ToList();
+                    var awayHistory = gamesByTeam[game.AwayTeamId].TakeWhile(prior => prior.Date < game.Date).ToList();
+                    var homeStats = TeamStatisticsService.CalculateStatistics(game.HomeTeam, homeHistory);
+                    var awayStats = TeamStatisticsService.CalculateStatistics(game.AwayTeam, awayHistory);
+                    var (winner, _, _) = CalculateForecast(game, homeStats, awayStats);
+                    return GameOutcome.FromGame(game)!.MatchesPrediction(winner);
+                });
 
-            var userResults = evaluatedPredictions
-                .Where(p => p.PredictionMethod != PredictionRecord.ModelPredictionMethod)
-                .Select(p => p.WasCorrect);
+            var seasons = completedGames.Select(game => game.Season).ToHashSet();
+            var weeks = completedGames.Select(game => game.Week).ToHashSet();
+            if (season is int selectedSeason)
+            {
+                seasons.Add(selectedSeason);
+            }
+            if (week is int selectedWeek)
+            {
+                weeks.Add(selectedWeek);
+            }
 
-            // Opening a forecast can save another record. Score the latest pre-kickoff forecast once per game.
-            var modelResults = evaluatedPredictions
-                .Where(p => p.PredictionMethod == PredictionRecord.ModelPredictionMethod && p.CreatedAt < p.Kickoff.UtcDateTime)
-                .GroupBy(p => p.GameId)
-                .Select(game => game.MaxBy(p => (p.CreatedAt, p.Id))!.WasCorrect);
-
-            return new PredictionAccuracyViewModel(SummarizeAccuracy(userResults), SummarizeAccuracy(modelResults));
+            return new PredictionAccuracyViewModel(
+                SummarizeAccuracy(userResults), SummarizeAccuracy(modelResults), season, week,
+                seasons.OrderDescending().ToList(), weeks.Order().ToList());
         }
 
         private static PredictionAccuracy SummarizeAccuracy(IEnumerable<bool> results)
@@ -277,6 +280,23 @@ namespace NFLPredictions.Services
             }
 
             return new PredictionAccuracy(total, correct);
+        }
+
+        private static (string Winner, double HomeProbability, double AwayProbability) CalculateForecast(
+            NflGame game, TeamStatistics homeStats, TeamStatistics awayStats)
+        {
+            double homeScore = CalculateTeamScore(homeStats, true);
+            double awayScore = CalculateTeamScore(awayStats, false);
+            double totalScore = homeScore + awayScore;
+            if (totalScore <= 0)
+            {
+                throw new InvalidOperationException("Unable to calculate a prediction for this game.");
+            }
+
+            double homeProbability = homeScore / totalScore * 100;
+            double awayProbability = 100 - homeProbability;
+            var winner = homeProbability >= awayProbability ? game.HomeTeam.Name : game.AwayTeam.Name;
+            return (winner, homeProbability, awayProbability);
         }
 
         private static double CalculateTeamScore(

@@ -395,13 +395,18 @@ namespace NFLPredictions.Controllers
         }
 
         // Show accuracy after updating results for completed games.
-        public async Task<IActionResult> Accuracy()
+        public async Task<IActionResult> Accuracy(int? season, int? week)
         {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+
             var userId = CurrentUserId;
             await _predictionService.UpdateCompletedPredictionsAsync(userId);
 
             var accuracy =
-                await _predictionService.GetPredictionAccuracyAsync(userId);
+                await _predictionService.GetPredictionAccuracyAsync(userId, season, week);
 
             return View(accuracy);
         }
