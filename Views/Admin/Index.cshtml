@@ -3,42 +3,52 @@
     ViewData["Title"] = "Admin dashboard";
 }
 
-<h1>Admin dashboard</h1>
-<p><a asp-controller="DataImport" asp-action="Index">Import NFL teams and games</a></p>
+<div class="betting-page admin-dashboard" data-bs-theme="dark">
+    <header class="matchup-hero" aria-labelledby="admin-heading">
+        <div class="matchup-hero__content">
+            <h1 id="admin-heading">Admin<br /><span>dashboard</span></h1>
+            <div class="matchup-actions mt-4">
+                <a asp-controller="DataImport" asp-action="Index" class="btn matchup-button">Import NFL teams and games</a>
+            </div>
+        </div>
 
-@if (TempData["AdminResult"] is string result)
-{
-    <div class="alert alert-success" role="status">@result</div>
-}
+        <section class="intel-panel" aria-labelledby="admin-teams-heading">
+            <h2 id="admin-teams-heading">Manage team data</h2>
+            @if (Model.Teams.Count == 0)
+            {
+                <p class="intel-panel__footer">There are no teams to manage.</p>
+            }
+            else
+            {
+                <form asp-action="DeleteTeam" method="get">
+                    <label for="team-to-delete" class="form-label fw-bold">Team</label>
+                    <select id="team-to-delete" name="id" class="form-select betting-control mb-3" required>
+                        <option value="">Select a team</option>
+                        @foreach (var team in Model.Teams)
+                        {
+                            <option value="@team.Id">@team.Name (@team.Abbreviation)</option>
+                        }
+                    </select>
+                    <button type="submit" class="btn betting-button--secondary">Manage team</button>
+                </form>
+            }
+        </section>
+    </header>
 
-<div class="row g-4">
-    <section class="col-12 col-lg-4">
-        <h2>Manage team data</h2>
-        @if (Model.Teams.Count == 0)
-        {
-            <p>There are no teams to manage.</p>
-        }
-        else
-        {
-            <form asp-action="DeleteTeam" method="get">
-                <label for="team-to-delete" class="form-label">Team</label>
-                <select id="team-to-delete" name="id" class="form-select mb-3" required>
-                    <option value="">Select a team</option>
-                    @foreach (var team in Model.Teams)
-                    {
-                        <option value="@team.Id">@team.Name (@team.Abbreviation)</option>
-                    }
-                </select>
-                <button type="submit" class="btn btn-primary">Manage team</button>
-            </form>
-        }
-    </section>
+    @if (TempData["AdminResult"] is string result)
+    {
+        <div class="alert alert-success mt-3 mb-0" role="status">@result</div>
+    }
 
-    <section class="col-12 col-lg-8">
-        <h2>Manage games by week</h2>
+    <section class="matchup-tools" aria-labelledby="admin-weeks-heading">
+        <div class="matchup-section-heading">
+            <h2 id="admin-weeks-heading">Manage games by week</h2>
+        </div>
         @if (Model.Weeks.Count == 0)
         {
-            <p>There are no games to delete.</p>
+            <div class="betting-empty">
+                <p>There are no games to delete.</p>
+            </div>
         }
         else
         {
@@ -47,22 +57,22 @@
                 var expanded = Model.ExpandedWeek;
                 var isExpanded = expanded is not null && expanded.Season == week.Season && expanded.Week == week.Week;
                 var fragment = $"week-{week.Season}-{week.Week}";
-                <div id="@fragment" class="border rounded p-3 mb-2">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <h3 class="h5 mb-0">
-                            @week.Season, week @week.Week
-                            <span class="text-muted">(@week.GameCount)</span>
-                        </h3>
-                        <div class="d-flex flex-wrap gap-2">
+                <div id="@fragment" class="admin-week">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div>
+                            <h3 class="admin-week__title">@week.Season, week @week.Week</h3>
+                            <span class="admin-week__count">@week.GameCount @(week.GameCount == 1 ? "game" : "games")</span>
+                        </div>
+                        <div class="betting-row-actions">
                             @if (isExpanded)
                             {
-                                <a asp-action="Index" asp-fragment="@fragment" class="btn btn-outline-secondary btn-sm"
+                                <a asp-action="Index" asp-fragment="@fragment" class="btn betting-button--secondary btn-sm"
                                    aria-expanded="true">Collapse games</a>
                             }
                             else
                             {
                                 <a asp-action="Index" asp-route-season="@week.Season" asp-route-week="@week.Week"
-                                   asp-fragment="@fragment" class="btn btn-outline-primary btn-sm"
+                                   asp-fragment="@fragment" class="btn betting-button--secondary btn-sm"
                                    aria-expanded="false" aria-label="Expand games for season @week.Season, week @week.Week">
                                     Expand games
                                 </a>
