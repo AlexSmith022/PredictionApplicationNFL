@@ -65,6 +65,10 @@ body:has(#teamComparisonForm) .navbar-toggler-icon {
   filter: invert(1);
 }
 
+body:has(.admin-page, .login-page) .navbar-toggler-icon {
+  filter: none;
+}
+
 body:has(.betting-home) footer,
 body:has(.betting-page) footer,
 body:has(#teamComparisonForm) footer {
@@ -91,7 +95,7 @@ body:has(#teamComparisonForm) footer a {
 
 /* Football-field headers */
 .matchup-hero,
-.admin-page .betting-page__header {
+:is(.admin-page, .login-page) .betting-page__header {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -113,7 +117,7 @@ body:has(#teamComparisonForm) footer a {
 }
 
 .matchup-hero::before,
-.admin-page .betting-page__header::before {
+:is(.admin-page, .login-page) .betting-page__header::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -188,7 +192,7 @@ body:has(#teamComparisonForm) footer a {
 }
 
 .matchup-button:hover,
-.admin-page .matchup-button:focus-visible {
+:is(.admin-page, .login-page) .matchup-button:focus-visible {
   border-color: #d0ff8b;
   color: #101710;
   background: #d0ff8b;
@@ -530,10 +534,6 @@ body:has(#teamComparisonForm) footer a {
 }
 
 /* Admin workflow */
-body:has(.admin-page) .navbar-toggler-icon {
-  filter: none;
-}
-
 .admin-page .betting-table {
   min-width: 35rem;
   margin-bottom: 0;
@@ -721,6 +721,7 @@ body:has(#teamComparisonForm) main > a.btn:hover {
 .betting-page a:focus-visible,
 .betting-page button:focus-visible,
 .admin-page :is(input, select, .table-responsive):focus-visible,
+.login-page input:focus-visible,
 #teamComparisonForm a:focus-visible,
 #teamComparisonForm button:focus-visible,
 #teamComparisonForm select:focus-visible,
@@ -848,6 +849,20 @@ body:has(#teamComparisonForm) main > a.btn:hover {
 
 .prediction-result--incorrect {
   color: #e9b547;
+}
+
+.login-page {
+  max-width: 39rem;
+}
+
+.login-page .form-check-input {
+  border-color: #647269;
+  background-color: #111a17;
+}
+
+.login-page .form-check-input:checked {
+  border-color: #b9fa56;
+  background-color: #58713d;
 }
 
 .account-validation.validation-summary-valid {
