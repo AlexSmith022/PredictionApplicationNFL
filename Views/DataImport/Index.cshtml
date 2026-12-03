@@ -15,19 +15,19 @@
 
     <div class="row g-4">
         <div class="col-md-5">
-            <section class="intel-panel h-100" aria-labelledby="import-teams-heading">
+            <section class="intel-panel d-flex h-100 flex-column" aria-labelledby="import-teams-heading">
                 <h2 id="import-teams-heading">Teams</h2>
                 <p>Add NFL teams or refresh existing team records.</p>
-                <form asp-action="ImportTeams" method="post">
+                <form asp-action="ImportTeams" method="post" class="mt-auto">
                     <button type="submit" class="btn matchup-button">Import teams</button>
                 </form>
             </section>
         </div>
         <div class="col-md-7">
-            <section class="intel-panel h-100" aria-labelledby="import-games-heading">
+            <section class="intel-panel d-flex h-100 flex-column" aria-labelledby="import-games-heading">
                 <h2 id="import-games-heading">Games</h2>
                 <p>Import teams before importing games for the first time.</p>
-                <form asp-action="ImportGames" method="post">
+                <form asp-action="ImportGames" method="post" class="mt-auto">
                     <div asp-validation-summary="All" class="account-validation alert alert-danger" role="alert"></div>
                     <div class="row g-3 mb-3">
                         <div class="col-sm-6">

@@ -1,89 +1,60 @@
-
+@using System.Globalization
 @model NFLPredictions.Models.GamePrediction
 
 @{
     ViewData["Title"] = "Game Prediction";
+    var awayProbability = Math.Round(Model.AwayWinProbability, 1);
+    var homeProbability = 100 - awayProbability;
+    var awayShare = awayProbability.ToString("F1", CultureInfo.InvariantCulture);
 }
 
-<h1>Game Prediction</h1>
+<div class="betting-page prediction-details-page">
+    <header class="betting-page__header">
+        <h1>Game Prediction</h1>
+        <p>@Model.AwayTeamName at @Model.HomeTeamName</p>
+    </header>
 
-@if (User.Identity?.IsAuthenticated != true)
-{
-    <p>
-        <a asp-controller="Account" asp-action="Login"
-           asp-route-returnUrl="@Url.Action("Details", "Predictions", new { id = Model.GameId })">Sign in</a>
-        to save this prediction to your history.
-    </p>
-}
-
-<div class="card shadow-sm mb-4">
-    <div class="card-body">
-        <h2 class="text-center">
-            @Model.AwayTeamName vs. @Model.HomeTeamName
-        </h2>
-
-        <p class="text-center text-muted">
-            Prediction Method: @Model.PredictionMethod
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <p class="prediction-status">
+            <a asp-controller="Account" asp-action="Login" class="matchup-secondary-link"
+               asp-route-returnUrl="@Url.Action("Details", "Predictions", new { id = Model.GameId })">Sign in</a>
+            to save this prediction to your history.
         </p>
+    }
 
-        <hr />
+    <section class="intel-panel mb-4" aria-labelledby="prediction-winner-heading">
+        <h2 id="prediction-winner-heading" class="mb-2">Predicted winner</h2>
+        <p class="prediction-details__winner">@Model.PredictedWinner</p>
 
-        <h3 class="text-center mb-3">
-            Predicted Winner: @Model.PredictedWinner
-        </h3>
-
-        <div class="row text-center">
-            <div class="col-md-6 mb-3">
-                <h4>@Model.AwayTeamName</h4>
-                <h2>@(Model.AwayWinProbability.ToString("F1"))%</h2>
-                <div class="progress">
-                    <div class="progress-bar bg-primary"
-                         role="progressbar"
-                         style="width: @Model.AwayWinProbability%"
-                         aria-valuenow="@Model.AwayWinProbability"
-                         aria-valuemin="0"
-                         aria-valuemax="100">
-                    </div>
+        <div class="prediction-probability">
+            <h3 class="h6 fw-bold">Win probability</h3>
+            <dl class="prediction-probability__values">
+                <div class="prediction-probability__away">
+                    <dt>@Model.AwayTeamName</dt>
+                    <dd>@(awayProbability.ToString("F1"))%</dd>
                 </div>
-            </div>
-
-            <div class="col-md-6 mb-3">
-                <h4>@Model.HomeTeamName</h4>
-                <h2>@(Model.HomeWinProbability.ToString("F1"))%</h2>
-                <div class="progress">
-                    <div class="progress-bar bg-success"
-                         role="progressbar"
-                         style="width: @Model.HomeWinProbability%"
-                         aria-valuenow="@Model.HomeWinProbability"
-                         aria-valuemin="0"
-                         aria-valuemax="100">
-                    </div>
+                <div class="prediction-probability__home text-end">
+                    <dt>@Model.HomeTeamName</dt>
+                    <dd>@(homeProbability.ToString("F1"))%</dd>
                 </div>
-            </div>
+            </dl>
+            <div class="prediction-probability__bar" style="--away-win-share: @(awayShare)%" aria-hidden="true"></div>
         </div>
-    </div>
-</div>
+    </section>
 
-<div class="card shadow-sm mb-4">
-    <div class="card-body">
-        <h3>Why We Made This Prediction</h3>
-
-        <p>
-            The prediction is based on statistical comparisons
-            between both teams.
-        </p>
-
-        <ul>
+    <section class="intel-panel" aria-labelledby="prediction-reasoning-heading">
+        <h2 id="prediction-reasoning-heading">Why the model made this pick</h2>
+        <p class="prediction-form-note">Prediction method &middot; @Model.PredictionMethod</p>
+        <ul class="prediction-reasoning mb-0">
             @foreach (var reason in Model.Reasoning)
             {
                 <li>@reason</li>
             }
         </ul>
+    </section>
+
+    <div class="betting-page__actions">
+        <a asp-controller="Predictions" asp-action="Index" class="btn betting-button--secondary">Back to Upcoming Games</a>
     </div>
 </div>
-
-<a asp-controller="Predictions"
-   asp-action="Index"
-   class="btn btn-secondary">
-    Back to Upcoming Games
-</a>

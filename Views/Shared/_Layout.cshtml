@@ -1,9 +1,24 @@
+@using Microsoft.AspNetCore.Http.Extensions
+@{
+    var request = Context.Request;
+    var pageTitle = $"{ViewData["Title"]} - NFLPredictions";
+    var previewImageUrl = UriHelper.BuildAbsolute(request.Scheme, request.Host, request.PathBase, "/images/brand/social-preview.jpg");
+}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - NFLPredictions</title>
+    <title>@pageTitle</title>
+    <meta property="og:title" content="@pageTitle" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="@request.GetEncodedUrl()" />
+    <meta property="og:image" content="@previewImageUrl" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="NFL Predictions logo on a dark background" />
+    <link rel="icon" href="~/favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48" asp-append-version="true" />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -13,12 +28,12 @@
     <header>
         <nav class="navbar navbar-expand-xl navbar-dark sports-navbar mb-3" aria-label="Main navigation">
             <div class="container-fluid">
-                <a class="navbar-brand"
+                <a class="navbar-brand py-0"
                    asp-area=""
                    asp-controller="Home"
                    asp-action="Index">
-                    <span class="sports-navbar__mark" aria-hidden="true">🏈</span>
-                    NFLPredictions
+                    <img class="sports-navbar__logo" src="~/images/brand/nfl-predictions.png" asp-append-version="true"
+                         alt="NFL Predictions" width="480" height="192" />
                 </a>
 
                 <button class="navbar-toggler"

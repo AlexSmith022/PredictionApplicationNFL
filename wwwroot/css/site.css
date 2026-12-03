@@ -19,6 +19,12 @@ body {
   background-color: #111a17;
 }
 
+.sports-navbar__logo {
+  display: block;
+  width: clamp(8rem, 15vw, 9.5rem);
+  height: auto;
+}
+
 .sports-navbar :focus-visible {
   outline: 2px solid #e9b547;
   outline-offset: 2px;
@@ -65,7 +71,7 @@ body:has(#teamComparisonForm) .navbar-toggler-icon {
   filter: invert(1);
 }
 
-body:has(.admin-page, .login-page, .accuracy-page, .games-page) .navbar-toggler-icon {
+body:has(.admin-page, .login-page, .accuracy-page, .games-page, .comparison-details-page, .prediction-details-page) .navbar-toggler-icon {
   filter: none;
 }
 
@@ -95,7 +101,7 @@ body:has(#teamComparisonForm) footer a {
 
 /* Football-field headers */
 .matchup-hero,
-:is(.admin-page, .login-page, .accuracy-page, .games-page) .betting-page__header {
+:is(.admin-page, .login-page, .accuracy-page, .games-page, .comparison-details-page, .prediction-details-page) .betting-page__header {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -117,7 +123,7 @@ body:has(#teamComparisonForm) footer a {
 }
 
 .matchup-hero::before,
-:is(.admin-page, .login-page, .accuracy-page, .games-page) .betting-page__header::before {
+:is(.admin-page, .login-page, .accuracy-page, .games-page, .comparison-details-page, .prediction-details-page) .betting-page__header::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -539,7 +545,7 @@ body:has(#teamComparisonForm) footer a {
   margin-bottom: 0;
 }
 
-.admin-page .btn-outline-danger {
+:is(.admin-page, .comparison-details-page) .btn-outline-danger {
   --bs-btn-color: #ff9b9b;
   --bs-btn-border-color: #a45d60;
   --bs-btn-hover-color: #251516;
@@ -720,6 +726,7 @@ body:has(#teamComparisonForm) main > a.btn:hover {
 /* Visible keyboard focus on dark pages */
 .betting-page a:focus-visible,
 .betting-page button:focus-visible,
+.comparison-details-page .table-responsive:focus-visible,
 :is(.admin-page, .games-page) :is(input, select, .table-responsive):focus-visible,
 .game-filters :is(a, button, select):focus-visible,
 .login-page input:focus-visible,
@@ -863,6 +870,58 @@ body:has(#teamComparisonForm) main > a.btn:hover {
 
 .prediction-result--incorrect {
   color: #e9b547;
+}
+
+.prediction-details__winner {
+  margin-bottom: 1.5rem;
+  font-size: clamp(1.6rem, 4vw, 2.35rem);
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.prediction-probability {
+  --prediction-away-color: #e9b547;
+  --prediction-home-color: #b9fa56;
+}
+
+.prediction-probability__values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 1rem;
+  margin: 0.75rem 0;
+}
+
+.prediction-probability__values dt {
+  color: #d9e1dc;
+  overflow-wrap: anywhere;
+}
+
+.prediction-probability__values dd {
+  margin: 0.2rem 0 0;
+  font-size: clamp(1.6rem, 4vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.prediction-probability__away dd {
+  color: var(--prediction-away-color);
+}
+
+.prediction-probability__home dd {
+  color: var(--prediction-home-color);
+}
+
+.prediction-probability__bar {
+  height: 0.9rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+    var(--prediction-away-color) 0 var(--away-win-share),
+    var(--prediction-home-color) var(--away-win-share) 100%);
+}
+
+.prediction-reasoning li + li {
+  margin-top: 0.4rem;
 }
 
 .login-page {
