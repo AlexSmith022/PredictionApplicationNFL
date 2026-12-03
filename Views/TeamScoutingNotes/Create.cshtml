@@ -1,0 +1,28 @@
+@model NFLPredictions.Models.TeamScoutingNote
+
+@{
+    ViewData["Title"] = "Add Scouting Note";
+}
+
+<div class="betting-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">TEAM SCOUTING</p>
+        <h1>Add a Scouting Note</h1>
+        <p>Record an observation about a team’s strengths, weaknesses, or recent form.</p>
+    </header>
+
+    <form asp-action="Create"
+          method="post"
+          class="scouting-form-panel">
+        @Html.AntiForgeryToken()
+
+        <!-- Reuse the shared team, title, and note fields. -->
+        <partial name="_Form" model="Model" />
+
+        <button type="submit" class="btn betting-button">Save Note</button>
+
+        <a asp-action="Index" class="btn betting-button--secondary">
+            Cancel
+        </a>
+    </form>
+</div>

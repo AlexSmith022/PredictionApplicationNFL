@@ -89,31 +89,26 @@ body:has(#teamComparisonForm) footer a {
   box-shadow: 0 1rem 3rem rgb(10 20 16 / 18%);
 }
 
-/* Football-field headers */
-.matchup-hero,
-.admin-page .betting-page__header {
+/* Home page hero */
+.matchup-hero {
   position: relative;
   isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
   overflow: hidden;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  border: 1px solid #35433d;
+  border-top: 4px solid #b9fa56;
+  border-radius: 0.75rem;
   background:
     linear-gradient(90deg, transparent 49.8%, rgb(255 255 255 / 7%) 50%, transparent 50.2%),
     radial-gradient(ellipse at 15% 0%, rgb(163 255 18 / 13%), transparent 38%),
     linear-gradient(125deg, #111d1a, #15271f 58%, #1b3026);
 }
 
-.matchup-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
-  gap: clamp(2rem, 5vw, 4rem);
-  align-items: center;
-  padding: clamp(1.5rem, 5vw, 4rem);
-  border: 1px solid #35433d;
-  border-top: 4px solid #b9fa56;
-  border-radius: 0.75rem;
-}
-
-.matchup-hero::before,
-.admin-page .betting-page__header::before {
+.matchup-hero::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -187,8 +182,7 @@ body:has(#teamComparisonForm) footer a {
   text-transform: uppercase;
 }
 
-.matchup-button:hover,
-.admin-page .matchup-button:focus-visible {
+.matchup-button:hover {
   border-color: #d0ff8b;
   color: #101710;
   background: #d0ff8b;
@@ -436,7 +430,7 @@ body:has(#teamComparisonForm) footer a {
   margin: 0;
 }
 
-/* Tables in the sports theme */
+/* Saved-comparisons table */
 .betting-table {
   --bs-table-bg: #111a17;
   --bs-table-color: #f4f7f5;
@@ -527,72 +521,6 @@ body:has(#teamComparisonForm) footer a {
 
 .betting-page__actions {
   margin-top: 1.25rem;
-}
-
-/* Admin workflow */
-body:has(.admin-page) .navbar-toggler-icon {
-  filter: none;
-}
-
-.admin-page .betting-table {
-  min-width: 35rem;
-  margin-bottom: 0;
-}
-
-.admin-page .btn-outline-danger {
-  --bs-btn-color: #ff9b9b;
-  --bs-btn-border-color: #a45d60;
-  --bs-btn-hover-color: #251516;
-  --bs-btn-hover-bg: #ff9b9b;
-  --bs-btn-hover-border-color: #ff9b9b;
-  --bs-btn-active-color: #251516;
-  --bs-btn-active-bg: #ffb4b4;
-  --bs-btn-active-border-color: #ffb4b4;
-}
-
-.admin-page .btn-danger {
-  --bs-btn-color: #251516;
-  --bs-btn-bg: #ff9b9b;
-  --bs-btn-border-color: #ff9b9b;
-  --bs-btn-hover-color: #251516;
-  --bs-btn-hover-bg: #ffb4b4;
-  --bs-btn-hover-border-color: #ffb4b4;
-  --bs-btn-active-color: #251516;
-  --bs-btn-active-bg: #ffb4b4;
-  --bs-btn-active-border-color: #ffb4b4;
-}
-
-/* Admin dashboard */
-.admin-dashboard .matchup-hero__content {
-  container-type: inline-size;
-}
-
-.admin-dashboard .matchup-hero h1 {
-  font-size: clamp(2.1rem, 11cqi, 4.25rem);
-}
-
-.admin-week {
-  margin-bottom: 0.75rem;
-  padding: 1rem;
-  border: 1px solid #38443d;
-  border-radius: 0.5rem;
-  background: linear-gradient(145deg, #17211c, #111a16);
-}
-
-.admin-week:last-child {
-  margin-bottom: 0;
-}
-
-.admin-week__title {
-  margin: 0;
-  color: #fff;
-  font-size: 1.05rem;
-  font-weight: 850;
-}
-
-.admin-week__count {
-  color: #c2ccc5;
-  font-size: 0.85rem;
 }
 
 /* Compare Teams form */
@@ -720,7 +648,6 @@ body:has(#teamComparisonForm) main > a.btn:hover {
 /* Visible keyboard focus on dark pages */
 .betting-page a:focus-visible,
 .betting-page button:focus-visible,
-.admin-page :is(input, select, .table-responsive):focus-visible,
 #teamComparisonForm a:focus-visible,
 #teamComparisonForm button:focus-visible,
 #teamComparisonForm select:focus-visible,
@@ -861,4 +788,73 @@ body:has(#teamComparisonForm) main > a.btn:hover {
 .account-panel :is(a, button, input):focus-visible {
   outline: 2px solid #154985;
   outline-offset: 2px;
+}
+
+/* Scouting note forms and details use the home page theme. */
+.scouting-form-panel,
+.scouting-note-panel {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid #35433d;
+  border-top: 4px solid #b9fa56;
+  border-radius: 0.75rem;
+  color: #f4f7f5;
+  background: linear-gradient(145deg, #17211c, #111a16);
+}
+
+.scouting-form-panel .form-label {
+  color: #f4f7f5;
+  font-weight: 800;
+}
+
+.scouting-form-panel .form-control,
+.scouting-form-panel .form-select {
+  border-color: #49574e;
+  color: #f4f7f5;
+  background-color: #111a17;
+}
+
+.scouting-form-panel .form-control:focus,
+.scouting-form-panel .form-select:focus {
+  border-color: #b9fa56;
+  color: #fff;
+  background-color: #111a17;
+  box-shadow: 0 0 0 0.2rem rgb(185 250 86 / 20%);
+}
+
+.scouting-form-panel textarea {
+  min-height: 10rem;
+}
+
+.scouting-note-panel h2 {
+  color: #fff;
+}
+
+.scouting-note-panel__date {
+  color: #aab7ae;
+  font-size: 0.85rem;
+}
+
+.scouting-note-content {
+  color: #d9e1dc;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.scouting-status {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #526343;
+  border-radius: 0.4rem;
+  color: #e6ece8;
+  background: #17211c;
+}
+
+.scouting-validation:empty {
+  display: none;
+}
+
+.scouting-form-panel .text-danger,
+.scouting-validation {
+  color: #f1cccc !important;
 }
