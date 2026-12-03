@@ -8,6 +8,7 @@ using NFLPredictions.Models;
 
 namespace NFLPredictions.Controllers.Api
 {
+    /// <summary>Manages saved predictions belonging to the signed-in account.</summary>
     [ApiController]
     [Route("api/predictions")]
     [Authorize]
@@ -15,12 +16,14 @@ namespace NFLPredictions.Controllers.Api
     {
         private readonly ApplicationDbContext _context;
 
+        /// <summary>Uses the database to load and save account predictions.</summary>
+        /// <param name="context">The database context used by this component.</param>
         public PredictionsApiController(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        // Read the signed-in user's saved predictions with their game and team names.
+        /// <summary>Read the signed-in user's saved predictions with their game and team names.</summary>
         [HttpGet]
         public async Task<ActionResult<IEnumerable<PredictionResponse>>> GetAll()
         {
@@ -36,7 +39,8 @@ namespace NFLPredictions.Controllers.Api
             return Ok(predictions.Select(ToResponse));
         }
 
-        // Read one saved prediction by its database ID.
+        /// <summary>Read one saved prediction by its database ID.</summary>
+        /// <param name="id">The saved prediction's database ID.</param>
         [HttpGet("{id:int}")]
         public async Task<ActionResult<PredictionResponse>> GetById(int id)
         {
@@ -56,7 +60,8 @@ namespace NFLPredictions.Controllers.Api
             return Ok(ToResponse(prediction));
         }
 
-        // Create a prediction for an existing game.
+        /// <summary>Saves a prediction for an existing game under the signed-in account.</summary>
+        /// <param name="request">The matchup, pick, probabilities, and method submitted in the request.</param>
         [HttpPost]
         public async Task<ActionResult<PredictionResponse>> Create(
             PredictionRequest request)
@@ -95,7 +100,9 @@ namespace NFLPredictions.Controllers.Api
                 ToResponse(prediction));
         }
 
-        // Update a prediction that has not yet been scored.
+        /// <summary>Updates a saved prediction whose result has yet to be recorded.</summary>
+        /// <param name="id">The saved prediction's database ID.</param>
+        /// <param name="request">The matchup, pick, probabilities, and method submitted in the request.</param>
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(
             int id,
@@ -144,7 +151,8 @@ namespace NFLPredictions.Controllers.Api
             return NoContent();
         }
 
-        // Delete one saved prediction without deleting its game.
+        /// <summary>Delete one saved prediction without deleting its game.</summary>
+        /// <param name="id">The saved prediction's database ID.</param>
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
@@ -161,16 +169,19 @@ namespace NFLPredictions.Controllers.Api
             return NoContent();
         }
 
+        /// <summary>The ID of the signed-in account.</summary>
         private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)
             ?? throw new InvalidOperationException("The signed-in account has no user identifier.");
 
+        /// <summary>Builds the query for records owned by the signed-in account.</summary>
         private IQueryable<PredictionRecord> OwnedPredictions()
         {
             var userId = CurrentUserId;
             return _context.PredictionRecords.Where(prediction => prediction.UserId == userId);
         }
 
-        // Load the selected game and both teams for validation and API responses.
+        /// <summary>Load the selected game and both teams for validation and API responses.</summary>
+        /// <param name="gameId">The database ID of the game.</param>
         private Task<NflGame?> GetGameAsync(int gameId)
         {
             return _context.Games
@@ -179,7 +190,9 @@ namespace NFLPredictions.Controllers.Api
                 .FirstOrDefaultAsync(game => game.Id == gameId);
         }
 
-        // Ensure the selected winner belongs to the game and probabilities total 100%.
+        /// <summary>Ensure the selected winner belongs to the game and probabilities total 100%.</summary>
+        /// <param name="game">The game being read, validated, or updated.</param>
+        /// <param name="request">The matchup, pick, probabilities, and method submitted in the request.</param>
         private static string? ValidatePrediction(
             NflGame game,
             PredictionRequest request)
@@ -210,7 +223,8 @@ namespace NFLPredictions.Controllers.Api
             return null;
         }
 
-        // Return prediction fields without exposing EF tracking details.
+        /// <summary>Return prediction fields without exposing EF tracking details.</summary>
+        /// <param name="prediction">The saved prediction to represent in the response.</param>
         private static PredictionResponse ToResponse(
             PredictionRecord prediction)
         {
@@ -228,28 +242,43 @@ namespace NFLPredictions.Controllers.Api
         }
     }
 
-    // Fields accepted when creating or updating a prediction.
+    /// <summary>Fields accepted when creating or updating a prediction.</summary>
     public sealed class PredictionRequest
     {
+        /// <summary>The game's database ID.</summary>
         [Range(1, int.MaxValue)]
         public int GameId { get; set; }
 
+        /// <summary>The name of the team picked to win.</summary>
         [Required]
         [StringLength(100)]
         public string PredictedWinner { get; set; } = string.Empty;
 
+        /// <summary>The home team's estimated chance to win on a 0 to 100 scale.</summary>
         [Range(0, 100)]
         public double HomeWinProbability { get; set; }
 
+        /// <summary>The visiting team's estimated chance to win on a 0 to 100 scale.</summary>
         [Range(0, 100)]
         public double AwayWinProbability { get; set; }
 
+        /// <summary>The name of the method used to make the prediction.</summary>
         [Required]
         [StringLength(100)]
         public string PredictionMethod { get; set; } = "Weighted Formula";
     }
 
-    // Fields returned by the prediction API.
+    /// <summary>Fields returned by the prediction API.</summary>
+    /// <param name="Id">The database ID.</param>
+    /// <param name="GameId">The game's database ID.</param>
+    /// <param name="AwayTeam">The visiting team.</param>
+    /// <param name="HomeTeam">The team playing at home.</param>
+    /// <param name="PredictedWinner">The name of the team picked to win.</param>
+    /// <param name="HomeWinProbability">The home team's estimated chance to win on a 0 to 100 scale.</param>
+    /// <param name="AwayWinProbability">The visiting team's estimated chance to win on a 0 to 100 scale.</param>
+    /// <param name="PredictionMethod">The name of the method used to make the prediction.</param>
+    /// <param name="CreatedAt">The UTC time when the record was created.</param>
+    /// <param name="WasCorrect">Whether the saved pick was correct, or null until it has been scored.</param>
     public sealed record PredictionResponse(
         int Id,
         int GameId,

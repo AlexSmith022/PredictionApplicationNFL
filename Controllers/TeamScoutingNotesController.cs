@@ -8,19 +8,21 @@ using NFLPredictions.Models;
 
 namespace NFLPredictions.Controllers
 {
-    // Only signed-in users can manage scouting notes.
+    /// <summary>Displays and manages private team notes for the signed-in account.</summary>
     [Authorize]
     public class TeamScoutingNotesController : Controller
     {
         private readonly ApplicationDbContext _context;
 
+        /// <summary>Uses the database for accounts' scouting notes.</summary>
+        /// <param name="context">The database context used by this component.</param>
         public TeamScoutingNotesController(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        // Show all notes owned by the signed-in user.
-        // An optional team ID filters the list to one team.
+        /// <summary>Show all notes owned by the signed-in user. An optional team ID filters the list to one team.</summary>
+        /// <param name="teamId">The database ID of the selected team.</param>
         public async Task<IActionResult> Index(int? teamId)
         {
             var notes = await OwnedNotes()
@@ -33,7 +35,8 @@ namespace NFLPredictions.Controllers
             return View(notes);
         }
 
-        // Show one note, only if the signed-in user owns it.
+        /// <summary>Show one note, only if the signed-in user owns it.</summary>
+        /// <param name="id">The scouting note's database ID.</param>
         public async Task<IActionResult> Details(int id)
         {
             var scoutingNote = await OwnedNotes()
@@ -49,7 +52,8 @@ namespace NFLPredictions.Controllers
             return View(scoutingNote);
         }
 
-        // Display the form for creating a note.
+        /// <summary>Display the form for creating a note.</summary>
+        /// <param name="teamId">The database ID of the selected team.</param>
         [HttpGet]
         public async Task<IActionResult> Create(int? teamId)
         {
@@ -61,7 +65,8 @@ namespace NFLPredictions.Controllers
             });
         }
 
-        // Save a new note and assign its owner from the signed-in account.
+        /// <summary>Save a new note and assign its owner from the signed-in account.</summary>
+        /// <param name="form">The team, title, and text submitted by the note form.</param>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
@@ -102,7 +107,8 @@ namespace NFLPredictions.Controllers
                 new { teamId = form.TeamId });
         }
 
-        // Display the edit form for a note owned by the signed-in user.
+        /// <summary>Display the edit form for a note owned by the signed-in user.</summary>
+        /// <param name="id">The scouting note's database ID.</param>
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -119,7 +125,9 @@ namespace NFLPredictions.Controllers
             return View(scoutingNote);
         }
 
-        // Update a note while keeping its owner and creation date unchanged.
+        /// <summary>Update a note while keeping its owner and creation date unchanged.</summary>
+        /// <param name="id">The scouting note's database ID.</param>
+        /// <param name="submittedNote">The team, title, and text submitted by the note form.</param>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
@@ -174,7 +182,8 @@ namespace NFLPredictions.Controllers
                 new { teamId = existingNote.TeamId });
         }
 
-        // Display the delete confirmation for an owned note.
+        /// <summary>Display the delete confirmation for an owned note.</summary>
+        /// <param name="id">The scouting note's database ID.</param>
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
@@ -191,7 +200,8 @@ namespace NFLPredictions.Controllers
             return View(scoutingNote);
         }
 
-        // Delete a note only if it belongs to the signed-in user.
+        /// <summary>Delete a note only if it belongs to the signed-in user.</summary>
+        /// <param name="id">The scouting note's database ID.</param>
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -216,14 +226,15 @@ namespace NFLPredictions.Controllers
                 new { teamId });
         }
 
-        // Limit every note query to the current user's notes.
+        /// <summary>Limit every note query to the current user's notes.</summary>
         private IQueryable<TeamScoutingNote> OwnedNotes()
         {
             return _context.TeamScoutingNotes
                 .Where(item => item.UserId == CurrentUserId);
         }
 
-        // Load teams for the dropdown and select the requested team.
+        /// <summary>Load teams for the dropdown and select the requested team.</summary>
+        /// <param name="selectedTeamId">The team to preselect in the dropdown.</param>
         private async Task LoadTeamsAsync(int? selectedTeamId = null)
         {
             var teams = await _context.Teams
@@ -239,6 +250,7 @@ namespace NFLPredictions.Controllers
         }
 
         // Get the signed-in user's Identity ID.
+        /// <summary>The ID of the signed-in account.</summary>
         private string CurrentUserId =>
             User.FindFirstValue(ClaimTypes.NameIdentifier)
             ?? throw new InvalidOperationException(

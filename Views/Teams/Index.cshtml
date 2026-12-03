@@ -12,6 +12,10 @@
     </header>
 
     <div class="betting-page__actions mb-3">
+        @if (User.IsInRole(NFLPredictions.Data.ApplicationRoles.Admin))
+        {
+            <a asp-action="Create" class="btn betting-button">Add Team</a>
+        }
         <a asp-controller="TeamScoutingNotes" asp-action="Index" class="btn betting-button">My Scouting Notes</a>
         <a asp-controller="TeamScoutingNotes" asp-action="Create" class="btn betting-button--secondary">Add a Scouting Note</a>
     </div>
@@ -39,7 +43,7 @@
                 @foreach (var team in Model)
                 {
                     <tr>
-                        <td>@team.TeamName (@team.Abbreviation)</td>
+                        <td><a asp-action="Details" asp-route-id="@team.TeamId">@team.TeamName (@team.Abbreviation)</a></td>
                         <td>@team.GamesPlayed</td>
                         <td>@team.Wins-@team.Losses-@team.Ties</td>
                         <td>@team.WinningPercentage.ToString("P1")</td>

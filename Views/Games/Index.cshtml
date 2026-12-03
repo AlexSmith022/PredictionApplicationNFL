@@ -2,13 +2,6 @@
 
 @{
     ViewData["Title"] = "NFL Games";
-    var sortValues = new Dictionary<string, string>();
-    Model.Sort.AddRouteValues(sortValues);
-    var routeValues = Model.Filters.Selection.ToRouteValues();
-    var filterForm = new GameFilterForm(Model.Filters, sortValues);
-    var matchupCount = Model.Games.Count;
-    GameSortHeader Header(GameSortColumn column, string label, string? sortLabel = null) =>
-        new(label, column, Model.Sort, routeValues, SortLabel: sortLabel);
 }
 
 <div class="betting-page games-page">
@@ -18,62 +11,12 @@
         <p>See kickoff times and final scores. Filter games by team, season, or week.</p>
     </header>
 
-    <partial name="_GameFilters" model="filterForm" />
-
-    <p class="text-body-secondary fw-semibold mb-3">@matchupCount @(matchupCount == 1 ? "matchup" : "matchups")</p>
-
-    @if (matchupCount == 0)
-    {
-        <div class="betting-empty" role="status">
-            <p>No games match these filters.</p>
-        </div>
-    }
-    else
-    {
-        <div class="table-responsive" tabindex="0" role="region" aria-label="NFL games">
-            <table class="table betting-table align-middle mb-0">
-                <thead>
-                    <tr>
-                        <partial name="_GameSortHeader" model='@Header(GameSortColumn.Date, "Date")' />
-                        <partial name="_GameSortHeader" model='@Header(GameSortColumn.Season, "Season")' />
-                        <partial name="_GameSortHeader" model='@Header(GameSortColumn.Week, "Week")' />
-                        <partial name="_GameSortHeader" model='@Header(GameSortColumn.AwayTeam, "Away Team")' />
-                        <partial name="_GameSortHeader" model='@Header(GameSortColumn.HomeTeam, "Home Team")' />
-                        <partial name="_GameSortHeader" model='@Header(GameSortColumn.Status, "Status")' />
-                        <partial name="_GameSortHeader" model='@Header(GameSortColumn.Score, "Score", "total points")' />
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var game in Model.Games)
-                    {
-                        var kickoff = game.Date.ToLocalTime();
-                        var status = string.IsNullOrWhiteSpace(game.Status) ? game.StatusState : game.Status;
-                        <tr>
-                            <td class="text-nowrap">
-                                <time datetime="@(kickoff.ToString("O"))">
-                                    <span class="d-block fw-semibold">@(kickoff.ToString("MMM dd, yyyy"))</span>
-                                    <span class="small text-body-secondary">@(kickoff.ToString("h:mm tt"))</span>
-                                </time>
-                            </td>
-                            <td>@game.Season</td>
-                            <td><span class="badge games-week-badge">Week @game.Week</span></td>
-                            <td>@game.AwayTeam.Name</td>
-                            <td>@game.HomeTeam.Name</td>
-                            <td><span class="badge games-status-badge">@(string.IsNullOrWhiteSpace(status) ? "Unknown" : status)</span></td>
-                            <td class="text-nowrap">
-                                @if (game.HomeTeamScore.HasValue && game.AwayTeamScore.HasValue)
-                                {
-                                    @($"{game.AwayTeamScore} - {game.HomeTeamScore}")
-                                }
-                                else
-                                {
-                                    <span>—</span>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
+    <p id="schedule-status" class="visually-hidden mb-0" role="status"></p>
+    <div id="schedule">
+        <partial name="_Schedule" model="Model" />
+    </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/schedule.js" asp-append-version="true"></script>
+}

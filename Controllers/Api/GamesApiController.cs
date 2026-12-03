@@ -7,18 +7,24 @@ using NFLPredictions.Models;
 
 namespace NFLPredictions.Controllers.Api
 {
+    /// <summary>Reads the schedule and manages game records through the API.</summary>
     [ApiController]
     [Route("api/games")]
     public class GamesApiController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
 
+        /// <summary>Uses the game database for API requests.</summary>
+        /// <param name="context">The database context used by this component.</param>
         public GamesApiController(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        // Read all games, including the names of their two teams.
+        /// <summary>Lists games and both team names using the requested filters and sort order.</summary>
+        /// <param name="filters">The requested game filters.</param>
+        /// <param name="sort">The selected sort column and direction, or the column alone when direction is supplied separately.</param>
+        /// <param name="descending">Whether to sort from highest to lowest.</param>
         [HttpGet]
         public async Task<ActionResult<IEnumerable<GameResponse>>> GetAll(
             [FromQuery] GameFilters filters, GameSortColumn sort = GameSortColumn.Date, bool descending = false)
@@ -35,7 +41,8 @@ namespace NFLPredictions.Controllers.Api
             return Ok(games.Select(ToResponse));
         }
 
-        // Read one game by its database ID.
+        /// <summary>Read one game by its database ID.</summary>
+        /// <param name="id">The game's database ID.</param>
         [HttpGet("{id:int}")]
         public async Task<ActionResult<GameResponse>> GetById(int id)
         {
@@ -53,7 +60,8 @@ namespace NFLPredictions.Controllers.Api
             return Ok(ToResponse(game));
         }
 
-        // Create a game after confirming both teams exist.
+        /// <summary>Create a game after confirming both teams exist.</summary>
+        /// <param name="request">The game fields submitted in the request.</param>
         [HttpPost]
         public async Task<ActionResult<GameResponse>> Create(GameRequest request)
         {
@@ -97,7 +105,9 @@ namespace NFLPredictions.Controllers.Api
                 ToResponse(savedGame));
         }
 
-        // Update a game's details and its home or away team.
+        /// <summary>Update a game's details and its home or away team.</summary>
+        /// <param name="id">The game's database ID.</param>
+        /// <param name="request">The game fields submitted in the request.</param>
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, GameRequest request)
         {
@@ -136,7 +146,8 @@ namespace NFLPredictions.Controllers.Api
             return NoContent();
         }
 
-        // Delete a game. Its prediction records are deleted by the configured cascade rule.
+        /// <summary>Delete a game. Its prediction records are deleted by the configured cascade rule.</summary>
+        /// <param name="id">The game's database ID.</param>
         [Authorize(Roles = ApplicationRoles.Admin)]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
@@ -154,7 +165,8 @@ namespace NFLPredictions.Controllers.Api
             return NoContent();
         }
 
-        // Return upcoming games, optionally filtered by one team.
+        /// <summary>Return upcoming games, optionally filtered by one team.</summary>
+        /// <param name="teamId">The database ID of the selected team.</param>
         [HttpGet("upcoming")]
         public async Task<IActionResult> GetUpcomingGames([FromQuery] int? teamId)
         {
@@ -190,7 +202,9 @@ namespace NFLPredictions.Controllers.Api
             return Ok(games);
         }
 
-        // Check that the home and away teams are different and both exist.
+        /// <summary>Check that the home and away teams are different and both exist.</summary>
+        /// <param name="homeTeamId">The home team's database ID.</param>
+        /// <param name="awayTeamId">The visiting team's database ID.</param>
         private async Task<ConflictObjectResult?> ValidateTeams(int homeTeamId, int awayTeamId)
         {
             if (homeTeamId == awayTeamId)
@@ -209,7 +223,9 @@ namespace NFLPredictions.Controllers.Api
             return null;
         }
 
-        // Copy editable request fields onto a game entity.
+        /// <summary>Copy editable request fields onto a game entity.</summary>
+        /// <param name="game">The game being read, validated, or updated.</param>
+        /// <param name="request">The game fields submitted in the request.</param>
         private static void ApplyRequest(NflGame game, GameRequest request)
         {
             game.BallDontLieId = request.BallDontLieId;
@@ -225,7 +241,8 @@ namespace NFLPredictions.Controllers.Api
             game.AwayTeamId = request.AwayTeamId;
         }
 
-        // Return game fields and team names without serializing EF navigation properties.
+        /// <summary>Return game fields and team names without serializing EF navigation properties.</summary>
+        /// <param name="game">The game being read, validated, or updated.</param>
         private static GameResponse ToResponse(NflGame game)
         {
             return new GameResponse(
@@ -246,42 +263,67 @@ namespace NFLPredictions.Controllers.Api
         }
     }
 
-    // Fields accepted when creating or updating a game.
+    /// <summary>Fields accepted when creating or updating a game.</summary>
     public sealed class GameRequest
     {
+        /// <summary>The ID assigned by BALLDONTLIE.</summary>
         [Range(1, int.MaxValue)]
         public int BallDontLieId { get; set; }
 
+        /// <summary>The year in which the NFL season began.</summary>
         [Range(1900, 2200)]
         public int Season { get; set; }
 
+        /// <summary>The NFL week number.</summary>
         [Range(1, 22)]
         public int Week { get; set; }
 
+        /// <summary>The scheduled kickoff time.</summary>
         public DateTimeOffset Date { get; set; }
 
+        /// <summary>The status text shown to users.</summary>
         [Required, StringLength(100)]
         public string Status { get; set; } = string.Empty;
 
+        /// <summary>The short game state used to identify finished games.</summary>
         [Required, StringLength(50)]
         public string StatusState { get; set; } = string.Empty;
 
+        /// <summary>Whether the game is part of the playoffs.</summary>
         public bool Postseason { get; set; }
 
+        /// <summary>The recorded home score, if available.</summary>
         [Range(0, 100)]
         public int? HomeTeamScore { get; set; }
 
+        /// <summary>The recorded away score, if available.</summary>
         [Range(0, 100)]
         public int? AwayTeamScore { get; set; }
 
+        /// <summary>The home team's database ID.</summary>
         [Range(1, int.MaxValue)]
         public int HomeTeamId { get; set; }
 
+        /// <summary>The visiting team's database ID.</summary>
         [Range(1, int.MaxValue)]
         public int AwayTeamId { get; set; }
     }
 
-    // Fields returned by the game API.
+    /// <summary>Fields returned by the game API.</summary>
+    /// <param name="Id">The database ID.</param>
+    /// <param name="BallDontLieId">The ID assigned by BALLDONTLIE.</param>
+    /// <param name="Season">The year in which the NFL season began.</param>
+    /// <param name="Week">The NFL week number.</param>
+    /// <param name="Date">The scheduled kickoff time.</param>
+    /// <param name="Status">The status text shown to users.</param>
+    /// <param name="StatusState">The short game state used to identify finished games.</param>
+    /// <param name="Postseason">Whether the game is part of the playoffs.</param>
+    /// <param name="HomeTeamScore">The recorded home score, if available.</param>
+    /// <param name="AwayTeamScore">The recorded away score, if available.</param>
+    /// <param name="HomeTeamId">The home team's database ID.</param>
+    /// <param name="HomeTeam">The team playing at home.</param>
+    /// <param name="AwayTeamId">The visiting team's database ID.</param>
+    /// <param name="AwayTeam">The visiting team.</param>
     public sealed record GameResponse(
         int Id,
         int BallDontLieId,

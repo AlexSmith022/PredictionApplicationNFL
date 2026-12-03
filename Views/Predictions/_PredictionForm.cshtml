@@ -55,13 +55,13 @@
 </fieldset>
 
 <script>
-    // Update the two winner choices when the selected game changes.
     const predictionGameSelect = document.getElementById("GameId");
     const homeWinnerInput = document.getElementById("predictedHome");
     const awayWinnerInput = document.getElementById("predictedAway");
     const homeTeamLabel = document.getElementById("homeTeamLabel");
     const awayTeamLabel = document.getElementById("awayTeamLabel");
 
+    /** Reads the selected game's team names from its option and resets both winner choices. */
     predictionGameSelect.addEventListener("change", function () {
         const selectedOption =
             predictionGameSelect.options[predictionGameSelect.selectedIndex];

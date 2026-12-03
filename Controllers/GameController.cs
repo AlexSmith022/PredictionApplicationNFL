@@ -7,16 +7,22 @@ using NFLPredictions.Models;
 
 namespace NFLPredictions.Controllers
 {
+    /// <summary>Displays the schedule and handles the game forms.</summary>
     public class GamesController : Controller
     {
         private readonly ApplicationDbContext _context;
 
+        /// <summary>Uses the database for schedule pages and game forms.</summary>
+        /// <param name="context">The database context used by this component.</param>
         public GamesController(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        // List games and load the teams used by the filter.
+        /// <summary>List games and load the teams used by the filter.</summary>
+        /// <param name="filters">The requested game filters.</param>
+        /// <param name="sort">The selected sort column and direction, or the column alone when direction is supplied separately.</param>
+        /// <param name="descending">Whether to sort from highest to lowest.</param>
         public async Task<IActionResult> Index(
             GameFilters filters, GameSortColumn sort = GameSortColumn.Date, bool descending = false)
         {
@@ -35,10 +41,16 @@ namespace NFLPredictions.Controllers
                 .OrderGames(tableSort)
                 .ToListAsync();
 
-            return View(new GamesIndexViewModel(games, await _context.LoadFilterOptionsAsync(filters), tableSort));
+            var model = new GamesIndexViewModel(games, await _context.LoadFilterOptionsAsync(filters), tableSort);
+
+            Response.Headers.Append("Vary", "X-Requested-With");
+            return Request.Headers["X-Requested-With"] == "XMLHttpRequest"
+                ? PartialView("_Schedule", model)
+                : View(model);
         }
 
-        // Show one game's details.
+        /// <summary>Show one game's details.</summary>
+        /// <param name="id">The game's database ID.</param>
         public async Task<IActionResult> Details(int id)
         {
             var game = await GetGameWithTeamsAsync(id);
@@ -46,7 +58,7 @@ namespace NFLPredictions.Controllers
             return game == null ? NotFound() : View(game);
         }
 
-        // Show the form for adding a game.
+        /// <summary>Show the form for adding a game.</summary>
         [HttpGet]
         public async Task<IActionResult> Create()
         {
@@ -54,7 +66,8 @@ namespace NFLPredictions.Controllers
             return View(new NflGame { Date = DateTimeOffset.Now });
         }
 
-        // Save a new game.
+        /// <summary>Save a new game.</summary>
+        /// <param name="game">The game being read, validated, or updated.</param>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
@@ -75,7 +88,8 @@ namespace NFLPredictions.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Show the form for editing a game.
+        /// <summary>Show the form for editing a game.</summary>
+        /// <param name="id">The game's database ID.</param>
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -90,7 +104,9 @@ namespace NFLPredictions.Controllers
             return View(game);
         }
 
-        // Save changes to a game.
+        /// <summary>Save changes to a game.</summary>
+        /// <param name="id">The game's database ID.</param>
+        /// <param name="submittedGame">The game fields submitted by the edit form.</param>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
@@ -134,7 +150,9 @@ namespace NFLPredictions.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Confirm deletion before removing a game and its saved predictions.
+        /// <summary>Confirm deletion before removing a game and its saved predictions.</summary>
+        /// <param name="id">The game's database ID.</param>
+        /// <param name="returnUrl">The requested page to return to after the action.</param>
         [Authorize(Roles = ApplicationRoles.Admin)]
         [HttpGet]
         public async Task<IActionResult> Delete(int id, string? returnUrl)
@@ -145,6 +163,9 @@ namespace NFLPredictions.Controllers
             return game == null ? NotFound() : View(game);
         }
 
+        /// <summary>Deletes the game and lets the database remove its saved predictions.</summary>
+        /// <param name="id">The game's database ID.</param>
+        /// <param name="returnUrl">The requested page to return to after the action.</param>
         [Authorize(Roles = ApplicationRoles.Admin)]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
@@ -166,7 +187,9 @@ namespace NFLPredictions.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Keep the home and away team dropdowns available in both forms.
+        /// <summary>Keep the home and away team dropdowns available in both forms.</summary>
+        /// <param name="homeTeamId">The home team's database ID.</param>
+        /// <param name="awayTeamId">The visiting team's database ID.</param>
         private async Task LoadTeamsAsync(
             int? homeTeamId = null,
             int? awayTeamId = null)
@@ -183,7 +206,9 @@ namespace NFLPredictions.Controllers
                 teams, "Id", "Name", awayTeamId);
         }
 
-        // Check that each selected team exists and the teams are different.
+        /// <summary>Checks for two distinct existing teams and a unique external game ID.</summary>
+        /// <param name="game">The game being read, validated, or updated.</param>
+        /// <param name="gameId">The database ID of the game.</param>
         private async Task ValidateGameAsync(NflGame game, int? gameId = null)
         {
             if (game.HomeTeamId == game.AwayTeamId)
@@ -216,7 +241,8 @@ namespace NFLPredictions.Controllers
             }
         }
 
-        // Load a game together with both team names for display pages.
+        /// <summary>Load a game together with both team names for display pages.</summary>
+        /// <param name="id">The game's database ID.</param>
         private Task<NflGame?> GetGameWithTeamsAsync(int id)
         {
             return _context.Games

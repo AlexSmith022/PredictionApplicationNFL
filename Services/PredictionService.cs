@@ -5,11 +5,15 @@ using NFLPredictions.Models;
 
 namespace NFLPredictions.Services
 {
+    /// <summary>Calculates game forecasts and scores predictions against final results.</summary>
     public class PredictionService
     {
         private readonly ApplicationDbContext _context;
         private readonly TeamStatisticsService _statisticsService;
 
+        /// <summary>Uses the local games and team statistics to produce forecasts.</summary>
+        /// <param name="context">The database context used by this component.</param>
+        /// <param name="statisticsService">The service that calculates team statistics.</param>
         public PredictionService(
             ApplicationDbContext context,
             TeamStatisticsService statisticsService)
@@ -18,6 +22,10 @@ namespace NFLPredictions.Services
             _statisticsService = statisticsService;
         }
 
+        /// <summary>Forecasts a game's winner and saves the forecast when an account ID is supplied.</summary>
+        /// <param name="gameId">The database ID of the game.</param>
+        /// <param name="userId">The account to save the forecast for, or null to calculate it without saving.</param>
+        /// <exception cref="InvalidOperationException">The game or its statistics are unavailable.</exception>
         public async Task<GamePrediction> GetPredictionAsync(int gameId, string? userId)
         {
             // Find the selected game and its two teams.
@@ -180,7 +188,8 @@ namespace NFLPredictions.Services
             return prediction;
         }
 
-        // Updates saved predictions when their games have finished.
+        /// <summary>Updates saved predictions when their games have finished.</summary>
+        /// <param name="userId">The ID of the account whose predictions are being handled.</param>
         public async Task<int> UpdateCompletedPredictionsAsync(string userId)
         {
             var pendingPredictions = await _context.PredictionRecords
@@ -213,6 +222,10 @@ namespace NFLPredictions.Services
             return updatedCount;
         }
 
+        /// <summary>Summarizes saved picks and backtests the model using earlier games.</summary>
+        /// <param name="userId">The ID of the account whose predictions are being handled.</param>
+        /// <param name="season">The NFL season year.</param>
+        /// <param name="week">The week within the NFL season.</param>
         public async Task<PredictionAccuracyViewModel> GetPredictionAccuracyAsync(string userId, int? season, int? week)
         {
             var finalGames = _context.Games.WithFinalScores();
@@ -266,6 +279,8 @@ namespace NFLPredictions.Services
                 seasons.OrderDescending().ToList(), weeks.Order().ToList());
         }
 
+        /// <summary>Counts the total and correct predictions in a set of results.</summary>
+        /// <param name="results">The correct or incorrect result for each scored prediction.</param>
         private static PredictionAccuracy SummarizeAccuracy(IEnumerable<bool> results)
         {
             int total = 0;
@@ -282,6 +297,10 @@ namespace NFLPredictions.Services
             return new PredictionAccuracy(total, correct);
         }
 
+        /// <summary>Turns the team ratings into win probabilities and selects the higher one.</summary>
+        /// <param name="game">The game being read, validated, or updated.</param>
+        /// <param name="homeStats">The home team's statistics supplied to the model.</param>
+        /// <param name="awayStats">The visiting team's statistics supplied to the model.</param>
         private static (string Winner, double HomeProbability, double AwayProbability) CalculateForecast(
             NflGame game, TeamStatistics homeStats, TeamStatistics awayStats)
         {
@@ -299,6 +318,9 @@ namespace NFLPredictions.Services
             return (winner, homeProbability, awayProbability);
         }
 
+        /// <summary>Rates a team using its results, scoring, recent games, and venue performance.</summary>
+        /// <param name="stats">The team statistics used to calculate the rating.</param>
+        /// <param name="isHomeTeam">Whether to use home performance and add home-field advantage.</param>
         private static double CalculateTeamScore(
             TeamStatistics stats,
             bool isHomeTeam)

@@ -5,15 +5,19 @@ using NFLPredictions.Models;
 
 namespace NFLPredictions.Services
 {
+    /// <summary>Calculates team statistics from recorded game results.</summary>
     public class TeamStatisticsService
     {
         private readonly ApplicationDbContext _context;
 
+        /// <summary>Uses the database to load teams and completed games.</summary>
+        /// <param name="context">The database context used by this component.</param>
         public TeamStatisticsService(ApplicationDbContext context)
         {
             _context = context;
         }
 
+        /// <summary>Calculates statistics for all teams from games with final scores.</summary>
         public async Task<List<TeamStatistics>> GetAllTeamStatisticsAsync()
         {
             // Retrieve completed games from the database.
@@ -44,6 +48,9 @@ namespace NFLPredictions.Services
             return statistics;
         }
 
+        /// <summary>Calculates a team's overall record, recent form, and home and away splits.</summary>
+        /// <param name="team">The team being returned or measured.</param>
+        /// <param name="teamGames">The completed games available for the team's statistics.</param>
         internal static TeamStatistics CalculateStatistics(Team team, IReadOnlyList<NflGame> teamGames)
         {
             // Overall statistics.

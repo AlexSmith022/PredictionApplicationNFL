@@ -98,7 +98,10 @@
         const results = document.getElementById("comparisonResults");
         const saveForm = document.getElementById("saveComparisonForm");
 
-        // Load the selected teams' current statistics from the REST API.
+        /**
+         * Loads statistics for the selected teams and sets the IDs for the save form.
+         * @@param {SubmitEvent} event - The form submission replaced by the API request.
+         */
         comparisonForm.addEventListener("submit", async function (event) {
             event.preventDefault();
 
@@ -171,6 +174,7 @@
                 table.appendChild(header);
 
                 const body = document.createElement("tbody");
+                // The team API sends win rates as fractions and scoring averages as points.
                 const percent = value => (value * 100).toFixed(1) + "%";
                 const points = value => Number(value).toFixed(1);
 
@@ -235,7 +239,11 @@
             });
         });
 
-        // Display feedback using theme colors and accessible status text.
+        /**
+         * Displays feedback in the comparison's live status region.
+         * @@param {string} text - The message to display.
+         * @@param {"success"|"warning"|"danger"} type - The result of the request or validation.
+         */
         function showMessage(text, type) {
             message.textContent = text;
             message.className = type === "success" ? "comparison-status mt-4" : `alert alert-${type} mt-4`;

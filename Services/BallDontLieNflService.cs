@@ -3,11 +3,15 @@ using System.Text.Json;
 
 namespace NFLPredictions.Services
 {
+    /// <summary>Reads NFL teams and schedules from BALLDONTLIE.</summary>
     public class BallDontLieNflService
     {
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
 
+        /// <summary>Configures the client for authenticated NFL data requests.</summary>
+        /// <param name="httpClient">The client used to send HTTP requests.</param>
+        /// <param name="configuration">The application configuration.</param>
         public BallDontLieNflService(
             HttpClient httpClient,
             IConfiguration configuration)
@@ -30,6 +34,7 @@ namespace NFLPredictions.Services
                 "Authorization", apiKey);
         }
 
+        /// <summary>Requests the team list from BALLDONTLIE.</summary>
         public async Task<JsonDocument> GetTeamsAsync()
         {
             HttpResponseMessage response =
@@ -43,6 +48,9 @@ namespace NFLPredictions.Services
             return await JsonDocument.ParseAsync(content);
         }
 
+        /// <summary>Requests games for one NFL season and week.</summary>
+        /// <param name="season">The NFL season year.</param>
+        /// <param name="week">The week within the NFL season.</param>
         public async Task<JsonDocument> GetGamesByWeekAsync(
             int season,
             int week)

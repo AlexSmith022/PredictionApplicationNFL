@@ -53,7 +53,7 @@
         </div>
     </div>
     <div class="betting-page__actions mt-3">
-        <button type="submit" class="btn matchup-button">Apply filters</button>
-        <a asp-action="Index" asp-all-route-data="Model.SortValues" class="btn betting-button--secondary">Clear filters</a>
+        <button id="apply-game-filters" type="submit" class="btn matchup-button">Apply filters</button>
+        <a id="clear-game-filters" asp-action="Index" asp-all-route-data="Model.SortValues" class="btn betting-button--secondary">Clear filters</a>
     </div>
 </form>

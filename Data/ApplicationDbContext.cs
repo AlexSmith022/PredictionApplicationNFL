@@ -10,18 +10,27 @@ namespace NFLPredictions.Data
     /// </summary>
     public class ApplicationDbContext : IdentityDbContext
     {
+        /// <summary>Creates the context with the configured database provider.</summary>
+        /// <param name="options">The provider and configuration options for the database context.</param>
         public ApplicationDbContext(
             DbContextOptions<ApplicationDbContext> options)
             : base(options)
         {
         }
 
+        /// <summary>The teams stored in the database.</summary>
         public DbSet<Team> Teams { get; set; }
+        /// <summary>The schedule and results stored in the database.</summary>
         public DbSet<NflGame> Games { get; set; }
+        /// <summary>The saved predictions stored in the database.</summary>
         public DbSet<PredictionRecord> PredictionRecords { get; set; }
+        /// <summary>The saved comparison records stored in the database.</summary>
         public DbSet<SavedTeamComparison> SavedTeamComparisons { get; set; }
+        /// <summary>The private notes stored in the database.</summary>
         public DbSet<TeamScoutingNote> TeamScoutingNotes { get; set; }
 
+        /// <summary>Configures game participants, record ownership, and deletion rules.</summary>
+        /// <param name="modelBuilder">The builder used to map entities and relationships.</param>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
