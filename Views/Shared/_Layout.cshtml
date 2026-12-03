@@ -47,8 +47,8 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <div id="mainNavigation" class="navbar-collapse collapse">
-                    <ul class="navbar-nav flex-grow-1">
+                <div id="mainNavigation" class="navbar-collapse collapse pt-3 pt-xl-0">
+                    <ul class="navbar-nav sports-navbar__sections flex-grow-1">
                         <li class="nav-item">
                             <a class="nav-link"
                                asp-area=""
@@ -98,7 +98,7 @@
                             }
                         }
                     </ul>
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav sports-navbar__account">
                         @if (isSignedIn)
                         {
                             <li class="nav-item">
@@ -130,18 +130,6 @@
             @RenderBody()
         </main>
     </div>
-
-    <footer class="sports-footer">
-        <div class="container">
-            <span>&copy; 2026 NFLPredictions</span>
-            @if (isSignedIn)
-            {
-                <a asp-area=""
-                   asp-controller="Home"
-                   asp-action="Privacy">Privacy</a>
-            }
-        </div>
-    </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

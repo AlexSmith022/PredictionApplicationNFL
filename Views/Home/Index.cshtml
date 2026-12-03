@@ -6,11 +6,10 @@
 <div class="betting-home">
     <section class="matchup-hero" aria-labelledby="home-heading">
         <div class="matchup-hero__content">
-            <p class="matchup-kicker">NFL MATCHUP BOARD <span>•</span> STATS-BASED PROJECTIONS</p>
-            <h1 id="home-heading">Read the matchup.<br /><span>Feel the game.</span></h1>
+            <p class="matchup-kicker">Picks &amp; Scores</p>
+            <h1 id="home-heading">NFL predictions <span>and team stats</span></h1>
             <p class="matchup-hero__description">
-                Break down upcoming games with team stats, recent form, and model
-                predictions. Get the numbers before the conversation starts.
+                Make picks for upcoming games, compare teams, and see how your picks and the model perform.
             </p>
 
             <div class="betting-row-actions">
@@ -18,7 +17,7 @@
                 {
                     <a asp-controller="Predictions" asp-action="Index" class="btn matchup-button">Open the prediction board</a>
                     <a asp-controller="Games" asp-action="Index" class="btn betting-button--secondary">
-                        Browse games <span aria-hidden="true">→</span>
+                        Browse games
                     </a>
                 }
                 else
@@ -35,7 +34,7 @@
 
         <aside class="intel-panel" aria-labelledby="intel-heading">
             <div class="intel-panel__header">
-                <span>THE MATCHUP INTEL</span>
+                <span>What the model uses</span>
                 <span class="intel-panel__status">MODEL DATA</span>
             </div>
 
@@ -44,22 +43,18 @@
             <div class="intel-row">
                 <span class="intel-row__number">01</span>
                 <span class="intel-row__label">Season performance</span>
-                <span class="intel-row__indicator" aria-hidden="true">●</span>
             </div>
             <div class="intel-row">
                 <span class="intel-row__number">02</span>
                 <span class="intel-row__label">Scoring and defense</span>
-                <span class="intel-row__indicator" aria-hidden="true">●</span>
             </div>
             <div class="intel-row">
                 <span class="intel-row__number">03</span>
                 <span class="intel-row__label">Recent form</span>
-                <span class="intel-row__indicator" aria-hidden="true">●</span>
             </div>
             <div class="intel-row">
                 <span class="intel-row__number">04</span>
                 <span class="intel-row__label">Home and away records</span>
-                <span class="intel-row__indicator" aria-hidden="true">●</span>
             </div>
 
             <p class="intel-panel__footer">
@@ -71,7 +66,7 @@
     <section class="matchup-tools" aria-labelledby="tools-heading">
         <div class="matchup-section-heading">
             <div>
-                <p class="matchup-kicker">YOUR GAME-DAY TOOLKIT</p>
+                <p class="matchup-kicker">Picks, teams &amp; results</p>
                 <h2 id="tools-heading">Make your next move</h2>
             </div>
             <span class="matchup-section-mark" aria-hidden="true">NFL / 01</span>
@@ -92,7 +87,7 @@
                     @if (isSignedIn)
                     {
                         <a asp-controller="Predictions" asp-action="Index" class="tool-card__link">
-                            View predictions <span aria-hidden="true">↗</span>
+                            View predictions
                         </a>
                     }
                 </article>
@@ -101,7 +96,7 @@
             <div class="col-md-4">
                 <article class="tool-card">
                     <div class="tool-card__top">
-                        <span class="tool-card__category">MATCHUP LAB</span>
+                        <span class="tool-card__category">Team comparison</span>
                         <span class="tool-card__number">02</span>
                     </div>
                     <h3>Compare the teams</h3>
@@ -112,7 +107,7 @@
                     @if (isSignedIn)
                     {
                         <a asp-controller="Teams" asp-action="Compare" class="tool-card__link">
-                            Compare teams <span aria-hidden="true">↗</span>
+                            Compare teams
                         </a>
                     }
                 </article>
@@ -131,7 +126,7 @@
                     @if (isSignedIn)
                     {
                         <a asp-controller="Predictions" asp-action="Accuracy" class="tool-card__link">
-                            Check accuracy <span aria-hidden="true">↗</span>
+                            Check accuracy
                         </a>
                     }
                 </article>

@@ -6,8 +6,9 @@
 
 <div class="betting-page admin-page" data-bs-theme="dark">
     <header class="betting-page__header">
+        <p class="betting-page__kicker">Admin</p>
         <h1>Delete games by week</h1>
-        <p>Season <strong>@Model.Season</strong>, week <strong>@Model.Week</strong> has <strong>@Model.GameCount</strong> game(s).</p>
+        <p>Season <strong>@Model.Season</strong>, week <strong>@Model.Week</strong> has <strong>@Model.GameCount</strong> @(Model.GameCount == 1 ? "game" : "games").</p>
     </header>
 
     <div class="intel-panel">

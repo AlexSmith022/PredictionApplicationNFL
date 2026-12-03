@@ -8,10 +8,11 @@
 
 <div class="betting-page comparison-details-page">
     <header class="betting-page__header">
+        <p class="betting-page__kicker">Saved Comparison</p>
         <h1>@Model.Comparison.FirstTeam.Name vs. @Model.Comparison.SecondTeam.Name</h1>
         <p>
             Saved @(Model.Comparison.CreatedAt.ToLocalTime().ToString("MMM d, yyyy h:mm tt")).
-            Statistics reflect the current data in the application.
+            Stats use the latest game results.
         </p>
     </header>
 
