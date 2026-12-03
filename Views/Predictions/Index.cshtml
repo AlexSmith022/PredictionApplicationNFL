@@ -106,7 +106,6 @@
             }
             else
             {
-                var isSignedIn = User.Identity?.IsAuthenticated == true;
                 <div class="table-responsive overflow-y-hidden" tabindex="0" role="region" aria-label="Past game results">
                     <table class="table betting-table align-middle">
                         <thead>
@@ -115,10 +114,7 @@
                                 <partial name="_GameSortHeader" model='@PastHeader(GameSortColumn.Season, "Season")' />
                                 <partial name="_GameSortHeader" model='@PastHeader(GameSortColumn.Week, "Week")' />
                                 <partial name="_GameSortHeader" model='@PastHeader(GameSortColumn.Matchup, "Matchup")' />
-                                @if (isSignedIn)
-                                {
-                                    <partial name="_GameSortHeader" model='@PastHeader(GameSortColumn.SavedPick, "Your latest saved pick")' />
-                                }
+                                <partial name="_GameSortHeader" model='@PastHeader(GameSortColumn.SavedPick, "Your latest saved pick")' />
                                 <partial name="_GameSortHeader" model='@PastHeader(GameSortColumn.Outcome, "Actual outcome")' />
                             </tr>
                         </thead>
@@ -136,10 +132,7 @@
                                             @game.AwayTeam.Name at @game.HomeTeam.Name
                                         </a>
                                     </td>
-                                    @if (isSignedIn)
-                                    {
-                                        <td>@(result.PredictedWinner ?? "No saved prediction")</td>
-                                    }
+                                    <td>@(result.PredictedWinner ?? "No saved prediction")</td>
                                     <td>
                                         @if (outcome == null && !string.IsNullOrWhiteSpace(game.Status))
                                         {

@@ -281,7 +281,7 @@ namespace NFLPredictions.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<double>("AwayWinProbability")
+                    b.Property<double?>("AwayWinProbability")
                         .HasColumnType("double precision");
 
                     b.Property<DateTime>("CreatedAt")
@@ -290,7 +290,7 @@ namespace NFLPredictions.Migrations
                     b.Property<int>("GameId")
                         .HasColumnType("integer");
 
-                    b.Property<double>("HomeWinProbability")
+                    b.Property<double?>("HomeWinProbability")
                         .HasColumnType("double precision");
 
                     b.Property<string>("PredictedWinner")

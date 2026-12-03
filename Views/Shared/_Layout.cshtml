@@ -1,6 +1,7 @@
 @using Microsoft.AspNetCore.Http.Extensions
 @{
     var request = Context.Request;
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
     var pageTitle = $"{ViewData["Title"]} - NFLPredictions";
     var previewImageUrl = UriHelper.BuildAbsolute(request.Scheme, request.Host, request.PathBase, "/images/brand/social-preview.jpg");
 }
@@ -54,51 +55,54 @@
                                asp-controller="Home"
                                asp-action="Index">Home</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-area=""
-                               asp-controller="Predictions"
-                               asp-action="Index">Prediction Board</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-area=""
-                               asp-controller="Games"
-                               asp-action="Index">Schedule &amp; Scores</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-area=""
-                               asp-controller="Teams"
-                               asp-action="Index">Team Stats</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-area=""
-                               asp-controller="Teams"
-                               asp-action="Compare">Compare Teams</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-area=""
-                               asp-controller="Predictions"
-                               asp-action="Accuracy">Accuracy</a>
-                        </li>
-                        @if (User.IsInRole(NFLPredictions.Data.ApplicationRoles.Admin))
+                        @if (isSignedIn)
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Admin" asp-action="Index">Admin Tools</a>
+                                <a class="nav-link"
+                                   asp-area=""
+                                   asp-controller="Predictions"
+                                   asp-action="Index">Prediction Board</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="DataImport" asp-action="Index">Import Data</a>
+                                <a class="nav-link"
+                                   asp-area=""
+                                   asp-controller="Games"
+                                   asp-action="Index">Schedule &amp; Scores</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-area=""
+                                   asp-controller="Teams"
+                                   asp-action="Index">Team Stats</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-area=""
+                                   asp-controller="Teams"
+                                   asp-action="Compare">Compare Teams</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-area=""
+                                   asp-controller="Predictions"
+                                   asp-action="Accuracy">Accuracy</a>
+                            </li>
+                            @if (User.IsInRole(NFLPredictions.Data.ApplicationRoles.Admin))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Admin" asp-action="Index">Admin Tools</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="DataImport" asp-action="Index">Import Data</a>
+                                </li>
+                            }
                         }
                     </ul>
                     <ul class="navbar-nav">
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (isSignedIn)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-break" asp-controller="Account" asp-action="Index">@User.Identity.Name</a>
+                                <a class="nav-link text-break" asp-controller="Account" asp-action="Index">@User.Identity?.Name</a>
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Account" asp-action="Logout" method="post">
@@ -130,9 +134,12 @@
     <footer class="sports-footer">
         <div class="container">
             <span>&copy; 2026 NFLPredictions</span>
-            <a asp-area=""
-               asp-controller="Home"
-               asp-action="Privacy">Privacy</a>
+            @if (isSignedIn)
+            {
+                <a asp-area=""
+                   asp-controller="Home"
+                   asp-action="Privacy">Privacy</a>
+            }
         </div>
     </footer>
 

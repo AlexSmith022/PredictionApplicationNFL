@@ -1,5 +1,6 @@
 ﻿@{
     ViewData["Title"] = "NFL Matchup Board";
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
 }
 
 <div class="betting-home">
@@ -13,16 +14,18 @@
             </p>
 
             <div class="betting-row-actions">
-                <a asp-controller="Predictions"
-                   asp-action="Index"
-                   class="btn matchup-button">
-                    Open the prediction board
-                </a>
-                <a asp-controller="Games"
-                   asp-action="Index"
-                   class="btn betting-button--secondary">
-                    Browse games <span aria-hidden="true">→</span>
-                </a>
+                @if (isSignedIn)
+                {
+                    <a asp-controller="Predictions" asp-action="Index" class="btn matchup-button">Open the prediction board</a>
+                    <a asp-controller="Games" asp-action="Index" class="btn betting-button--secondary">
+                        Browse games <span aria-hidden="true">→</span>
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn matchup-button">Create an account</a>
+                    <a asp-controller="Account" asp-action="Login" class="btn betting-button--secondary">Log in</a>
+                }
             </div>
 
             <p class="matchup-note">
@@ -86,11 +89,12 @@
                         Explore upcoming games, predicted winners, win probabilities,
                         and the stats behind each projection.
                     </p>
-                    <a asp-controller="Predictions"
-                       asp-action="Index"
-                       class="tool-card__link">
-                        View predictions <span aria-hidden="true">↗</span>
-                    </a>
+                    @if (isSignedIn)
+                    {
+                        <a asp-controller="Predictions" asp-action="Index" class="tool-card__link">
+                            View predictions <span aria-hidden="true">↗</span>
+                        </a>
+                    }
                 </article>
             </div>
 
@@ -105,11 +109,12 @@
                         Put two teams side by side across records, scoring, recent form,
                         and home or away performance.
                     </p>
-                    <a asp-controller="Teams"
-                       asp-action="Compare"
-                       class="tool-card__link">
-                        Compare teams <span aria-hidden="true">↗</span>
-                    </a>
+                    @if (isSignedIn)
+                    {
+                        <a asp-controller="Teams" asp-action="Compare" class="tool-card__link">
+                            Compare teams <span aria-hidden="true">↗</span>
+                        </a>
+                    }
                 </article>
             </div>
 
@@ -123,11 +128,12 @@
                     <p>
                         See how the predictions saved to your account performed.
                     </p>
-                    <a asp-controller="Predictions"
-                       asp-action="Accuracy"
-                       class="tool-card__link">
-                        Check accuracy <span aria-hidden="true">↗</span>
-                    </a>
+                    @if (isSignedIn)
+                    {
+                        <a asp-controller="Predictions" asp-action="Accuracy" class="tool-card__link">
+                            Check accuracy <span aria-hidden="true">↗</span>
+                        </a>
+                    }
                 </article>
             </div>
         </div>

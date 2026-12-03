@@ -12,12 +12,6 @@ namespace NFLPredictions.Models
         [Required(ErrorMessage = "Choose which team you think will win.")]
         public string PredictedWinner { get; set; } = string.Empty;
 
-        [Range(0, 100, ErrorMessage = "Enter a value from 0 to 100.")]
-        public double HomeWinProbability { get; set; } = 50;
-
-        [Range(0, 100, ErrorMessage = "Enter a value from 0 to 100.")]
-        public double AwayWinProbability { get; set; } = 50;
-
         // The controller fills this list for the game dropdown.
         // It is display data, not a field the user submits.
         [ValidateNever]

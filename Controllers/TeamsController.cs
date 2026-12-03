@@ -23,7 +23,6 @@ namespace NFLPredictions.Controllers
         }
 
         // Displays statistics for all NFL teams.
-        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
             var statistics =
@@ -34,7 +33,6 @@ namespace NFLPredictions.Controllers
 
         // Displays the team comparison form.
         // If two team IDs are provided, it displays their comparison results.
-        [AllowAnonymous]
         public async Task<IActionResult> Compare(int? team1, int? team2)
         {
             var statistics =

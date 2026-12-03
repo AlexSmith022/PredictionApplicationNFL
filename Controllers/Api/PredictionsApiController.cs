@@ -256,8 +256,8 @@ namespace NFLPredictions.Controllers.Api
         string AwayTeam,
         string HomeTeam,
         string PredictedWinner,
-        double HomeWinProbability,
-        double AwayWinProbability,
+        double? HomeWinProbability,
+        double? AwayWinProbability,
         string PredictionMethod,
         DateTime CreatedAt,
         bool? WasCorrect);

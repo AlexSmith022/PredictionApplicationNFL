@@ -88,8 +88,8 @@
                                     <span class="prediction-result">Pending</span>
                                 }
                             </td>
-                            <td>@(prediction.AwayWinProbability.ToString("F1"))%</td>
-                            <td>@(prediction.HomeWinProbability.ToString("F1"))%</td>
+                            <td>@(prediction.AwayWinProbability is double away ? $"{away:F1}%" : "—")</td>
+                            <td>@(prediction.HomeWinProbability is double home ? $"{home:F1}%" : "—")</td>
                             <td>
                                 <div class="betting-row-actions prediction-history__row-actions text-nowrap">
                                     <a asp-action="Record"

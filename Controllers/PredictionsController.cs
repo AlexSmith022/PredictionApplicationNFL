@@ -25,7 +25,6 @@ namespace NFLPredictions.Controllers
         private const int ResultsPageSize = 25;
 
         // Show upcoming matchups and past results for imported games.
-        [AllowAnonymous]
         public async Task<IActionResult> Index(
             GameFilters filters,
             int resultsPage = 1,
@@ -62,13 +61,13 @@ namespace NFLPredictions.Controllers
             var lastPage = Math.Max(1, (int)Math.Ceiling(pastCount / (double)ResultsPageSize));
             resultsPage = Math.Clamp(resultsPage, 1, lastPage);
 
-            var userId = User.Identity?.IsAuthenticated == true ? CurrentUserId : null;
+            var userId = CurrentUserId;
             var results = await pastGames
                 .Select(game => new PastPredictionGame
                 {
                     Game = game,
                     PredictedWinner = _context.PredictionRecords
-                        .Where(prediction => userId != null && prediction.UserId == userId && prediction.GameId == game.Id)
+                        .Where(prediction => prediction.UserId == userId && prediction.GameId == game.Id)
                         .OrderByDescending(prediction => prediction.CreatedAt)
                         .ThenByDescending(prediction => prediction.Id)
                         .Select(prediction => prediction.PredictedWinner)
@@ -84,13 +83,11 @@ namespace NFLPredictions.Controllers
         }
 
         // Generate a forecast and save it for a signed-in account.
-        [AllowAnonymous]
         public async Task<IActionResult> Details(int id)
         {
             try
             {
-                var userId = User.Identity?.IsAuthenticated == true ? CurrentUserId : null;
-                var prediction = await _predictionService.GetPredictionAsync(id, userId);
+                var prediction = await _predictionService.GetPredictionAsync(id, CurrentUserId);
 
                 return View(prediction);
             }
@@ -144,8 +141,6 @@ namespace NFLPredictions.Controllers
                 UserId = CurrentUserId,
                 GameId = game!.Id,
                 PredictedWinner = viewModel.PredictedWinner,
-                HomeWinProbability = viewModel.HomeWinProbability,
-                AwayWinProbability = viewModel.AwayWinProbability,
                 PredictionMethod = "Manual Fan Prediction",
                 CreatedAt = DateTime.UtcNow,
                 WasCorrect = null
@@ -196,8 +191,6 @@ namespace NFLPredictions.Controllers
             {
                 GameId = prediction.GameId,
                 PredictedWinner = prediction.PredictedWinner,
-                HomeWinProbability = prediction.HomeWinProbability,
-                AwayWinProbability = prediction.AwayWinProbability,
                 Games = await LoadGamesAsync(upcomingOnly: false)
             };
 
@@ -231,16 +224,18 @@ namespace NFLPredictions.Controllers
                 return View(viewModel);
             }
 
-            prediction.GameId = game!.Id;
-            prediction.PredictedWinner = viewModel.PredictedWinner;
-            prediction.HomeWinProbability = viewModel.HomeWinProbability;
-            prediction.AwayWinProbability = viewModel.AwayWinProbability;
-            prediction.PredictionMethod = "Manual Fan Prediction";
+            if (prediction.GameId != game!.Id ||
+                !string.Equals(prediction.PredictedWinner, viewModel.PredictedWinner, StringComparison.OrdinalIgnoreCase))
+            {
+                prediction.GameId = game.Id;
+                prediction.PredictedWinner = viewModel.PredictedWinner;
+                prediction.HomeWinProbability = null;
+                prediction.AwayWinProbability = null;
+                prediction.PredictionMethod = "Manual Fan Prediction";
+                prediction.WasCorrect = null;
 
-            // The prediction changed, so its result must be recalculated.
-            prediction.WasCorrect = null;
-
-            await _context.SaveChangesAsync();
+                await _context.SaveChangesAsync();
+            }
 
             TempData["PredictionMessage"] = "Your prediction was updated.";
             return RedirectToAction(nameof(History));
@@ -321,7 +316,7 @@ namespace NFLPredictions.Controllers
                 .FirstOrDefaultAsync(game => game.Id == gameId);
         }
 
-        // Checks that the selected winner and probabilities match the game.
+        // Checks that the selected winner is playing in the game.
         private void ValidatePrediction(
             PredictionRecordFormViewModel viewModel,
             NflGame? game,
@@ -356,16 +351,6 @@ namespace NFLPredictions.Controllers
                 ModelState.AddModelError(
                     nameof(viewModel.PredictedWinner),
                     "Choose one of the teams playing in the selected game.");
-            }
-
-            if (Math.Abs(
-                    viewModel.HomeWinProbability
-                    + viewModel.AwayWinProbability
-                    - 100) > 0.1)
-            {
-                ModelState.AddModelError(
-                    "",
-                    "The home and away probabilities must add up to 100%.");
             }
         }
 

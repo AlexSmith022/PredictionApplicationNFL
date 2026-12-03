@@ -18,9 +18,9 @@ namespace NFLPredictions.Models
         [Required]
         public string PredictedWinner { get; set; } = string.Empty;
 
-        public double HomeWinProbability { get; set; }
+        public double? HomeWinProbability { get; set; }
 
-        public double AwayWinProbability { get; set; }
+        public double? AwayWinProbability { get; set; }
 
         [Required]
         public string PredictionMethod { get; set; } = ModelPredictionMethod;

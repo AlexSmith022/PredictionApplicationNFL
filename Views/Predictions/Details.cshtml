@@ -14,15 +14,6 @@
         <p>@Model.AwayTeamName at @Model.HomeTeamName</p>
     </header>
 
-    @if (User.Identity?.IsAuthenticated != true)
-    {
-        <p class="prediction-status">
-            <a asp-controller="Account" asp-action="Login" class="matchup-secondary-link"
-               asp-route-returnUrl="@Url.Action("Details", "Predictions", new { id = Model.GameId })">Sign in</a>
-            to save this prediction to your history.
-        </p>
-    }
-
     <section class="intel-panel mb-4" aria-labelledby="prediction-winner-heading">
         <h2 id="prediction-winner-heading" class="mb-2">Predicted winner</h2>
         <p class="prediction-details__winner">@Model.PredictedWinner</p>

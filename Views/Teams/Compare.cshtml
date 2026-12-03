@@ -62,43 +62,22 @@
              class="table-responsive overflow-y-hidden"
              aria-label="Team comparison results"></section>
 
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <!-- This form appears after the API successfully loads the comparison. -->
-        <form id="saveComparisonForm"
-              asp-controller="Teams"
-              asp-action="SaveComparison"
-              method="post"
-              class="betting-save-panel"
-              hidden>
-            <input type="hidden" id="firstTeamId" name="firstTeamId" />
-            <input type="hidden" id="secondTeamId" name="secondTeamId" />
+    <!-- This form appears after the API successfully loads the comparison. -->
+    <form id="saveComparisonForm" asp-controller="Teams" asp-action="SaveComparison" method="post"
+          class="betting-save-panel" hidden>
+        <input type="hidden" id="firstTeamId" name="firstTeamId" />
+        <input type="hidden" id="secondTeamId" name="secondTeamId" />
 
-            <div>
-                <h2>Save this matchup</h2>
-                <p>Keep this team comparison in your saved comparisons list.</p>
-            </div>
+        <div>
+            <h2>Save this matchup</h2>
+            <p>Keep this team comparison in your saved comparisons list.</p>
+        </div>
 
-            <button type="submit" class="btn betting-button">
-                Save This Comparison
-            </button>
-        </form>
-    }
+        <button type="submit" class="btn betting-button">Save This Comparison</button>
+    </form>
 
     <nav class="betting-page__actions" aria-label="Comparison navigation">
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <a asp-controller="Teams"
-               asp-action="SavedComparisons"
-               class="btn betting-button">
-                View My Saved Comparisons
-            </a>
-        }
-        else
-        {
-            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Compare", "Teams")"
-               class="btn betting-button">Sign in to save comparisons</a>
-        }
+        <a asp-controller="Teams" asp-action="SavedComparisons" class="btn betting-button">View My Saved Comparisons</a>
 
         <a asp-controller="Teams"
            asp-action="Index"

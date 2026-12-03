@@ -36,11 +36,14 @@
                 }
             </dd>
 
-            <dt class="col-sm-3">Away Win Probability</dt>
-            <dd class="col-sm-9">@(Model.AwayWinProbability.ToString("F1"))%</dd>
+            @if (Model.AwayWinProbability is double away && Model.HomeWinProbability is double home)
+            {
+                <dt class="col-sm-3">Away Win Probability</dt>
+                <dd class="col-sm-9">@(away.ToString("F1"))%</dd>
 
-            <dt class="col-sm-3">Home Win Probability</dt>
-            <dd class="col-sm-9">@(Model.HomeWinProbability.ToString("F1"))%</dd>
+                <dt class="col-sm-3">Home Win Probability</dt>
+                <dd class="col-sm-9">@(home.ToString("F1"))%</dd>
+            }
 
             <dt class="col-sm-3">Method</dt>
             <dd class="col-sm-9">@Model.PredictionMethod</dd>

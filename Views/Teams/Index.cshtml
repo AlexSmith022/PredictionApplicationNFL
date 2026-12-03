@@ -12,28 +12,8 @@
     </header>
 
     <div class="betting-page__actions mb-3">
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <a asp-controller="TeamScoutingNotes"
-               asp-action="Index"
-               class="btn betting-button">
-                My Scouting Notes
-            </a>
-
-            <a asp-controller="TeamScoutingNotes"
-               asp-action="Create"
-               class="btn betting-button--secondary">
-                Add a Scouting Note
-            </a>
-        }
-        else
-        {
-            <a asp-controller="Account"
-               asp-action="Login"
-               class="btn betting-button">
-                Sign In to Add Scouting Notes
-            </a>
-        }
+        <a asp-controller="TeamScoutingNotes" asp-action="Index" class="btn betting-button">My Scouting Notes</a>
+        <a asp-controller="TeamScoutingNotes" asp-action="Create" class="btn betting-button--secondary">Add a Scouting Note</a>
     </div>
 
     <div class="table-responsive overflow-y-hidden" tabindex="0" role="region" aria-label="NFL team statistics">
@@ -75,23 +55,8 @@
                         </td>
                         <td>@team.RecentWinningPercentage.ToString("P1")</td>
                         <td>
-                            @if (User.Identity?.IsAuthenticated == true)
-                            {
-                                <a asp-controller="TeamScoutingNotes"
-                                   asp-action="Index"
-                                   asp-route-teamId="@team.TeamId"
-                                   class="btn btn-sm betting-action">
-                                    View / Add
-                                </a>
-                            }
-                            else
-                            {
-                                <a asp-controller="Account"
-                                   asp-action="Login"
-                                   class="btn btn-sm betting-action">
-                                    Sign In
-                                </a>
-                            }
+                            <a asp-controller="TeamScoutingNotes" asp-action="Index" asp-route-teamId="@team.TeamId"
+                               class="btn btn-sm betting-action">View / Add</a>
                         </td>
                     </tr>
                 }
