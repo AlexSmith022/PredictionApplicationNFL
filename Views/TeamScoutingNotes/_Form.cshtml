@@ -1,0 +1,49 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model NFLPredictions.Models.TeamScoutingNote
+
+@{
+    var teams = (IEnumerable<SelectListItem>)ViewBag.Teams;
+    var selectedTeamId = Model.TeamId.ToString();
+}
+
+<div asp-validation-summary="ModelOnly" class="scouting-validation"></div>
+
+<div class="mb-3">
+    <label for="TeamId" class="form-label">Team</label>
+
+    <!-- The explicit name makes sure the selected team ID posts as TeamId. -->
+    <select id="TeamId"
+            name="TeamId"
+            class="form-select betting-control"
+            required>
+        <option value="">Select a team</option>
+
+        @foreach (var team in teams)
+        {
+            if (team.Value == selectedTeamId)
+            {
+                <option value="@team.Value" selected="selected">@team.Text</option>
+            }
+            else
+            {
+                <option value="@team.Value">@team.Text</option>
+            }
+        }
+    </select>
+
+    <span asp-validation-for="TeamId" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Title" class="form-label">Note Title</label>
+    <input asp-for="Title" class="form-control betting-control" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Note" class="form-label">Scouting Note</label>
+    <textarea asp-for="Note"
+              rows="6"
+              class="form-control betting-control"></textarea>
+    <span asp-validation-for="Note" class="text-danger"></span>
+</div>

@@ -1,0 +1,41 @@
+@model NFLPredictions.Models.TeamScoutingNote
+
+@{
+    ViewData["Title"] = "Scouting Note";
+}
+
+<div class="betting-page">
+    <header class="betting-page__header">
+        <p class="betting-page__kicker">TEAM SCOUTING</p>
+        <h1>@Model.Team.Name</h1>
+        <p>@Model.Title</p>
+    </header>
+
+    <article class="scouting-note-panel">
+        <p class="scouting-note-panel__date">
+            Updated @Model.UpdatedAt.ToLocalTime().ToString("MMM d, yyyy h:mm tt")
+        </p>
+
+        <div class="scouting-note-content">@Model.Note</div>
+    </article>
+
+    <div class="betting-page__actions mt-3">
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn betting-button">
+            Edit Note
+        </a>
+
+        <a asp-action="Delete"
+           asp-route-id="@Model.Id"
+           class="btn betting-action">
+            Delete Note
+        </a>
+
+        <a asp-action="Index"
+           asp-route-teamId="@Model.TeamId"
+           class="btn betting-button--secondary">
+            Back to Team Notes
+        </a>
+    </div>
+</div>

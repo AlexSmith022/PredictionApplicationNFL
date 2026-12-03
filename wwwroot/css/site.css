@@ -877,3 +877,72 @@ body:has(#teamComparisonForm) main > a.btn:hover {
   outline: 2px solid #154985;
   outline-offset: 2px;
 }
+
+/* Scouting note forms and details use the home page theme. */
+.scouting-form-panel,
+.scouting-note-panel {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid #35433d;
+  border-top: 4px solid #b9fa56;
+  border-radius: 0.75rem;
+  color: #f4f7f5;
+  background: linear-gradient(145deg, #17211c, #111a16);
+}
+
+.scouting-form-panel .form-label {
+  color: #f4f7f5;
+  font-weight: 800;
+}
+
+.scouting-form-panel .form-control,
+.scouting-form-panel .form-select {
+  border-color: #49574e;
+  color: #f4f7f5;
+  background-color: #111a17;
+}
+
+.scouting-form-panel .form-control:focus,
+.scouting-form-panel .form-select:focus {
+  border-color: #b9fa56;
+  color: #fff;
+  background-color: #111a17;
+  box-shadow: 0 0 0 0.2rem rgb(185 250 86 / 20%);
+}
+
+.scouting-form-panel textarea {
+  min-height: 10rem;
+}
+
+.scouting-note-panel h2 {
+  color: #fff;
+}
+
+.scouting-note-panel__date {
+  color: #aab7ae;
+  font-size: 0.85rem;
+}
+
+.scouting-note-content {
+  color: #d9e1dc;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.scouting-status {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #526343;
+  border-radius: 0.4rem;
+  color: #e6ece8;
+  background: #17211c;
+}
+
+.scouting-validation:empty {
+  display: none;
+}
+
+.scouting-form-panel .text-danger,
+.scouting-validation {
+  color: #f1cccc !important;
+}
